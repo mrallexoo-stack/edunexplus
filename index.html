@@ -3460,6 +3460,40 @@ html body #bpsRowMenu>*{animation:bpsMenuItem .24s ease-out .06s both}
 @keyframes bpsMenuItem{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){html body #bpsRowMenu,html body #bpsRowMenu>*{animation:none!important}}
 </style>
+<style id="screen-expand-animation">
+/* मेन कंटेंट और साइडबार ऊपर से नीचे की ओर खुलते हैं */
+@keyframes bpsScreenExpand{from{clip-path:inset(0 0 100% 0);opacity:.3}to{clip-path:inset(-40px);opacity:1}}
+html body .tab-content.active{animation:bpsScreenExpand .5s cubic-bezier(.22,.8,.3,1) backwards!important}
+html body.bps-wait #sidebar,html body.bps-wait #appScreen .tab-content.active{animation:none!important;opacity:0!important}
+html body.bps-enter #sidebar{animation:bpsScreenExpand .7s cubic-bezier(.22,.8,.3,1) backwards!important}
+html body.bps-enter .tab-content.active{animation-duration:.7s!important}
+@media (prefers-reduced-motion:reduce){html body .tab-content.active,html body.bps-enter #sidebar{animation:none!important}}
+</style>
+<script id="screen-enter-script">
+/* पहली बार स्क्रीन दिखने पर साइडबार और कंटेंट साथ में खुलें */
+(function(){
+  function init(){
+    var app=document.getElementById('appScreen'); if(!app)return;
+    var shown=false,run=0;
+    function check(){
+      var now=!app.classList.contains('hidden'); if(now===shown)return; shown=now;
+      var b=document.body, id=++run, start=Date.now();
+      b.classList.remove('bps-wait','bps-enter'); if(!now)return;
+      b.classList.add('bps-wait');
+      (function play(){
+        if(id!==run)return;
+        var o=document.getElementById('loadingOverlay');
+        var busy=o&&getComputedStyle(o).display!=='none'&&getComputedStyle(o).visibility!=='hidden'&&getComputedStyle(o).opacity!=='0';
+        if(busy&&Date.now()-start<8000){setTimeout(play,100);return;}
+        b.classList.remove('bps-wait'); b.classList.add('bps-enter');
+        setTimeout(function(){if(id===run)b.classList.remove('bps-enter');},800);
+      })();
+    }
+    new MutationObserver(check).observe(app,{attributes:true,attributeFilter:['class']}); check();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 </head>
 <body>
 
