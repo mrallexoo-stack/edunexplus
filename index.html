@@ -3463,22 +3463,25 @@ html body #bpsRowMenu>*{animation:bpsMenuItem .4s ease-out .1s both}
 <style id="list-expand-animation">
 /* सिर्फ़ लिस्टें ऊपर से नीचे धीरे-धीरे खुलती हैं; पहली बार साइडबार भी */
 @keyframes bpsListExpand{from{clip-path:inset(0 0 100% 0);opacity:.2}to{clip-path:inset(0 0 0 0);opacity:1}}
-/* लिस्ट लोड होते समय सिर्फ़ लिस्ट वाली जगह खाली */
-html body #appScreen .bps-list-wait{opacity:0!important;pointer-events:none!important}
-.bps-list-loading{position:fixed;z-index:900;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font-size:.9rem;font-weight:700;color:var(--text-secondary,#64748b)}
-html body.bps-wait #sidebar{opacity:0!important}
-html body.bps-enter #sidebar{animation:bpsListExpand 1.3s cubic-bezier(.35,.1,.25,1) backwards!important}
+/* ERP पहली बार खुलते समय: कंटेंट स्क्रीन के बीच में लोडिंग */
+html body.bps-intro #mainContent{opacity:0!important;pointer-events:none!important}
+#bpsIntroLoader{position:fixed;z-index:900;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px;white-space:nowrap;pointer-events:none;font-size:.95rem;font-weight:700;color:var(--text-secondary,#64748b)}
+#bpsIntroLoader i{width:44px;height:44px;box-sizing:border-box;border-radius:50%;border:4px solid rgba(37,99,235,.18);border-top-color:var(--primary,#2563eb);animation:bpsIntroSpin .8s linear infinite}
+@keyframes bpsIntroSpin{to{transform:rotate(360deg)}}
+/* बिना लिस्ट वाली स्क्रीन पर कोई एनिमेशन नहीं */
+html body #appScreen :is(#tab-dash,#tab-fees,#tab-finance,#tab-download-print,#tab-settings,#tab-about),
+html body #appScreen :is(#tab-dash,#tab-fees,#tab-finance,#tab-download-print,#tab-settings,#tab-about).active,
+html body #appScreen #tab-dash .quick-action-section,
+html body #appScreen #tab-fees .fee-counter-layout > div,
+html body #appScreen #tab-fees > .glass-card,
+html body #appScreen #feeRecentSection:not(.bps-list-open){animation:none!important;transform:none!important}
 @media (prefers-reduced-motion:reduce){html body.bps-enter #sidebar{animation:none!important}}
 </style>
 <script id="list-expand-script">
 (function(){
   var LISTS='.tab-content table,#droppedStudentsList,#issuedCertificateList,#inactiveStaffList,#routeGroupsContainer,#transportSetupRoutesContainer,.marks-class-card,#studentAttGridContainer,[id$="DateSheetList"],[id$="ReexamList"],[id$="DutyArrangementList"],#ttSubjectClassesList,#gdBackupList,#bpsTrashList,#qraLog';
-  var BLANK_MS=500;  /* "Loading..." कितनी देर दिखे */
+  var INTRO_MS=900;  /* ERP खुलते समय लोडिंग कितनी देर दिखे */
   var OPEN_MS=450;   /* लिस्ट का दिखने वाला हिस्सा कितनी देर में खुले (हर जगह एक जैसा) */
-  var LABELS={'qr-attendance':'Scans','student-personal':'Students','students':'Students','student-progression':'Students','dropped-students':'Students','student-attendance':'Students',
-    'teacher-management':'Staff','inactive-staff':'Staff','teachers-payout':'Staff','tch-attendance':'Staff',
-    'expenses':'Expenses','history':'History','transport-student':'Routes','transport-setup':'Routes','leaving-certificate':'Certificates',
-    'exam-monthly':'Exam List','exam-semi':'Exam List','exam-annual':'Exam List','re-exam':'Exam List','exam-overview':'Exam List'};
   function init(){
     var app=document.getElementById('appScreen'); if(!app)return;
     var seen=new Set(), queued=false, waiting=false, appShown=false;
@@ -3486,34 +3489,12 @@ html body.bps-enter #sidebar{animation:bpsListExpand 1.3s cubic-bezier(.35,.1,.2
       var host=el.id?el:el.closest('[id]'); if(!host)return el;
       return host.id+'#'+(host===el?0:Array.prototype.indexOf.call(host.querySelectorAll(el.tagName),el));
     }
-    var pending=new Map();  /* key -> {el,label,timer} */
     function open(el){
       if(!el.animate||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
       var r=el.getBoundingClientRect(), h=r.height;
       var vis=Math.min(h,Math.max(160,window.innerHeight-Math.max(r.top,0)));
       el.animate([{clipPath:'inset(0 0 '+h+'px 0)',opacity:.2},{clipPath:'inset(0 0 '+(h-vis)+'px 0)',opacity:1}],
         {duration:OPEN_MS,easing:'cubic-bezier(.35,.1,.25,1)'});
-    }
-    function drop(k){
-      var p=pending.get(k); if(!p)return; pending.delete(k);
-      clearTimeout(p.timer); p.el.classList.remove('bps-list-wait'); if(p.label)p.label.remove();
-    }
-    function labelFor(el){
-      var tab=el.closest('.tab-content'); if(!tab)return null;
-      var id=tab.id.slice(4);
-      if(Array.from(pending.values()).some(function(p){return p.label&&p.tab===id;}))return null; /* एक स्क्रीन पर एक ही बार */
-      var r=el.getBoundingClientRect(), d=document.createElement('div');
-      d.className='bps-list-loading'; d.setAttribute('role','status');
-      d.textContent='Loading '+(LABELS[id]||'List')+'...';
-      d.style.left=(r.left+Math.min(r.width,window.innerWidth-r.left)/2)+'px';
-      d.style.top=Math.max(8,Math.min(r.top+Math.min(r.height/2,60)-10,window.innerHeight-40))+'px';
-      document.body.appendChild(d); return d;
-    }
-    function play(el,k){
-      drop(k);
-      var tab=el.closest('.tab-content'), p={el:el,tab:tab&&tab.id.slice(4)};
-      p.label=labelFor(el); el.classList.add('bps-list-wait'); pending.set(k,p);
-      p.timer=setTimeout(function(){var cur=p.el; drop(k); open(cur);},BLANK_MS);
     }
     function scan(){
       queued=false; if(waiting)return;
@@ -3522,27 +3503,40 @@ html body.bps-enter #sidebar{animation:bpsListExpand 1.3s cubic-bezier(.35,.1,.2
         if(el.parentElement&&el.parentElement.closest(LISTS))return;
         if(!el.getClientRects().length||!el.textContent.trim())return;
         if(el.tagName==='TABLE'&&!el.querySelector('tbody tr'))return;
-        var k=key(el), p=pending.get(k); now.add(k);
-        if(p){ if(p.el!==el){p.el.classList.remove('bps-list-wait');p.el=el;} if(!el.classList.contains('bps-list-wait'))el.classList.add('bps-list-wait'); }
-        else if(!seen.has(k))play(el,k);
+        var k=key(el); now.add(k);
+        if(!seen.has(k))open(el);
       });
-      Array.from(pending.keys()).forEach(function(k){if(!now.has(k))drop(k);});
       seen=now;
     }
     function queue(){ if(!queued){queued=true;requestAnimationFrame(scan);} }
     /* पहली बार: लोडिंग हटने के बाद साइडबार और लिस्ट साथ खुलें */
+    var introTimer=0;
+    function introShow(){
+      var m=document.getElementById('mainContent')||app, r=m.getBoundingClientRect(), d=document.createElement('div');
+      d.id='bpsIntroLoader'; d.setAttribute('role','status'); d.innerHTML='<i aria-hidden="true"></i><span>Loading Students...</span>';
+      var l=Math.max(r.left,0), t=Math.max(r.top,0);
+      d.style.left=(l+Math.min(r.right,window.innerWidth))/2+'px';
+      d.style.top=(t+window.innerHeight)/2+'px';
+      document.body.appendChild(d);
+    }
+    function introEnd(){
+      clearTimeout(introTimer); document.body.classList.remove('bps-intro');
+      var d=document.getElementById('bpsIntroLoader'); if(d)d.remove();
+    }
+    /* पहली बार ERP खुलने पर */
     function enter(){
       var shown=!app.classList.contains('hidden'); if(shown===appShown)return; appShown=shown;
-      var b=document.body, start=Date.now(); b.classList.remove('bps-wait','bps-enter'); seen=new Set();
-      Array.from(pending.keys()).forEach(drop);
+      var b=document.body, start=Date.now(); b.classList.remove('bps-wait','bps-enter'); introEnd(); seen=new Set();
       if(!shown){waiting=false;return;}
-      waiting=true; b.classList.add('bps-wait');
+      waiting=true; b.classList.add('bps-wait','bps-intro');
       (function go(){
         if(!appShown)return;
         var o=document.getElementById('loadingOverlay'), c=o&&getComputedStyle(o);
         if(c&&c.display!=='none'&&c.visibility!=='hidden'&&c.opacity!=='0'&&Date.now()-start<8000){setTimeout(go,100);return;}
-        waiting=false; b.classList.remove('bps-wait'); b.classList.add('bps-enter'); queue();
+        b.classList.remove('bps-wait'); b.classList.add('bps-enter');
         setTimeout(function(){b.classList.remove('bps-enter');},1400);
+        introShow();
+        introTimer=setTimeout(function(){introEnd();waiting=false;queue();},INTRO_MS);
       })();
     }
     new MutationObserver(function(){enter();queue();}).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
