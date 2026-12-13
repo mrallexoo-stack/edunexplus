@@ -3477,6 +3477,102 @@ html body #appScreen #tab-fees > .glass-card,
 html body #appScreen #feeRecentSection:not(.bps-list-open){animation:none!important;transform:none!important}
 @media (prefers-reduced-motion:reduce){html body.bps-enter #sidebar{animation:none!important}}
 </style>
+<style id="bps-empty-dropdown-style">
+/* हर ड्रॉपडाउन ऊपर से नीचे खुले */
+html body .exam-overview-picker-menu{animation:bpsDdOpen .35s cubic-bezier(.22,.8,.3,1) both}
+@keyframes bpsDdOpen{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(-40px)}}
+@media (prefers-reduced-motion:reduce){html body .exam-overview-picker-menu{animation:none}}
+/* खाली स्क्रीन: संदेश बीच में */
+html body #appScreen .bps-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:40vh;padding:24px 16px;text-align:center;color:var(--text-secondary,#64748b)}
+html body #appScreen .bps-empty i{font-size:2.2rem;opacity:.45;margin-bottom:4px}
+html body #appScreen .bps-empty strong{font-size:1.05rem;color:var(--text-primary,#0f172a)}
+html body #appScreen .bps-empty span{font-size:.86rem;max-width:440px;line-height:1.5}
+/* नीचे "Create" बटन हो तो संदेश ठीक उसके ऊपर */
+html body #appScreen [id]:has(+ [id*="-cta-"]) > .bps-empty{min-height:0;padding:12vh 16px 16px}
+html body #appScreen [id$="ExamTopActions"] ~ * [id*="-cta-"]{margin-top:0}
+html body #appScreen .bps-empty-host{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;height:auto!important;max-height:none!important;text-align:center}
+html body #appScreen table.bps-table-empty{min-width:0!important;width:100%}
+html body #appScreen table.bps-table-empty thead{display:none}
+html body #tab-qr-attendance .qra-log-empty{margin:auto;text-align:center}
+html body #appScreen table.bps-table-empty td{border:0!important;padding:0!important;background:none!important}
+html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-height:22vh}
+</style>
+<script id="bps-empty-states">
+(function(){
+  var S='fa-user-graduate',T='fa-user-tie';
+  /* [selector, icon, title, hint] */
+  var BOXES=[
+    ['#progressionStudentListPlaceholder',S,'No Students to Promote','Active students will appear here once they are enrolled.'],
+    ['#droppedStudentsList',S,'No Inactive Students','Students who leave the school will be listed here.'],
+    ['#inactiveStaffList',T,'No Inactive Staff','Staff members who leave the school will be listed here.'],
+    ['#teacherManagementTablePlaceholder',T,'No Staff Added Yet','Staff members you enroll will appear here.'],
+    ['#teacherAttGridContainer',T,'No Staff to Mark','Enroll staff first, then mark their attendance here.'],
+    ['#studentAttGridContainer',S,'No Students in This Class','Enroll students in this class to mark their attendance.'],
+    ['#studentTablePlaceholder',S,'No Students in This Class','Fee details will appear once students are enrolled.'],
+    ['#personalStudentTablePlaceholder',S,'No Students in This Class','Enrolled students of this class will appear here.'],
+    ['#payrollCategoryLedgers','fa-money-bill-wave','No Staff for Payroll','Enroll staff to manage their salaries and payouts.'],
+    ['#routeGroupsContainer','fa-bus','No Transport Routes Yet','Routes and their students will appear here.'],
+    ['#transportSetupRoutesContainer','fa-route','No Routes Configured','Click "Add Route" to create your first route.'],
+    ['#issuedCertificateList','fa-certificate','No Certificates Issued','TC and leaving certificates issued this session will appear here.'],
+    ['[id$="DateSheetList"]','fa-calendar-days','No Date Sheet Created Yet','Create a date sheet to schedule this examination.'],
+    ['[id$="SeatingPlanList"]','fa-chair','No Seating Arrangement Yet','Create a seating arrangement to assign rooms and seats.'],
+    ['[id$="AdmitCardList"]','fa-id-card','No Admit Cards Issued Yet','Issue admit cards and they will appear here.'],
+    ['[id$="MarksList"]','fa-pen-to-square','No Marks Entry Yet','Subjects and students will appear here for marks entry.'],
+    ['[id$="ResultList"]','fa-square-poll-vertical','No Results Generated Yet','Save student marks first to generate results.'],
+    ['[id$="ReexamList"]','fa-rotate-right','No Missed Exams','Students who miss an exam will be listed here.'],
+    ['[id$="AttendanceArrangementList"]','fa-clipboard-user','No Attendance Arrangement Yet','Create the seating arrangement first, then the attendance arrangement.'],
+    ['[id$="LeftedExamList"]','fa-user-clock','No Lefted Exam Records','Students absent from an exam will be listed here.']
+  ];
+  var TABLES={'expenses':['fa-receipt','No Expenses Recorded','School expenses you add will appear here.'],
+    'history':['fa-clock-rotate-left','No Transactions Yet','Fee collections, expenses and salary payouts will appear here.'],
+    'class-fee-setup':['fa-school','No Classes Configured','Add a class and section to set up its fees.'],
+    'holiday-setup':['fa-umbrella-beach','No Holidays Added','Click "Set Holiday" to add a school holiday.'],
+    'ttPeriodsBody':['fa-clock','No Period Table Yet','Click "Generate Period Table" to create periods.'],
+    'ttAssignmentsBody':['fa-chalkboard-user','No Timetable Assignments','Assign teachers to periods to build the timetable.']};
+  function block(icon,title,hint){
+    var d=document.createElement('div');d.className='bps-empty';
+    d.innerHTML='<i class="fa-solid '+icon+'" aria-hidden="true"></i><strong></strong><span></span>';
+    d.children[1].textContent=title;d.children[2].textContent=hint;return d;
+  }
+  function box(el,r){
+    if(el.querySelector('.bps-empty'))return;
+    var text=el.textContent.replace(/\s+/g,' ').trim();
+    if(el.querySelector('table,input,select,button,img'))return;
+    if(text&&!/^(No |Select a class|Create the |Please generate)/.test(text))return;
+    var b=block(r[1],r[2],r[3]);
+    if(/^Please generate/.test(text))b=block(r[1],/marks/i.test(text)?'Marks Entry Not Available Yet':'Admit Cards Not Available Yet',text);
+    if(/matched/i.test(text)){b=block('fa-magnifying-glass','No Matching Results','Try a different name or ID.');}
+    else if(/class has an exam/i.test(text))return;
+    el.classList.add('bps-empty-host');el.textContent='';el.appendChild(b);
+  }
+  function scan(){
+    queued=false;
+    var app=document.getElementById('appScreen');
+    BOXES.forEach(function(r){app.querySelectorAll('.tab-content '+r[0]).forEach(function(el){
+      if(el.classList.contains('bps-empty-host')&&!el.querySelector('.bps-empty'))el.classList.remove('bps-empty-host');
+      box(el,r);
+    });});
+    app.querySelectorAll('.tab-content table').forEach(function(t){
+      var body=t.tBodies[0]; if(!body)return;
+      var tab=t.closest('.tab-content').id.slice(4), r=TABLES[body.id]||TABLES[tab]; if(!r)return;
+      var rows=body.rows, done=body.querySelector('.bps-empty');
+      var empty=!!done||rows.length===0||(rows.length===1&&rows[0].cells.length===1&&rows[0].cells[0].colSpan>1);
+      t.classList.toggle('bps-table-empty',empty);
+      if(!empty||done)return;
+      var tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=t.tHead?t.tHead.rows[0].cells.length:1;
+      td.appendChild(block(r[0],r[1],r[2]));tr.appendChild(td);body.textContent='';body.appendChild(tr);
+    });
+  }
+  var queued=false;
+  function queue(){if(!queued){queued=true;Promise.resolve().then(scan);}}
+  function init(){
+    var app=document.getElementById('appScreen'); if(!app)return;
+    new MutationObserver(queue).observe(app,{subtree:true,childList:true});
+    queue();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 <script id="list-expand-script">
 (function(){
   var LISTS='.tab-content table,#droppedStudentsList,#issuedCertificateList,#inactiveStaffList,#routeGroupsContainer,#transportSetupRoutesContainer,.marks-class-card,#studentAttGridContainer,[id$="DateSheetList"],[id$="ReexamList"],[id$="DutyArrangementList"],#ttSubjectClassesList,#gdBackupList,#bpsTrashList,#qraLog';
@@ -3494,12 +3590,33 @@ html body #appScreen #feeRecentSection:not(.bps-list-open){animation:none!import
       var host=el.id?el:el.closest('[id]'); if(!host)return el;
       return host.id+'#'+(host===el?0:Array.prototype.indexOf.call(host.querySelectorAll(el.tagName),el));
     }
-    function open(el){
-      if(!el.animate||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-      var r=el.getBoundingClientRect(), h=r.height;
-      var vis=Math.min(h,Math.max(160,window.innerHeight-Math.max(r.top,0)));
-      el.animate([{clipPath:'inset(0 0 '+h+'px 0)',opacity:.2},{clipPath:'inset(0 0 '+(h-vis)+'px 0)',opacity:1}],
-        {duration:OPEN_MS,easing:'cubic-bezier(.35,.1,.25,1)'});
+    /* cubic-bezier(.35,.1,.25,1) */
+    function ease(x){
+      var lo=0,hi=1,t=x,i;
+      for(i=0;i<20;i++){t=(lo+hi)/2; if(3*(1-t)*(1-t)*t*.35+3*(1-t)*t*t*.25+t*t*t<x)lo=t;else hi=t;}
+      return 3*(1-t)*(1-t)*t*.1+3*(1-t)*t*t+t*t*t;
+    }
+    /* लिस्ट ऊपर से नीचे खुले। हर फ़्रेम पर खुद clip बदलते हैं (CSS/WAAPI एनिमेशन नहीं),
+       ताकि अंत में ब्राउज़र की लेयर बदलने वाली झिलमिलाहट न हो। cover = पीछे वाला लोडर */
+    function open(el,cover){
+      function done(){el._bpsRaf=0;el.style.clipPath='';if(cover)cover.remove();}
+      if(el._bpsRaf){cancelAnimationFrame(el._bpsRaf);done();}
+      if(window.matchMedia('(prefers-reduced-motion:reduce)').matches){done();return;}
+      var r=el.getBoundingClientRect(), h0=r.height, start=0;
+      var vis=Math.min(h0,Math.max(160,window.innerHeight-Math.max(r.top,0))+40);
+      function draw(p){
+        var shown=vis*p;
+        el.style.clipPath='inset(0 0 '+Math.max(0,el.getBoundingClientRect().height-shown)+'px 0)';
+        if(cover){var edge=el.getBoundingClientRect().top+shown-cover.getBoundingClientRect().top;
+          cover.style.clipPath='inset('+Math.max(0,edge)+'px 0 0 0)';}
+      }
+      draw(0);
+      el._bpsRaf=requestAnimationFrame(function step(now){
+        if(!start)start=now;
+        var x=Math.min(1,(now-start)/OPEN_MS);
+        if(x>=1){done();return;}
+        draw(ease(x)); el._bpsRaf=requestAnimationFrame(step);
+      });
     }
     var loaded=new Set();   /* जिन फ़ंक्शन की लिस्ट लोड हो चुकी है (लॉगआउट तक) */
     var pending=new Map();  /* tab -> {box,timer} */
@@ -3521,18 +3638,17 @@ html body #appScreen #feeRecentSection:not(.bps-list-open){animation:none!import
       p.timer=setTimeout(function(){
         pending.delete(tab); loaded.add(tab);
         var lists=app.querySelectorAll('#tab-'+tab+' .bps-list-wait');
-        lists.forEach(function(x){x.classList.remove('bps-list-wait');open(x);});
-        uncover(d,lists[0]);
+        if(!lists.length)d.remove();
+        lists.forEach(function(x,i){x.classList.remove('bps-list-wait');open(x,i?null:d);});
       },LOAD_MS);
     }
-    /* लोडर लिस्ट के पीछे लगे: खुलती लिस्ट उसे ऊपर से ढकती जाती है */
-    function uncover(d,el){
-      if(!el||!el.animate||!d.animate){d.remove();return;}
-      var r=el.getBoundingClientRect(), b=d.getBoundingClientRect();
-      var vis=Math.min(r.height,Math.max(160,window.innerHeight-Math.max(r.top,0)));
-      var a=d.animate([{clipPath:'inset('+(r.top-b.top)+'px 0 0 0)'},{clipPath:'inset('+(r.top+vis-b.top)+'px 0 0 0)'}],
-        {duration:OPEN_MS,easing:'cubic-bezier(.35,.1,.25,1)',fill:'forwards'});
-      a.onfinish=a.oncancel=function(){d.remove();};
+    /* जिस लिस्ट में कुछ बना ही नहीं है */
+    function isEmpty(el){
+      if(el.querySelector('.bps-empty,.qra-log-empty,.bps-trash-empty'))return true;
+      if(el.classList.contains('bps-table-empty'))return true;
+      var rows=el.querySelectorAll('tbody tr');
+      if(el.tagName==='TABLE'&&rows.length===1&&rows[0].cells.length===1&&rows[0].cells[0].colSpan>1)return true;
+      return /^(No |Select a class|Create the |Please generate)/.test(el.textContent.trim());
     }
     function scan(){
       queued=false; if(waiting)return;
@@ -3541,6 +3657,7 @@ html body #appScreen #feeRecentSection:not(.bps-list-open){animation:none!import
         if(el.parentElement&&el.parentElement.closest(LISTS))return;
         if(!el.getClientRects().length||!el.textContent.trim())return;
         if(el.tagName==='TABLE'&&!el.querySelector('tbody tr'))return;
+        if(isEmpty(el))return;
         var k=key(el), tab=tabOf(el); now.add(k); live.add(tab);
         if(tab&&!NO_LOADER[tab]&&!loaded.has(tab)){
           if(!pending.has(tab))startLoad(tab,el);
@@ -4348,7 +4465,7 @@ html body #appScreen #feeRecentSection:not(.bps-list-open){animation:none!import
                     </div>
                     <div class="exam-sub-content" data-examtab="result">
                         <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-bottom:12px;">
-                            <button onclick="printResultList('monthly')" class="action-btn-sm add"><i class="fa-solid fa-print"></i> Print All Results</button>
+                            <span class="bps-more-wrap" style="display:inline-flex;align-items:center;"><button type="button" class="bps-more" title="More actions" aria-label="More actions" aria-haspopup="menu" aria-expanded="false" style="width:36px;height:34px;border:1px solid var(--border);background:var(--card-bg,#fff);font-size:20px;"><span aria-hidden="true">&#8943;</span></button><span class="bps-menu-src"><button type="button" role="menuitem" class="bps-mi" onclick="printResultList('monthly')"><i class="fa-solid fa-print"></i><span>Print All Results</span></button></span></span>
                         </div>
                         <div id="monthlyResultList"></div>
                     </div>
@@ -4385,7 +4502,7 @@ html body #appScreen #feeRecentSection:not(.bps-list-open){animation:none!import
                     </div>
                     <div class="exam-sub-content" data-examtab="result-semi">
                         <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-bottom:12px;">
-                            <button onclick="printResultList('semi')" class="action-btn-sm add"><i class="fa-solid fa-print"></i> Print All Results</button>
+                            <span class="bps-more-wrap" style="display:inline-flex;align-items:center;"><button type="button" class="bps-more" title="More actions" aria-label="More actions" aria-haspopup="menu" aria-expanded="false" style="width:36px;height:34px;border:1px solid var(--border);background:var(--card-bg,#fff);font-size:20px;"><span aria-hidden="true">&#8943;</span></button><span class="bps-menu-src"><button type="button" role="menuitem" class="bps-mi" onclick="printResultList('semi')"><i class="fa-solid fa-print"></i><span>Print All Results</span></button></span></span>
                         </div>
                         <div id="semiResultList"></div>
                     </div>
@@ -4422,7 +4539,7 @@ html body #appScreen #feeRecentSection:not(.bps-list-open){animation:none!import
                     </div>
                     <div class="exam-sub-content" data-examtab="result-annual">
                         <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-bottom:12px;">
-                            <button onclick="printResultList('annual')" class="action-btn-sm add"><i class="fa-solid fa-print"></i> Print All Results</button>
+                            <span class="bps-more-wrap" style="display:inline-flex;align-items:center;"><button type="button" class="bps-more" title="More actions" aria-label="More actions" aria-haspopup="menu" aria-expanded="false" style="width:36px;height:34px;border:1px solid var(--border);background:var(--card-bg,#fff);font-size:20px;"><span aria-hidden="true">&#8943;</span></button><span class="bps-menu-src"><button type="button" role="menuitem" class="bps-mi" onclick="printResultList('annual')"><i class="fa-solid fa-print"></i><span>Print All Results</span></button></span></span>
                         </div>
                         <div id="annualResultList"></div>
                     </div>
@@ -4711,7 +4828,7 @@ html body #appScreen #feeRecentSection:not(.bps-list-open){animation:none!import
                   <div><h3 style="margin:0 0 5px;">Class-wise Subject List</h3><p style="color:var(--text-secondary);margin:0;">Subjects are saved separately for each class/section and feed the Teacher Timetable Assignment dropdown.</p></div>
                 </div>
                 <div id="ttSubjectClassesList" style="display:flex;flex-direction:column;gap:14px;"></div>
-                <div id="ttSubjectEmpty" style="display:none;padding:18px;text-align:center;color:var(--text-secondary);">No classes or sections are configured yet. Add classes first in Class &amp; Fee Setup.</div>
+                <div id="ttSubjectEmpty" style="display:none;padding:16vh 16px;text-align:center;color:var(--text-secondary);line-height:1.6;"><strong style="display:block;font-size:1.05rem;color:var(--text-primary);margin-bottom:8px;">No Classes Configured Yet</strong>Add classes first in Class &amp; Fee Setup to manage their subjects.</div>
               </div>
             </div>
 
@@ -14482,7 +14599,7 @@ function renderDutyArrangement(examType){
  const host=document.getElementById(examType+'DutyArrangementList');if(!host)return;
  const all=DB.get('bps_exam_duty_arrangements',{})||{},arr=all[examType];
  if(!arr||!arr.schedule||!Object.keys(arr.schedule).length){
-  host.innerHTML=`<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:260px;text-align:center;padding:24px 12px;"><div style="color:var(--text-secondary);font-size:.9rem;max-width:420px;">No Duty Arrangement created yet. Create the Seating Arrangement first, then click Create Duty Arrangement.</div><button type="button" class="btn btn-gray" onclick="openDutyArrangementModal('${examType}')"><i class="fa-solid fa-plus"></i> Create Duty Arrangement</button></div>`;
+  host.innerHTML=`<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:260px;text-align:center;padding:24px 12px;"><div style="color:var(--text-secondary);font-size:.9rem;max-width:420px;"><strong style="display:block;font-size:1.05rem;color:var(--text-primary);margin-bottom:8px;">No Duty Arrangement Yet</strong> Create the Seating Arrangement first, then click Create Duty Arrangement.</div><button type="button" class="btn btn-gray" onclick="openDutyArrangementModal('${examType}')"><i class="fa-solid fa-plus"></i> Create Duty Arrangement</button></div>`;
   return;
  }
  const dates=Object.keys(arr.schedule).sort(),rooms=arr.rooms||[];
@@ -14833,7 +14950,7 @@ function renderAdmitCards(examType) {
     const classOptions = issuedClassNames.map(cls => `<option value="${escapeHtml(cls)}">${escapeHtml(cls)}</option>`).join('');
     let html = `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;"><div><div style="margin:0 0 4px;font-size:.86rem;font-weight:700;line-height:1.4;color:var(--text-primary);">Admit Card Issuance</div><p style="margin:0;color:var(--text-secondary);font-size:.82rem;">Total Admit Cards Issued: <strong>${cardCount}</strong></p></div>${cardCount>0?`<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:nowrap;margin-left:auto;"><select id="admitPerPage_${examType}" aria-label="Admit cards per page" style="width:auto;min-width:0;height:32px;padding:0 28px 0 10px;line-height:normal;font-size:.75rem;background-position:right 9px center;flex:0 0 auto;"><option value="1">1 card per page</option><option value="2">2 cards per page</option></select><span style="display:inline-flex;flex:0 0 auto;">${bpsActionMenu([{icon:'fa-solid fa-print', label:'Print All Admit Card', call:`printAllAdmitCards('${examType}')`}, {cls:'bps-mi-del', icon:'fa-solid fa-trash', label:'Delete All Admit Card', call:`deleteAllAdmitCards('${examType}')`}])}</span></div>`:''}</div>`;
     if (Object.keys(cards).length === 0) {
-        container.innerHTML = html + '<p style="color:var(--text-secondary);font-size:0.82rem;">No Admit Cards have been issued yet. Click Issue Admit Card and select classes.</p>';
+        container.innerHTML = html + '<p style="color:var(--text-secondary);font-size:0.9rem;text-align:center;padding:12vh 16px 16px;">No Admit Cards have been issued yet. Click Issue Admit Card and select classes.</p>';
         return;
     }
     html += `<div style="overflow-x:auto;margin-top:10px;"><table id="admitCardTable_${examType}" style="width:100%;font-size:0.82rem;border-collapse:collapse;"><thead><tr style="background:#F8FAFC;border-bottom:1px solid var(--border);">
@@ -16314,7 +16431,7 @@ function renderMarksClassTable(examType, cls, marks, students) {
         const pct = total > 0 ? obtained / total * 100 : 0;
         rows.push(`<tr><td>${escapeHtml(id)}</td><td style="text-align:center;font-weight:600;">${rows.length + 1}</td><td style="font-weight:600;">${escapeHtml(student.name||'')}</td><td>${escapeHtml(student.class||'')}</td><td>${total}</td><td style="font-weight:600;">${obtained}</td><td>${Math.round(pct)}%</td><td>${bpsRowMenu(`editMarksStudent('${examType}','${String(id).replace(/'/g,"\\'")}')`, null, `deleteMarksStudent('${examType}','${String(id).replace(/'/g,"\\'")}')`)}</td></tr>`);
     });
-    if (!rows.length) return '<p style="color:var(--text-secondary);font-size:.82rem;margin:8px 0;">No marks saved for this class yet.</p>';
+    if (!rows.length) return '<p style="color:var(--text-secondary);font-size:.9rem;text-align:center;padding:12vh 16px;">No marks saved for this class yet.</p>';
     return `<div style="overflow-x:auto;"><table class="marks-row-table" style="width:100%;"><thead><tr><th>ID</th><th>No.</th><th>Name</th><th>Class</th><th>Total</th><th>Obtained</th><th>Percentage</th><th>Actions</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
 
@@ -17130,7 +17247,7 @@ function refreshExamCtas() {
             b.innerHTML = topBtn.innerHTML;
             b.style.cssText = 'background:var(--primary);color:#fff;border:none;padding:0 20px;height:40px;border-radius:10px;font-weight:600;font-size:.82rem;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 6px 16px rgba(7,86,165,.22);';
             cta.style.cssText = st.empty
-                ? 'display:flex;justify-content:center;align-items:center;min-height:38vh;padding:24px 0;'
+                ? 'display:flex;justify-content:center;align-items:center;padding:0 0 24px;'
                 : 'display:flex;justify-content:center;align-items:center;margin-top:20px;padding:6px 0;';
         });
     });
