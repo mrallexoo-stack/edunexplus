@@ -23206,20 +23206,55 @@ html body .bps-tab-search input.bps-tab-search-input:not(#_a#_b#_c#_d#_e#_f#_g#_
 })();
 </script>
 
+<style id="bps-ctl-size-v1">:root{--bps-ctl-w:170px}@media(max-width:600px){:root{--bps-ctl-w:140px}}</style>
 <script id="bps-swap-search-filter-v1">
 (function(){
   // Filter dropdown goes where the Search used to be, and Search goes where the filter was.
-  function swap(){
+  function swap0(){
     document.querySelectorAll('.bps-tab-search').forEach(function(w){
       if(w.dataset.swapped)return;
       var f=w.nextElementSibling;
+      // Teachers Payout: the <select> sits directly in the header, so the next sibling is the hidden real <select>
+      // and the visible custom dropdown (.bps-dd) comes right after it. Move both together.
+      var sel=null;
+      if(f&&f.tagName==='SELECT'&&f.nextElementSibling&&f.nextElementSibling.classList.contains('bps-dd')){sel=f;f=f.nextElementSibling;}
       if(!f||!(f.classList.contains('bps-dd')||f.querySelector('.bps-dd')))return;
+      if(sel)w.parentNode.insertBefore(sel,w);
       w.parentNode.insertBefore(f,w);
       f.style.setProperty('margin-left','auto','important');
       w.style.setProperty('margin-left','10px','important');
       w.dataset.swapped='1';
     });
   }
+  // Same layout + same size on every function page: [Filter][Search], both 170x42 (140 wide on phones).
+  // A page with no filter gets the Search in the Filter's slot (same place, same size).
+  function normalize(){
+    function S(el,p,v){el.style.setProperty(p,v,'important');}
+    function fix(el){S(el,'width','var(--bps-ctl-w)');S(el,'min-width','var(--bps-ctl-w)');S(el,'max-width','var(--bps-ctl-w)');S(el,'flex','0 0 var(--bps-ctl-w)');}
+    document.querySelectorAll('.bps-tab-search').forEach(function(w){
+      var par=w.parentElement;if(!par)return;
+      var top=null;
+      [].forEach.call(par.children,function(c){
+        if(top||c===w)return;
+        if(c.classList.contains('bps-dd')||c.querySelector('.bps-dd'))top=c;
+      });
+      var dd=top&&(top.classList.contains('bps-dd')?top:top.querySelector('.bps-dd'));
+      fix(w);S(w,'height','42px');S(w,'min-height','42px');
+      var inp=w.querySelector('input');
+      if(inp){S(inp,'width','var(--bps-ctl-w)');S(inp,'min-width','var(--bps-ctl-w)');S(inp,'max-width','var(--bps-ctl-w)');S(inp,'height','42px');S(inp,'box-sizing','border-box');}
+      if(top&&dd){
+        fix(top);S(top,'height','42px');S(top,'margin-left','auto');S(top,'margin-right','0');
+        var gp=parseFloat(getComputedStyle(par).columnGap)||0;S(w,'margin-left',Math.max(0,16-gp)+'px');S(w,'margin-right','0');
+        if(top!==dd){S(dd,'width','100%');S(dd,'min-width','0');S(dd,'max-width','100%');}
+        S(dd,'height','42px');
+        var btn=dd.querySelector('.exam-overview-picker-btn');
+        if(btn){S(btn,'width','100%');S(btn,'height','42px');S(btn,'min-height','42px');S(btn,'box-sizing','border-box');}
+      }else{
+        S(w,'margin-left','auto');S(w,'margin-right','calc(var(--bps-ctl-w) + 16px)');
+      }
+    });
+  }
+  function swap(){swap0();normalize();}
   var n=0,t=setInterval(function(){swap();if(++n>40)clearInterval(t);},250);
   var swapPending=false;
   new MutationObserver(function(){ if(swapPending) return; swapPending=true; requestAnimationFrame(function(){ swapPending=false; swap(); }); }).observe(document.body,{childList:true,subtree:true});
