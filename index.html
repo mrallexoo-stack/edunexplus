@@ -3446,6 +3446,20 @@ html body #quickProfilePopup .qpx-photo{width:72px;height:72px}
 html body #quickProfilePopup .qpx-parents{gap:8px 14px}
 }
 </style>
+<style id="header-list-icon">
+/* हेडर वाले मेन्यू बटन: 3-डॉट की जगह लिस्ट आइकन (रो वाले जैसे के तैसे) */
+html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more){font-size:0!important}
+html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more)>*{display:none!important}
+html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more)::before{content:"";display:inline-block;width:20px;height:20px;vertical-align:middle;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-linecap='round'%3E%3Cpath stroke-width='4' d='M4 5h.01M4 12h.01M4 19h.01'/%3E%3Cpath stroke-width='2.6' d='M10 5h11M10 12h7M10 19h11'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-linecap='round'%3E%3Cpath stroke-width='4' d='M4 5h.01M4 12h.01M4 19h.01'/%3E%3Cpath stroke-width='2.6' d='M10 5h11M10 12h7M10 19h11'/%3E%3C/svg%3E") center/contain no-repeat}
+</style>
+<style id="menu-expand-animation">
+/* मेन्यू लिस्ट ऊपर से नीचे की ओर खुलती है */
+html body #bpsRowMenu{animation:bpsMenuExpand .28s cubic-bezier(.22,.8,.3,1) both!important}
+html body #bpsRowMenu>*{animation:bpsMenuItem .24s ease-out .06s both}
+@keyframes bpsMenuExpand{from{clip-path:inset(0 0 100% 0);opacity:.4}to{clip-path:inset(-40px);opacity:1}}
+@keyframes bpsMenuItem{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html body #bpsRowMenu,html body #bpsRowMenu>*{animation:none!important}}
+</style>
 </head>
 <body>
 
@@ -29284,13 +29298,7 @@ html body #schoolDetailsContainer.school-details-plain-list .settings-input-row 
       +'<div class="head">'+(s.logo?'<img src="'+e(s.logo)+'" alt="School logo" style="max-height:80px;max-width:240px;object-fit:contain;">':'')+'<h1>'+e(s.name||'School Information')+'</h1><p>School Information'+(s.session?' · Session '+e(s.session):'')+'</p></div>'
       +rows.map(function(r){return '<div class="row"><b>'+r[0]+'</b><span>'+(e(r[1])||'-')+'</span></div>';}).join('')
       +'<div class="media"><div>'+img(s.logo,'School logo','max-height:90px;max-width:100%;object-fit:contain;')+'<small>School Logo</small></div><div>'+img(s.principalPhoto,'Principal photo','width:90px;height:90px;border-radius:50%;object-fit:cover;')+'<small>Principal Profile</small></div><div>'+img(s.principalSignature,'Principal signature','max-height:70px;max-width:100%;object-fit:contain;')+'<small>Principal Signature</small></div></div>'
-      +'<style id="header-list-icon">
-/* हेडर वाले मेन्यू बटन: 3-डॉट की जगह लिस्ट आइकन (रो वाले जैसे के तैसे) */
-html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more){font-size:0!important}
-html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more)>*{display:none!important}
-html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more)::before{content:"";display:inline-block;width:20px;height:20px;vertical-align:middle;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-linecap='round'%3E%3Cpath stroke-width='4' d='M4 5h.01M4 12h.01M4 19h.01'/%3E%3Cpath stroke-width='2.6' d='M10 5h11M10 12h7M10 19h11'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-linecap='round'%3E%3Cpath stroke-width='4' d='M4 5h.01M4 12h.01M4 19h.01'/%3E%3Cpath stroke-width='2.6' d='M10 5h11M10 12h7M10 19h11'/%3E%3C/svg%3E") center/contain no-repeat}
-</style>
-</body></html>';
+      +'</body></html>';
     var w=window.open('','_blank','width=900,height=1100');
     if(!w){showToast('Please allow pop-ups to print.','error');return;}
     w.document.open();w.document.write(html);w.document.close();
