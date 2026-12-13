@@ -676,6 +676,8 @@ html body table tbody tr:focus-within > td select{
 #ttHolidaysTable td.tt-hol-action-col,#ttHolidaysTable th.tt-hol-action-col{text-align:right!important;}
 #ttHolidaysTable td.tt-hol-action-col .bps-more{margin-left:auto;}
 .tt-hol-type{display:inline-flex;align-items:center;gap:8px;font-weight:600;}
+.tt-hol-name{display:inline-flex;align-items:center;gap:10px;font-weight:600;}
+.tt-hol-name-ico{width:20px;text-align:center;font-size:1.05rem;flex:0 0 auto;}
 .tt-hol-type-ico{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;font-size:.85rem;}
 .tt-setup-modal{display:none;position:fixed;inset:0;z-index:100200;background:rgba(226,239,255,.78);backdrop-filter:blur(2px);align-items:center;justify-content:center;padding:18px;}
 .tt-setup-modal.is-open{display:flex;}
@@ -1505,10 +1507,10 @@ body.dark-mode .student-count-badge.girls{ background: #831843; color: #FBCFE8;}
  --radius-card:15px; --shadow-card:0 5px 22px rgba(10,54,100,.075);
  --shadow-md:0 12px 30px rgba(10,54,100,.13);}
 body{ background:linear-gradient(180deg,#f3f8fe 0%,#eef4fb 100%);}
-.top-header{ background:linear-gradient(110deg,#fff 0%,#f5faff 100%); box-shadow:0 3px 16px rgba(12,55,100,.045);}
+.top-header{ background:linear-gradient(110deg,#f5faff 0%,#fff 100%); box-shadow:0 3px 16px rgba(12,55,100,.045);}
 .header-school-text h1{ color:#0b3264;}
 .sidebar{ box-shadow:5px 0 25px rgba(13,55,100,.055);}
-.sidebar-header{ background:linear-gradient(135deg,#fff,#f3f8ff);}
+.sidebar-header{ background:linear-gradient(135deg,#f3f8ff,#fff);}
 .sidebar-btn{ height:44px; border-radius:10px;}
 .sidebar-btn.active{ background:linear-gradient(115deg,#0756a5,#1676c9);}
 .page-content{ padding:clamp(14px,2vw,28px);}
@@ -1783,6 +1785,19 @@ body:has(#appScreen:not(.hidden)){
   overflow: visible !important;}
 #mainContent .tab-content.active{ display: block;}
 body:has(#appScreen:not(.hidden)) #loginScreen{ display: none !important;}
+</style>
+
+<style id="erp-fixed-scrollbar-gutter">
+/* Page scrollbar ki jagah hamesha reserve rehti hai, isliye Search/Filter/Clear buttons
+   ki position kisi bhi tab me ya search ke baad content kam-zyada hone par nahi hilti. */
+html,
+html:has(#appScreen:not(.hidden)){
+  overflow-y: scroll !important;
+  scrollbar-gutter: stable !important;}
+body:has(#appScreen:not(.hidden)){
+  scrollbar-gutter: auto !important;}
+#mainContent.main-content{
+  box-sizing: border-box;}
 </style>
 
 <style id="settings-action-button-sizing-fix">
@@ -3541,7 +3556,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
   ];
   var TABLES={'expenses':['fa-receipt','No Expenses Recorded','School expenses you add will appear here.'],
     'history':['fa-clock-rotate-left','No Transactions Yet','Fee collections, expenses and salary payouts will appear here.'],
-    'class-fee-setup':['fa-school','No Classes Configured','Add a class and section to set up its fees.'],
+    'class-fee-setup':['fa-building','No Classes Configured','Add a class and section to set up its fees.'],
     'holiday-setup':['fa-umbrella-beach','No Holidays Added','Click "Set Holiday" to add a school holiday.'],
     'ttPeriodsBody':['fa-clock','No Period Table Yet','Open the menu and choose "Generate New" to create periods.'],
     'ttAssignmentsBody':['fa-chalkboard-user','No Timetable Assignments','Assign teachers to periods to build the timetable.']};
@@ -3759,7 +3774,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
             </div>
             <div class="hero-footer">
                 
-                <span class="trust">A Trusted Platform for Smart Education</span>
+                <span class="trust">A Trusted Platform for Smart Management</span>
             </div>
         </section>
         <section class="login-panel" aria-label="Login form">
@@ -3806,7 +3821,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                         <span class="btn-text">Login</span>
                     </button>
                 </form>
-                <div class="login-signup-prompt">Register your school <a href="#" id="loginSignupLink">here</a></div>
+                <div class="login-signup-prompt">Register your school <a href="#" id="loginSignupLink">Here</a></div>
             </div>
         </section>
     </div>
@@ -3865,7 +3880,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
         <button class="sidebar-btn" data-tab="download-print"><span class="icon-wrapper"><i class="fa-solid fa-print"></i></span><span class="nav-label">Download &amp; Print</span></button>
         <div class="sidebar-section-label">System</div>
         <button class="sidebar-btn" data-tab="settings"><span class="icon-wrapper"><i class="fa-solid fa-gear"></i></span><span class="nav-label">Settings</span></button>
-        <button class="sidebar-btn" data-tab="about-school"><span class="icon-wrapper"><i class="fa-solid fa-school"></i></span><span class="nav-label">School Info</span></button>
+        <button class="sidebar-btn" data-tab="about-school"><span class="icon-wrapper"><i class="fa-solid fa-building"></i></span><span class="nav-label">School Info</span></button>
         <button class="sidebar-btn" data-tab="about"><span class="icon-wrapper"><i class="fa-solid fa-circle-info"></i></span><span class="nav-label">About ERP</span></button>
         <button class="sidebar-btn" data-tab="trash-bin"><span class="icon-wrapper"><i class="fa-solid fa-recycle"></i></span><span class="nav-label">Trash Bin</span><span class="bps-trash-count" aria-label="Items in trash"></span></button>
     </div>
@@ -4814,7 +4829,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                   <form id="ttHolidayForm" onsubmit="ttSaveHoliday(event)"><input type="hidden" id="ttHolidayId">
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end;">
                       <div class="form-group"><label>Holiday Name</label><input id="ttHolidayName" required placeholder="e.g. Diwali Holiday"></div>
-                      <div class="form-group"><label>Holiday Type</label><select id="ttHolidayType"><option>Festival</option><option>National Holiday</option><option>Religious Holiday</option><option>School Holiday</option><option>Emergency Holiday</option><option>Rainy Day</option><option>Winter Vacation</option><option>Other</option></select></div>
+                      <div class="form-group"><label>Holiday Type</label><select id="ttHolidayType"><option>Festival</option><option>National Holiday</option><option>Religious Holiday</option><option>School Holiday</option><option>Emergency Holiday</option><option>Rainy Day</option><option>Winter Holiday</option><option>Winter Vacation</option><option>Other</option></select></div>
                       <div class="form-group"><label>Holiday Date</label><div class="tt-date-wrap"><input id="ttHolidayDate" type="date" required><i class="fa-solid fa-calendar-days" aria-hidden="true"></i></div></div>
                       <div class="tt-holiday-form-actions" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;width:100%;"><button class="btn tt-setup-outline-btn tt-holiday-save-outline" type="submit"><i class="fa-solid fa-floppy-disk"></i> Save Holiday</button></div>
                     </div>
@@ -7650,7 +7665,7 @@ function updateLoginLogo() {
     const heroSchoolName = document.getElementById('heroSchoolName');
     if (heroSchoolName) heroSchoolName.innerText = 'EduNex plus';
     const heroPlatformLine = document.getElementById('heroPlatformLine');
-    if (heroPlatformLine) heroPlatformLine.innerText = 'A Trusted Platform for Smart Education';
+    if (heroPlatformLine) heroPlatformLine.innerText = 'A Trusted Platform for Smart Management';
     const heroTagline = document.getElementById('heroTagline');
     if (heroTagline) { heroTagline.innerText = 'Learn Today | Lead Tomorrow'; heroTagline.style.display = 'block'; }
     const heroPanel = document.getElementById('heroPanel');
@@ -17555,12 +17570,12 @@ function deleteRouteByName(name) {
   window.ttResetHoliday=function(){document.getElementById('ttHolidayForm').reset();document.getElementById('ttHolidayId').value='';};
   window.ttSaveHoliday=function(e){e.preventDefault();const d=read(),key=document.getElementById('ttHolidayId').value,date=document.getElementById('ttHolidayDate').value;if(!date){alert('Please select a holiday date.');return;}const row={id:key||id(),name:document.getElementById('ttHolidayName').value.trim(),type:document.getElementById('ttHolidayType').value,date,from:date,to:date};d.holidays=d.holidays.filter(x=>x.id!==row.id);d.holidays.push(row);d.holidays.sort((a,b)=>(a.date||a.from||'').localeCompare(b.date||b.from||''));write(d);ttResetHoliday();ttCloseSetupModal('ttHolidaySetupModal');};
   window.ttEditHoliday=function(key){const h=read().holidays.find(x=>x.id===key);if(!h)return;document.getElementById('ttHolidayId').value=h.id;document.getElementById('ttHolidayName').value=h.name;document.getElementById('ttHolidayType').value=h.type;document.getElementById('ttHolidayDate').value=h.date||h.from||'';document.getElementById('ttHolidayModalTitle').textContent='Edit School Holiday';ttOpenSetupModal('ttHolidaySetupModal');};
-  const TT_HOL_TYPES={'Festival':{icon:'fa-gifts',color:'#c2410c',bg:'#ffedd5'},'National Holiday':{icon:'fa-flag',color:'#15803d',bg:'#dcfce7'},'Religious Holiday':{icon:'fa-place-of-worship',color:'#7c3aed',bg:'#ede9fe'},'School Holiday':{icon:'fa-school',color:'#2563eb',bg:'#dbeafe'},'Emergency Holiday':{icon:'fa-triangle-exclamation',color:'#dc2626',bg:'#fee2e2'},'Rainy Day':{icon:'fa-cloud-showers-heavy',color:'#0369a1',bg:'#e0f2fe'},'Winter Vacation':{icon:'fa-snowflake',color:'#0e7490',bg:'#cffafe'},'Other':{icon:'fa-calendar-day',color:'#475569',bg:'#e2e8f0'}};
+  const TT_HOL_TYPES={'Festival':{icon:'fa-gifts',color:'#c2410c',bg:'#ffedd5'},'National Holiday':{icon:'fa-flag',color:'#15803d',bg:'#dcfce7'},'Religious Holiday':{icon:'fa-place-of-worship',color:'#7c3aed',bg:'#ede9fe'},'School Holiday':{icon:'fa-building',color:'#2563eb',bg:'#dbeafe'},'Emergency Holiday':{icon:'fa-triangle-exclamation',color:'#dc2626',bg:'#fee2e2'},'Rainy Day':{icon:'fa-cloud-showers-heavy',color:'#0369a1',bg:'#e0f2fe'},'Winter Vacation':{icon:'fa-snowflake',color:'#0e7490',bg:'#cffafe'},'Winter Holiday':{icon:'fa-snowflake',color:'#0e7490',bg:'#cffafe'},'Other':{icon:'fa-calendar-day',color:'#475569',bg:'#e2e8f0'}};
   function ttHolidayTypeInfo(t){return TT_HOL_TYPES[t]||TT_HOL_TYPES['Other'];}
   function ttHolFmtDate(v){const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'-'+m[2]+'-'+m[1]:String(v||'');}
   window.ttPrintHolidays=function(){const d=read();if(!d.holidays.length){ttNotice('No Holidays','There is no holiday list to print.','info');return;}printTimetableTable('School Holiday List',['No.','Name','Type','Date'],d.holidays.map((h,i)=>[String(i+1),h.name||'',h.type||'',ttHolFmtDate(h.date||h.from)]));};
   window.ttDeleteAllHolidays=function(){const current=read();if(!current.holidays.length){ttNotice('No Holidays','There is no holiday list to delete.','info');return;}ttAdminPasswordModal('delete the entire holiday list',function(){ttNoticeConfirm('Delete the entire holiday list?',function(){const d=read();d.holidays=[];write(d);ttNotice('Holiday List Deleted','All holidays have been deleted.','success');});});};
-  document.addEventListener('click',function(e){const inp=e.target&&e.target.closest&&e.target.closest('#ttHolidayDate');if(inp&&typeof inp.showPicker==='function'){try{inp.showPicker();}catch(err){}}});
+  
   window.ttDeleteHoliday=function(key){if(!confirm('Delete this holiday?'))return;const d=read();d.holidays=d.holidays.filter(x=>x.id!==key);write(d);};
   const subjectTemplates={
     preschool:['Hindi','English','Mathematics','Oral Hindi','Oral English','Oral Mathematics','Drawing','General Knowledge','Moral Education','Moral Story'],
@@ -17640,7 +17655,7 @@ function deleteRouteByName(name) {
   window.ttDeleteAllAssignments=function(){if(!read().assignments.length){ttNotice('No Assignments','There are no timetable assignments to delete.','info');return;}ttAdminPasswordModal('delete all timetable assignments',function(){ttNoticeConfirm('Delete all teacher timetable assignments?',function(){const d=read();d.assignments=[];write(d);ttNotice('Assignments Deleted','All timetable assignments deleted.','success');});});};
   function render(){const d=normalizeSubjectNames(read());const startInput=document.getElementById('ttAutoStart');if(startInput&&document.activeElement!==startInput)startInput.value=d.firstPeriodStart||(d.periods[0]&&d.periods[0].start)||'';const countInput=document.getElementById('ttPeriodCount');if(countInput&&document.activeElement!==countInput)countInput.value=d.periodCount||d.periods.length||9;const subMenuHost=document.getElementById('ttSubjectMenuHost');if(subMenuHost&&typeof bpsActionMenu==='function'){subMenuHost.innerHTML=bpsActionMenu([{icon:'fa-solid fa-plus',label:'Add Subject',call:'ttAddSubjectManual()'}].concat([{icon:'fa-solid fa-wand-magic-sparkles',label:'Add Subject Automatically',call:'ttAutoAddSubjects()'}]));}const rangeBox=document.getElementById('ttDurationRanges');if(rangeBox&&!rangeBox.dataset.loaded){rangeBox.dataset.loaded='1';const ranges=d.durationRanges&&d.durationRanges.length?d.durationRanges:[{from:1,to:5,duration:30},{from:6,to:Number(d.periodCount||9),duration:40}];ranges.forEach(r=>durationRangeRow(r.from,r.to,r.duration));}
     const pb=document.getElementById('ttPeriodsBody');if(pb){const toMin=t=>{const a=String(t||'00:00').split(':').map(Number);return a[0]*60+a[1];},toTime=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');let rows='';d.periods.forEach((p,i)=>{const mins=toMin(p.end)-toMin(p.start);rows+='<tr><td><span class="tt-period-dot" title="'+esc(p.name)+'">'+(i+1)+'</span></td><td>'+esc(p.start)+'</td><td>'+esc(p.end)+'</td><td>'+mins+' min</td></tr>';if(Number(d.lunchAfter||0)===i+1){const ls=toMin(p.end),le=ls+Math.max(1,Number(d.lunchDuration||30));rows+='<tr class="tt-lunch-break-row" style="background:rgba(245,158,11,.12);"><td><span class="tt-period-dot lunch"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span><strong>Lunch Break</strong></td><td>'+toTime(ls)+'</td><td>'+toTime(le)+'</td><td>'+Math.max(1,Number(d.lunchDuration||30))+' min</td></tr>';}});if(d.periods.length){const last=d.periods[d.periods.length-1],dismissStart=toMin(last.end)+(Number(d.lunchAfter||0)===d.periods.length?Math.max(0,Number(d.lunchDuration||30)):0),close=d.schoolClose?toMin(d.schoolClose):dismissStart,dismissEnd=Math.max(dismissStart,close),duration=dismissEnd-dismissStart;rows+='<tr class="tt-dismissal-row" style="background:rgba(34,197,94,.10);"><td><span class="tt-period-dot bell"><i class="fa-solid fa-bell" aria-hidden="true"></i></span><strong>School Dispersal</strong></td><td>'+toTime(dismissStart)+'</td><td></td><td></td></tr>';}pb.innerHTML=rows||'<tr><td colspan="4" style="text-align:center;padding:18px;">No periods configured.</td></tr>'; }
-    const hs=document.getElementById('ttHolidaysBody');if(hs)hs.innerHTML=d.holidays.map((h,i)=>{const ti=ttHolidayTypeInfo(h.type);return '<tr><td>'+(i+1)+'</td><td>'+esc(h.name)+'</td><td><span class="tt-hol-type"><span class="tt-hol-type-ico" style="background:'+ti.bg+';color:'+ti.color+';"><i class="fa-solid '+ti.icon+'" aria-hidden="true"></i></span>'+esc(h.type)+'</span></td><td>'+esc(h.date||h.from||'')+'</td><td class="tt-hol-action-col" style="text-align:right;">'+bpsRowMenu("ttEditHoliday('"+h.id+"')",null,"ttDeleteHoliday('"+h.id+"')")+'</td></tr>';}).join('')||'<tr><td colspan="5" style="text-align:center;padding:18px;">No holidays added.</td></tr>';
+    const hs=document.getElementById('ttHolidaysBody');if(hs)hs.innerHTML=d.holidays.map((h,i)=>{const ti=ttHolidayTypeInfo(h.type);return '<tr><td>'+(i+1)+'</td><td><span class="tt-hol-name"><i class="fa-solid '+ti.icon+' tt-hol-name-ico" style="color:'+ti.color+';" aria-hidden="true"></i>'+esc(h.name)+'</span></td><td>'+esc(h.type)+'</td><td>'+esc(h.date||h.from||'')+'</td><td class="tt-hol-action-col" style="text-align:right;">'+bpsRowMenu("ttEditHoliday('"+h.id+"')",null,"ttDeleteHoliday('"+h.id+"')")+'</td></tr>';}).join('')||'<tr><td colspan="5" style="text-align:center;padding:18px;">No holidays added.</td></tr>';
     const classList=document.getElementById('ttSubjectClassesList'),empty=document.getElementById('ttSubjectEmpty'),filter=document.getElementById('ttSubjectClassFilter');
     if(classList){
       const allRows=classRows();
@@ -23635,7 +23650,7 @@ html body .bps-tab-search input.bps-tab-search-input:not(#_a#_b#_c#_d#_e#_f#_g#_
 </script>
 
 <style id="bps-calendar-v1">
-.bps-cal{position:fixed;z-index:30000;width:min(284px,94vw);box-sizing:border-box;background:var(--card-bg,#fff);color:var(--text-primary,#172033);border:1px solid var(--border,#e5e7eb);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:8px;font-size:.85rem;user-select:none}
+.bps-cal{position:fixed;z-index:2147483000;width:min(284px,94vw);box-sizing:border-box;background:var(--card-bg,#fff);color:var(--text-primary,#172033);border:1px solid var(--border,#e5e7eb);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:8px;font-size:.85rem;user-select:none}
 .bps-cal-head{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:6px}
 .bps-cal button{font:inherit;color:inherit;border:0;background:transparent;border-radius:7px;cursor:pointer}
 .bps-cal-nav{width:32px;height:32px;font-size:1.1rem;line-height:1;display:inline-flex;align-items:center;justify-content:center}
@@ -23703,6 +23718,7 @@ html body .bps-tab-search input.bps-tab-search-input:not(#_a#_b#_c#_d#_e#_f#_g#_
   function place(anchor){
     var r=anchor.getBoundingClientRect(),w=pop.offsetWidth,hh=pop.offsetHeight;
     var left=Math.min(Math.max(8,r.left),window.innerWidth-w-8);
+    if(anchor.closest&&anchor.closest('.attendance-calendar-control'))left=Math.min(Math.max(8,r.right-w),window.innerWidth-w-8);
     var top=r.bottom+7;if(top+hh>window.innerHeight-8&&r.top-hh-7>8)top=r.top-hh-7;
     pop.style.left=left+'px';pop.style.top=Math.max(8,top)+'px';
   }
@@ -25034,8 +25050,13 @@ html.erp-dark #classMarksModal .mr-card{background:#131d31}
 <div id="signupOverlay" role="dialog" aria-modal="true" aria-labelledby="suTitle">
   <div class="su-card">
     <button type="button" class="su-x" id="suClose" aria-label="Close">&times;</button>
-    <h3 id="suTitle">Create Account</h3>
-    <p class="su-sub">Enter your school details, set a password, enter your license key and connect Google Drive.</p>
+    <aside class="su-aside">
+      <div class="su-aside-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+      <h3 id="suTitle">Create Account</h3>
+      <p class="su-sub">Enter your school details, set a password, enter your license key and connect Google Drive.</p>
+      <ul class="su-steps"><li><i class="fa-solid fa-building"></i> School information</li><li><i class="fa-solid fa-key"></i> Password &amp; license key</li><li><i class="fa-brands fa-google"></i> Connect Google Drive</li></ul>
+    </aside>
+    <div class="su-main">
     <form id="suForm" novalidate autocomplete="off">
       <div class="su-sec">School Information</div>
       <div class="su-grid">
@@ -25074,6 +25095,7 @@ html.erp-dark #classMarksModal .mr-card{background:#131d31}
       <button type="button" class="su-btn alt" id="suRestoreNo">Keep this device's data</button>
     </div>
     <p class="su-msg" id="suMsg" aria-live="polite"></p>
+    </div>
   </div>
 </div>
 <script id="erp-signup-script">
@@ -29448,7 +29470,7 @@ function bpsResetSecurityTogglesOn(){
   var orig=window.switchTab;if(typeof orig!=='function'||orig.__sv)return;
   var META={'main':['<i class="fa-solid fa-gear"></i> Settings',null],
     'security-manage':['<i class="fa-solid fa-shield-halved"></i> Security','Password, edit/delete protection, dark mode and other controls.'],
-    'about-school':['<i class="fa-solid fa-school"></i> School Info','School details, logo, principal profile and signature.']};
+    'about-school':['<i class="fa-solid fa-building"></i> School Info','School details, logo, principal profile and signature.']};
   var subOrig=null;
   window.switchTab=function(id){
     var view='main';if(id==='security-manage'||id==='about-school'){view=id;id='settings';}
@@ -29654,6 +29676,89 @@ html body #schoolDetailsContainer.school-details-plain-list .settings-input-row 
 /* Student desk (table + bench) icon used for the empty Seating Arrangement screen */
 html body #appScreen .bps-empty i.bps-ico-desk{display:inline-block;width:2.4rem;height:2.4rem;font-size:0;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 5h20a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'/%3E%3Crect x='3.5' y='9' width='2.2' height='11' rx='1'/%3E%3Crect x='18.3' y='9' width='2.2' height='11' rx='1'/%3E%3Crect x='5.7' y='12.5' width='12.6' height='2' rx='1'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 5h20a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'/%3E%3Crect x='3.5' y='9' width='2.2' height='11' rx='1'/%3E%3Crect x='18.3' y='9' width='2.2' height='11' rx='1'/%3E%3Crect x='5.7' y='12.5' width='12.6' height='2' rx='1'/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
+<style id="login-register-fullscreen-fix">
+/* Login: Forgot Password chhota, "Register your school Here" bada */
+html body #loginScreen .login-card .forgot-link{font-size:.85rem !important;font-weight:600 !important;}
+html body:not(#_x):not(#_y):not(#_z) #loginScreen:not(.hidden) .login-card .login-signup-prompt{font-size:1.15rem !important;}
+html body:not(#_x):not(#_y):not(#_z) #loginScreen:not(.hidden) .login-card .login-signup-prompt a{font-size:1.15rem !important;}
+html body:not(#_x):not(#_y):not(#_z) #loginScreen:not(.hidden) .login-card .forgot-link{font-size:.85rem !important;}
+html body #loginScreen:not(.hidden) .login-card .login-signup-prompt a{font-size:1.2rem !important;}
+
+/* Register form: poori screen (popup nahi), ERP login ke gradient theme me */
+html body #signupOverlay{padding:0 !important;overflow-y:auto !important;background:linear-gradient(145deg,#0F2B5B 0%,#1E3A8A 50%,#1D4ED8 100%) !important;backdrop-filter:none !important;z-index:100600;}
+html body #signupOverlay.active{display:block !important;}
+html body #signupOverlay .su-card{
+  display:grid !important;grid-template-columns:minmax(300px,36%) 1fr;margin:0 !important;max-width:none !important;width:100% !important;min-height:100vh;
+  padding:0 !important;border-radius:0 !important;box-shadow:none !important;background:transparent !important;}
+html body #signupOverlay .su-aside{position:relative;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:48px 44px;color:#fff;overflow:hidden;}
+html body #signupOverlay .su-aside::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.14),transparent 45%),radial-gradient(circle at 85% 90%,rgba(96,165,250,.28),transparent 50%);pointer-events:none;}
+html body #signupOverlay .su-aside > *{position:relative;}
+html body #signupOverlay .su-aside-icon{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);margin-bottom:14px;}
+html body #signupOverlay .su-aside h3{color:#fff !important;text-align:left !important;font-size:2rem !important;margin:0 0 6px !important;}
+html body #signupOverlay .su-aside .su-sub{color:rgba(255,255,255,.85) !important;text-align:left !important;font-size:.98rem !important;line-height:1.55;margin:0 0 22px !important;}
+html body #signupOverlay .su-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;}
+html body #signupOverlay .su-steps li{display:flex;align-items:center;gap:12px;font-weight:600;font-size:.95rem;color:#fff;}
+html body #signupOverlay .su-steps li i{width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);}
+html body #signupOverlay .su-main{background:#fff;padding:36px clamp(24px,4vw,64px);display:flex;flex-direction:column;justify-content:center;border-radius:28px 0 0 28px;}
+html body #signupOverlay .su-main > form,html body #signupOverlay .su-main > #suRestore{width:100%;max-width:980px;margin:0 auto;}
+html body #signupOverlay .su-main > .su-msg{max-width:980px;margin:12px auto 0;}
+html body #signupOverlay .su-x{position:fixed;top:16px;right:22px;z-index:3;width:40px;height:40px;border-radius:12px;background:#eef3fb;color:#334e75;font-size:1.5rem;display:flex;align-items:center;justify-content:center;}
+html body #signupOverlay .su-x:hover{background:#dbe6f6;}
+html body #signupOverlay .su-grid{grid-template-columns:repeat(3,1fr);}
+html body #signupOverlay .su-grid .su-full{grid-column:auto;}
+html body #signupOverlay .su-main > form > .su-field{display:inline-block;}
+html body #signupOverlay #suForm{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px;align-content:start;}
+html body #signupOverlay #suForm > .su-sec,html body #signupOverlay #suForm > .su-grid,html body #signupOverlay #suForm > #suSchoolHint,html body #signupOverlay #suForm > .su-btn{grid-column:1/-1;}
+html body #signupOverlay #suForm > .su-field{display:block;}
+html body #signupOverlay .su-sec{color:#1E3A8A !important;}
+html body #signupOverlay .su-btn{background:linear-gradient(100deg,#1E3A8A,#1D4ED8) !important;}
+html body #signupOverlay .su-btn.alt{background:#e8eef7 !important;}
+html body #signupOverlay input:focus{border-color:#1D4ED8 !important;}
+@media(max-width:1100px){
+  html body #signupOverlay .su-card{grid-template-columns:1fr;}
+  html body #signupOverlay .su-aside{padding:28px 24px 22px;}
+  html body #signupOverlay .su-steps{display:none;}
+  html body #signupOverlay .su-aside h3{font-size:1.5rem !important;}
+  html body #signupOverlay .su-aside .su-sub{margin:0 !important;}
+  html body #signupOverlay .su-main{border-radius:24px 24px 0 0;padding:26px 20px 36px;}
+  html body #signupOverlay .su-grid{grid-template-columns:repeat(2,1fr);}
+  html body #signupOverlay #suForm{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:600px){
+  html body #signupOverlay .su-grid,html body #signupOverlay #suForm{grid-template-columns:1fr;}
+  html body #signupOverlay .su-aside-icon{display:none;}
+}
+</style>
+<style id="login-logo-align-fix">
+/* EduNex Plus logo: thoda chhota + "with" tile ke bottom se align */
+html body #loginScreen:not(.hidden) .hero-future-message .future-brand{align-items:flex-end !important;}
+html body #loginScreen:not(.hidden) .hero-future-message .future-brand .ex-brand{zoom:.95 !important;transform:none !important;margin-bottom:0 !important;align-self:flex-end !important;}
+@media(max-width:480px){html body #loginScreen:not(.hidden) .hero-future-message .future-brand .ex-brand{zoom:.85 !important;}}
+</style>
+<style id="login-tagline-align-card-bottom">
+@media (min-width:1025px){
+html body #loginScreen:not(.hidden) .hero-footer{bottom:var(--trust-bottom,10px) !important;}}
+</style>
+<script id="login-tagline-align-card-bottom-js">
+(function(){
+  function align(){
+    var ls=document.getElementById('loginScreen');
+    var f=ls&&ls.querySelector('.hero-footer'), c=ls&&ls.querySelector('.login-card');
+    if(!f||!c)return;
+    if(ls.classList.contains('hidden')||window.innerWidth<=1024){f.style.removeProperty('--trust-bottom');return;}
+    f.style.removeProperty('--trust-bottom');
+    var op=f.offsetParent||ls, pr=op.getBoundingClientRect(), cr=c.getBoundingClientRect();
+    if(!cr.height)return;
+    f.style.setProperty('--trust-bottom',Math.max(0,Math.round(pr.bottom-cr.bottom))+'px');
+  }
+  window.addEventListener('resize',align);
+  window.addEventListener('load',function(){align();setTimeout(align,400);setTimeout(align,1500);});
+  document.addEventListener('DOMContentLoaded',align);
+  if(window.ResizeObserver){var t=setInterval(function(){var c=document.querySelector('#loginScreen .login-card');if(c){clearInterval(t);new ResizeObserver(align).observe(c);align();}},300);setTimeout(function(){clearInterval(t)},8000);}
+  var ls=document.getElementById('loginScreen');
+  if(ls&&window.MutationObserver)new MutationObserver(function(){setTimeout(align,50);}).observe(ls,{attributes:true,attributeFilter:['class']});
+})();
+</script>
 </body></html>';
     var w=window.open('','_blank','width=900,height=1100');
     if(!w){showToast('Please allow pop-ups to print.','error');return;}
