@@ -3642,7 +3642,7 @@ html body.bps-enter #sidebar{animation:bpsListExpand 1.3s cubic-bezier(.35,.1,.2
         <button class="sidebar-btn active" data-tab="dash"><span class="icon-wrapper dashboard-custom-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false" xmlns="http://www.w3.org/2000/svg"><rect x="2.4" y="2.2" width="7.1" height="9.1" rx="1.15"/><rect x="14.1" y="2.2" width="7.1" height="5.9" rx="1.15"/><rect x="2.4" y="15.1" width="7.1" height="6.5" rx="1.15"/><rect x="14.1" y="12.2" width="7.1" height="9.1" rx="1.15"/></svg></span><span class="nav-label">Dashboard</span></button>
         <button class="sidebar-btn" data-tab="student-personal"><span class="icon-wrapper"><i class="fa-solid fa-address-card"></i></span><span class="nav-label">Student Enrollment</span></button>
         <button class="sidebar-btn" data-tab="student-attendance"><span class="icon-wrapper"><i class="fa-solid fa-user-check"></i></span><span class="nav-label">Student Attendance</span></button>
-        <button class="sidebar-btn" data-tab="teacher-management"><span class="icon-wrapper"><i class="fa-solid fa-user-tie"></i></span><span class="nav-label">Teachers and Staff</span></button>
+        <button class="sidebar-btn" data-tab="teacher-management"><span class="icon-wrapper"><i class="fa-solid fa-user-tie"></i></span><span class="nav-label">Staff Enrollment</span></button>
         <button class="sidebar-btn" data-tab="tch-attendance"><span class="icon-wrapper"><i class="fa-solid fa-user-check"></i></span><span class="nav-label">Teacher Attendance</span></button>
         <button class="sidebar-btn" data-tab="qr-attendance"><span class="icon-wrapper"><i class="fa-solid fa-qrcode"></i></span><span class="nav-label">QR Attendance</span></button>
         <button class="sidebar-btn" data-tab="students"><span class="icon-wrapper"><i class="fa-solid fa-wallet"></i></span><span class="nav-label">Fee Structure</span></button>
@@ -3921,7 +3921,7 @@ html body.bps-enter #sidebar{animation:bpsListExpand 1.3s cubic-bezier(.35,.1,.2
             <div id="tab-teacher-management" class="tab-content">
                 <div class="glass-card" style="padding:24px;margin-bottom:4px;">
                     <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px;">
-                        <div class="page-header-text"><h2><i class="fa-solid fa-user-tie"></i> Teachers and Staff</h2><p>Add, edit, or manage staff personal details.</p></div>
+                        <div class="page-header-text"><h2><i class="fa-solid fa-user-tie"></i> Staff Enrollment</h2><p>Add, edit, or manage staff personal details.</p></div>
                         <div id="teacherManagementTopActions" style="display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:nowrap;">
                             <select id="teacherStaffCategorySelect" aria-label="Select Category" onchange="selectTeacherStaffCategory(this.value)" style="min-width:190px;max-width:100%;">
                                 <option value="all">All Staff</option><option value="teachers">Teachers</option><option value="drivers">Drivers</option><option value="staff">Staff</option><option value="other">Other Staff</option>
@@ -8076,7 +8076,7 @@ function sendStaffSalaryDetailsWhatsApp(personId, kind) {
     if (!person) { showToast('Staff member not found.', 'error'); return; }
     const raw = String(person.mobile || person.phone || person.mobileNumber || '').trim();
     let phone = raw.replace(/\D/g, ''); if (phone.length === 10) phone = '91' + phone;
-    if (!raw) { showToast('Mobile number is not added. Please add it in Teachers and Staff.', 'error'); return; }
+    if (!raw) { showToast('Mobile number is not added. Please add it in Staff Enrollment.', 'error'); return; }
     if (phone.length < 11 || phone.length > 15) { showToast('The saved mobile number is invalid. Please enter a valid 10-digit number.', 'error'); return; }
     const money = v => '₹' + Math.round(Number(v) || 0).toLocaleString('en-IN');
     const sal = isDriver ? calculateDriverSalary(person) : calculateTeacherSalary(person);
@@ -9968,7 +9968,9 @@ function renderTeachersPayout() {
         const payFn = isDriver ? 'openDriverSalaryModal' : 'openTeacherSalaryModal';
         return `<tr data-open-payroll="${String(person.id).replace(/&/g,'&amp;').replace(/\"/g,'&quot;')}" data-payroll-kind="${isDriver?'driver':'teacher'}" onclick="if(!event.target.closest('button,a,input,select,textarea')){showPayrollDetail(this.dataset.openPayroll,this.dataset.payrollKind)}"><td style="text-align:center;font-weight:600;">${idx + 1}</td><td style="font-weight:600;">${person.name}<small style="display:block;color:var(--text-secondary);">${isDriver?'Driver':(person.designation||'Other Staff')}</small></td><td style="text-align:right;">₹${sal.net}</td><td style="text-align:right;">₹${paid}</td><td style="text-align:right;">₹${advance}</td><td style="text-align:right;">₹${sal.bonus||0}</td><td style="text-align:right;color:var(--danger);font-weight:600;">₹${pending}</td><td style="text-align:center;white-space:nowrap;">${bpsActionMenu([{icon:'fa-solid fa-print',label:'Print',call:`printPayrollByRow('${String(person.id).replace(/'/g,'')}','${isDriver?'driver':'teacher'}')`},{icon:'fa-brands fa-whatsapp',label:'WhatsApp Reminder',call:`sendStaffSalaryDetailsWhatsApp('${String(person.id).replace(/'/g,'')}','${isDriver?'driver':'teacher'}')`}])}</td><td style="text-align:center;">${`<button onclick="${payFn}('${person.id}')" class="pay-salary-btn"><i class="fa-solid fa-check-circle" aria-hidden="true"></i> ${person.status === 'Left Out' ? 'Pay Pending' : 'Pay'}</button>`}</td></tr>`;
     };
-    if (ledgers) ledgers.innerHTML = activeGroups.map(g => `<section class="glass-card" style="padding:18px;min-width:0;"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;"><h3 style="margin:0;font-size:1rem;font-weight:800;"><i class="fa-solid ${g.icon}" style="color:var(--primary);margin-right:8px;"></i><strong>${g.title}</strong></h3><span style="font-size:.8rem;color:var(--text-secondary);">${g.people.length} member(s) · Pending ₹${amount(g)}</span></div><div style="overflow-x:auto;"><table class="teacher-payout-table">${headers}<tbody>${g.people.map((p,i)=>renderPersonRow(p,g.type,i)).join('') || `<tr><td colspan="9" style="text-align:center;color:var(--text-secondary);padding:24px;">No ${g.title.toLowerCase()} found.</td></tr>`}</tbody></table></div></section>`).join('');
+    const order = ['principal','teachers','other','drivers'];
+    const rowsAll = order.flatMap(k => (activeGroups.find(g => g.key === k) || {people:[]}).people.map(p => ({p, type: k === 'drivers' ? 'driver' : 'teacher'})));
+    if (ledgers) ledgers.innerHTML = rowsAll.length ? `<section class="glass-card" style="padding:18px;min-width:0;"><div style="overflow-x:auto;"><table class="teacher-payout-table">${headers}<tbody>${rowsAll.map((r,i)=>renderPersonRow(r.p,r.type,i)).join('')}</tbody></table></div></section>` : '';
 }
 
 
@@ -19495,7 +19497,7 @@ html body .att-room-section{margin:0 0 26px!important;border:0!important;border-
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const getActive=()=>document.querySelector('.tab-content.active');
  const getTabId=()=>{const t=getActive();return t?.id?.replace(/^tab-/,'')||'dash';};
- const getTabName=()=>{const id=getTabId(),b=document.querySelector('.sidebar-btn.active');return (b?.innerText||b?.textContent||'').trim().replace(/\s+/g,' ')||({dash:'Dashboard','student-personal':'Student Details',students:'Students','teacher-management':'Teacher & Staff'}[id]||id.replace(/-/g,' '));};
+ const getTabName=()=>{const id=getTabId(),b=document.querySelector('.sidebar-btn.active');return (b?.innerText||b?.textContent||'').trim().replace(/\s+/g,' ')||({dash:'Dashboard','student-personal':'Student Details',students:'Students','teacher-management':'Staff Enrollment'}[id]||id.replace(/-/g,' '));};
  function showEmpty(msg){const box=$('erpGlobalSearchResults');if(box)box.innerHTML='<div class="erp-global-search-empty">'+esc(msg)+'</div>';}
  function dashboardStudents(q){
   const rows=[];
@@ -22270,7 +22272,7 @@ html body .bps-tab-search button.bps-tab-search-btn:focus{outline:0!important;bo
     parent.insertBefore(w,before);
     if(before&&!parent.id.match(/ExamTopActions$/))before.style.setProperty('margin-left','10px','important');
     var input=w.querySelector('input'),btn=w.querySelector('button');
-    var LBL={'student-personal':'Student','students':'Student','student-progression':'Student','dropped-students':'Student','student-attendance':'Student','fees':'Student','transport-student':'Student','teacher-management':'Teacher','tch-attendance':'Teacher','teachers-payout':'Teacher','inactive-staff':'Staff','driver-payout':'Driver','expenses':'Expense','history':'History','exam-monthly':'Exam','exam-semi':'Exam','exam-annual':'Exam','re-exam':'Exam','exam-overview':'Exam','leaving-certificate':'Certificate'};
+    var LBL={'student-personal':'Student','students':'Student','student-progression':'Student','dropped-students':'Student','student-attendance':'Student','fees':'Student','transport-student':'Student','teacher-management':'Staff','tch-attendance':'Teacher','teachers-payout':'Teacher','inactive-staff':'Staff','driver-payout':'Driver','expenses':'Expense','history':'History','exam-monthly':'Exam','exam-semi':'Exam','exam-annual':'Exam','re-exam':'Exam','exam-overview':'Exam','leaving-certificate':'Certificate'};
     var lbl='Search'+(LBL[id]?' '+LBL[id]:'');input.placeholder=lbl;input.setAttribute('aria-label',lbl);
     var pending=0;
     function run(){pending=0;apply(tab,input.value);}
@@ -25971,7 +25973,7 @@ body.dark-mode #tab-trash-bin .bps-trash-title{color:#e5e7eb}
 (function(){
   var TRASH_KEY='bps_trash_bin', TTL=24*60*60*1000, MAX_ENTRIES=200;
   var SKIP_KEY=/^(bps_trash_bin|bps_sessionData_|bps_gdrive|bps_license|bps_currentSession|bps_loginTimestamp|bps_loggedIn|bps_selected_role|bps_auth_user|bps_remember_login|bps_saved_login|bps_registered_email|bps_browser_session|bps_selected_session|bps_last|bps_exp_date_unknown|bps_protect_|bps_password|bps_mandatory_fields|bps_user_credentials|bps_username)/;
-  var LABELS={bps_students:'Students',bps_teachers:'Teachers & Staff',bps_drivers:'Drivers',bps_expenses:'Expenses',bps_transactions:'Fee / Transactions',bps_class_fee_setup:'Class & Fee Setup',bps_fee_heads:'Fee Heads',bps_route_config:'Transport Routes',bps_transport_assignments:'Transport Students',bps_holidays:'Holidays',bps_attendance:'Attendance',bps_marks:'Marks',bps_results:'Results',bps_date_sheets:'Date Sheets',bps_seating_plans:'Seating Arrangement',bps_admit_cards:'Admit Cards',bps_exam_duty_arrangements:'Duty Arrangement',bps_exam_attendance_arrangements:'Exam Attendance',bps_dropped_students:'Dropped Students',bps_drop_records:'Drop Records',bps_leaving_certificates:'TC & Leaving Certificate',bps_school_details:'School Info',bps_subject_setup:'Subject / Timetable Setup',bps_reexam_issued:'Re-Exam',bps_reexam_eligible:'Re-Exam',bps_discounts:'Discounts',bps_pickup_records:'Transport Pickup',bps_progression:'Promotion',bps_exam_data:'Exam Data'};
+  var LABELS={bps_students:'Students',bps_teachers:'Staff Enrollment',bps_drivers:'Drivers',bps_expenses:'Expenses',bps_transactions:'Fee / Transactions',bps_class_fee_setup:'Class & Fee Setup',bps_fee_heads:'Fee Heads',bps_route_config:'Transport Routes',bps_transport_assignments:'Transport Students',bps_holidays:'Holidays',bps_attendance:'Attendance',bps_marks:'Marks',bps_results:'Results',bps_date_sheets:'Date Sheets',bps_seating_plans:'Seating Arrangement',bps_admit_cards:'Admit Cards',bps_exam_duty_arrangements:'Duty Arrangement',bps_exam_attendance_arrangements:'Exam Attendance',bps_dropped_students:'Dropped Students',bps_drop_records:'Drop Records',bps_leaving_certificates:'TC & Leaving Certificate',bps_school_details:'School Info',bps_subject_setup:'Subject / Timetable Setup',bps_reexam_issued:'Re-Exam',bps_reexam_eligible:'Re-Exam',bps_discounts:'Discounts',bps_pickup_records:'Transport Pickup',bps_progression:'Promotion',bps_exam_data:'Exam Data'};
   function label(k){return LABELS[k]||String(k).replace(/^bps_/,'').replace(/_/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();});}
 
   var proto=window.__erpStoreApi||Storage.prototype, rawSet=proto.setItem, rawRemove=proto.removeItem, rawGet=proto.getItem;
