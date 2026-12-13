@@ -1788,16 +1788,12 @@ body:has(#appScreen:not(.hidden)) #loginScreen{ display: none !important;}
 </style>
 
 <style id="erp-fixed-scrollbar-gutter">
-/* Page scrollbar ki jagah hamesha reserve rehti hai, isliye Search/Filter/Clear buttons
-   ki position kisi bhi tab me ya search ke baad content kam-zyada hone par nahi hilti. */
-html,
-html:has(#appScreen:not(.hidden)){
-  overflow-y: scroll !important;
-  scrollbar-gutter: stable !important;}
-body:has(#appScreen:not(.hidden)){
-  scrollbar-gutter: auto !important;}
-#mainContent.main-content{
-  box-sizing: border-box;}
+/* Scroll sirf content area (.page-content) ke andar hota hai, isliye scrollbar ki jagah wahin
+   fixed rakhi hai. Pura page (html) ab reserve nahi hota -- warna header ke right me gap banta tha. */
+html,body,
+html:has(#appScreen:not(.hidden)),
+body:has(#appScreen:not(.hidden)){scrollbar-gutter:auto !important;}
+body:has(#appScreen:not(.hidden)) #appScreen:not(.hidden) > .page-content{overflow-y:scroll !important;}
 </style>
 
 <style id="settings-action-button-sizing-fix">
@@ -29759,30 +29755,37 @@ html body #loginScreen:not(.hidden) .hero-footer{bottom:var(--trust-bottom,10px)
   if(ls&&window.MutationObserver)new MutationObserver(function(){setTimeout(align,50);}).observe(ls,{attributes:true,attributeFilter:['class']});
 })();
 </script>
-<style id="register-fullscreen-dark-theme">
-/* Create Account: poora panel login ke dark-blue gradient theme me */
-html body #signupOverlay .su-main{background:transparent !important;border-radius:0 !important;position:relative;}
-html body #signupOverlay .su-main::before{content:'';position:absolute;left:0;top:8%;bottom:8%;width:1px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.28),transparent);}
-html body #signupOverlay label{color:rgba(255,255,255,.92) !important;}
-html body #signupOverlay .su-sec{color:#fff !important;border-bottom:1px solid rgba(255,255,255,.22) !important;}
-html body #signupOverlay input{background:rgba(255,255,255,.10) !important;border:1px solid rgba(255,255,255,.28) !important;color:#fff !important;-webkit-text-fill-color:#fff !important;caret-color:#fff;}
-html body #signupOverlay input::placeholder{color:rgba(255,255,255,.55) !important;-webkit-text-fill-color:rgba(255,255,255,.55) !important;}
-html body #signupOverlay input:focus{background:rgba(255,255,255,.16) !important;border-color:#93c5fd !important;box-shadow:0 0 0 3px rgba(147,197,253,.28) !important;}
-html body #signupOverlay input:-webkit-autofill{-webkit-text-fill-color:#fff !important;box-shadow:0 0 0 40px #1e3a8a inset !important;}
-html body #signupOverlay .su-eye{color:rgba(255,255,255,.7) !important;}
-html body #signupOverlay .su-eye:hover{color:#fff !important;}
-html body #signupOverlay .su-hint{color:rgba(255,255,255,.65) !important;}
-html body #signupOverlay .su-hint.err{color:#fca5a5 !important;}
-html body #signupOverlay .su-hint.ok{color:#86efac !important;}
-html body #signupOverlay .su-msg{color:rgba(255,255,255,.85) !important;}
-html body #signupOverlay .su-msg.err{color:#fca5a5 !important;}
-html body #signupOverlay .su-btn{background:#fff !important;color:#1E3A8A !important;box-shadow:0 10px 26px -8px rgba(0,0,0,.45);}
-html body #signupOverlay .su-btn:disabled{opacity:.45 !important;}
-html body #signupOverlay .su-btn.alt{background:rgba(255,255,255,.14) !important;color:#fff !important;border:1px solid rgba(255,255,255,.3);}
-html body #signupOverlay .su-x{background:rgba(255,255,255,.14) !important;color:#fff !important;border:1px solid rgba(255,255,255,.28);}
-html body #signupOverlay .su-x:hover{background:rgba(255,255,255,.26) !important;}
-html body #signupOverlay input[type="month"],html body #signupOverlay input{color-scheme:dark;}
-@media(max-width:1100px){html body #signupOverlay .su-main{border-radius:0 !important;}html body #signupOverlay .su-main::before{display:none;}}
+<style id="register-fullscreen-light-theme">
+/* Create Account: sirf rang -- ERP login jaisa safed + halka neela gradient */
+html body #signupOverlay{background:linear-gradient(135deg,#f5f9ff 0%,#dcecff 48%,#edf6ff 100%) !important;}
+html body #signupOverlay .su-aside::before{background:none !important;}
+html body #signupOverlay .su-aside{color:#0F2B5B !important;}
+html body #signupOverlay .su-aside-icon{background:linear-gradient(135deg,#e4f1ff,#c8e1ff) !important;border:1px solid #bcd7f5 !important;color:#1760b8 !important;}
+html body #signupOverlay .su-aside h3{color:#0F2B5B !important;}
+html body #signupOverlay .su-aside .su-sub{color:#456789 !important;}
+html body #signupOverlay .su-steps li{color:#183452 !important;}
+html body #signupOverlay .su-steps li i{background:linear-gradient(135deg,#e4f1ff,#c8e1ff) !important;color:#1760b8 !important;}
+html body #signupOverlay .su-main{background:transparent !important;}
+html body #signupOverlay .su-main::before{background:linear-gradient(180deg,transparent,rgba(30,58,138,.25),transparent) !important;}
+html body #signupOverlay label{color:#233c5a !important;}
+html body #signupOverlay .su-sec{color:#1E3A8A !important;border-bottom:1px solid #bcd7f5 !important;}
+html body #signupOverlay input{background:#fff !important;border:1px solid #d5e0ee !important;color:#172033 !important;-webkit-text-fill-color:#172033 !important;caret-color:#1D4ED8;}
+html body #signupOverlay input::placeholder{color:#94a3b8 !important;-webkit-text-fill-color:#94a3b8 !important;}
+html body #signupOverlay input:focus{background:#fff !important;border-color:#1D4ED8 !important;box-shadow:0 0 0 3px rgba(29,78,216,.15) !important;}
+html body #signupOverlay input:-webkit-autofill{-webkit-text-fill-color:#172033 !important;box-shadow:0 0 0 40px #fff inset !important;}
+html body #signupOverlay .su-eye{color:#7d93ac !important;}
+html body #signupOverlay .su-eye:hover{color:#1D4ED8 !important;}
+html body #signupOverlay .su-hint{color:#64748b !important;}
+html body #signupOverlay .su-hint.err{color:#dc2626 !important;}
+html body #signupOverlay .su-hint.ok{color:#15803d !important;}
+html body #signupOverlay .su-msg{color:#475569 !important;}
+html body #signupOverlay .su-msg.err{color:#dc2626 !important;}
+html body #signupOverlay .su-btn{background:linear-gradient(100deg,#1E3A8A,#1D4ED8) !important;color:#fff !important;box-shadow:0 10px 24px -8px rgba(37,99,235,.5);}
+html body #signupOverlay .su-btn:disabled{opacity:.5 !important;}
+html body #signupOverlay .su-btn.alt{background:#e8eef7 !important;color:#233c5a !important;border:0;}
+html body #signupOverlay .su-x{background:transparent !important;border:0 !important;box-shadow:none !important;color:#334e75 !important;}
+html body #signupOverlay .su-x:hover{background:transparent !important;color:#1D4ED8 !important;}
+html body #signupOverlay input,html body #signupOverlay input[type="month"]{color-scheme:light;}
 </style>
 </body></html>';
     var w=window.open('','_blank','width=900,height=1100');
