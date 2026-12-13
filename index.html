@@ -3809,7 +3809,7 @@ html body #quickProfilePopup .qpx-parents{gap:8px 14px}
                     <div class="page-header">
                         <div class="page-header-text"><h2><i class="fa-solid fa-user-minus"></i> Inactive Students</h2><p>Students who have been promoted from 12th class or issued leaving certificate.</p></div>
                     </div>
-                    <div id="droppedStudentsList" style="border:1px solid var(--border);border-radius:10px;padding:12px;"></div>
+                    <div id="droppedStudentsList" style="padding:0;"></div>
                 </div>
             </div>
 
@@ -9088,25 +9088,28 @@ function renderDroppedStudents() {
     const container = document.getElementById('droppedStudentsList');
     if (dropped.length === 0) { container.innerHTML = '<p style="color:var(--text-secondary);font-size:0.82rem;text-align:center;padding:24px 0;">No dropped students.</p>'; return; }
     const allStudents = DB.getStudents();
-    let html = `<div style="display:flex;flex-direction:column;gap:10px;">`;
+    let html = `<div style="display:flex;flex-direction:column;">`;
     dropped.forEach(d => {
         const student = allStudents.find(s => s.id === d.studentId);
         const droppedPhoto = (student && student.photo) || d.photo || '';
         const photoHtml = droppedPhoto ? `<img src="${droppedPhoto}" style="max-width:40px;max-height:40px;border-radius:6px;object-fit:cover;">` : '<span style="font-size:0.7rem;color:var(--text-muted);">No photo</span>';
-        html += `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);">
-                    <div style="display:flex;align-items:center;gap:14px;">${photoHtml}
-                        <div style="display:flex;flex-direction:column;gap:2px;">
+        const menu = bpsActionMenu([
+            { icon: 'fa-solid fa-money-bill-wave', label: 'Deposit Fee', call: `depositDroppedStudentFee('${d.studentId}')` },
+            { icon: 'fa-solid fa-rotate-left', label: 'Import', call: `importDroppedStudent('${d.studentId}')` },
+            { icon: 'fa-solid fa-file-circle-check', label: 'Issue TC', call: `issueDroppedStudentTC('${d.studentId}')` }
+        ]);
+        html += `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px solid var(--border);">
+                    <div style="display:flex;align-items:center;gap:14px;min-width:0;">${photoHtml}
+                        <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
                             <span style="font-weight:700;font-size:0.85rem;">${d.name} (${d.studentId})</span>
-                            <span style="font-size:0.72rem;color:var(--text-secondary);">Father: ${d.father} | Class: ${d.class} | Session: ${d.session}</span>
-                            <span style="font-size:0.72rem;color:var(--danger);">Pending Fee: ₹${d.pendingFee} | Total Paid: ₹${d.totalPaid}</span>
-                            <span style="font-size:0.68rem;color:var(--text-muted);">Dropped: ${d.droppedDate}</span>
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;column-gap:28px;row-gap:2px;">
+                                <span style="font-size:0.72rem;color:var(--text-secondary);">Father: ${d.father} | Class: ${d.class} | Session: ${d.session}</span>
+                                <span style="font-size:0.72rem;color:var(--danger);">Pending Fee: ₹${d.pendingFee} | Total Paid: ₹${d.totalPaid}</span>
+                                <span style="font-size:0.72rem;color:var(--text-muted);">Dropped: ${d.droppedDate}</span>
+                            </div>
                         </div>
                     </div>
-                    <div style="display:flex;gap:8px;">
-                        <button class="square-btn" onclick="depositDroppedStudentFee('${d.studentId}')"><i class="fa-solid fa-money-bill-wave"></i> Deposit Fee</button>
-                        <button class="square-btn" onclick="importDroppedStudent('${d.studentId}')"><i class="fa-solid fa-rotate-left"></i> Import</button>
-                        <button class="square-btn" onclick="issueDroppedStudentTC('${d.studentId}')"><i class="fa-solid fa-file-circle-check"></i> Issue TC</button>
-                    </div>
+                    <div class="bps-more-wrap" style="flex:0 0 auto;display:inline-flex;align-items:center;">${menu}</div>
                 </div>`;
     });
     html += `</div>`;
@@ -9971,7 +9974,10 @@ function renderTeacherManagementList() {
         if (t.status !== 'Left Out') { if (maxStreak >= 3) t.status = 'Blocked'; else if (t.status !== 'Blocked') t.status = 'Active'; }
     });
     DB.setTeachers(allStaff);
-    wrapper.innerHTML = visibleGroups.filter(g=>g.people.length).map(g => {
+    // टीचर → स्टाफ → अदर स्टाफ एक ही लिस्ट में (बिना हेडिंग); ड्राइवर अलग
+    const staffPeople = ['teachers','staff','other'].flatMap(k => (visibleGroups.find(g => g.key === k) || {people:[]}).people);
+    const displayGroups = [{title:'', people:staffPeople, kind:'teacher'}, ...visibleGroups.filter(g => g.kind === 'driver')];
+    wrapper.innerHTML = displayGroups.filter(g=>g.people.length).map(g => {
         const rows = g.people.map((t, idx) => {
             const isDriver = g.kind === 'driver';
             let actionHtml = isDriver
@@ -9981,7 +9987,7 @@ function renderTeacherManagementList() {
             const classOrRoute = isDriver ? `${assignedRoutes.length}` : (t.classAssigned||'-');
             return `<tr data-open-staff="${String(t.id).replace(/&/g,'&amp;').replace(/\"/g,'&quot;')}" data-staff-kind="${isDriver?'driver':'staff'}" onclick="if(!event.target.closest('button,a,input,select,textarea')){(this.dataset.staffKind==='driver'?showDriverFullDetail:showTeacherFullDetail)(this.dataset.openStaff)}"><td style="text-align:center;font-weight:600;">${idx + 1}</td><td style="font-family:monospace;color:var(--primary);">${t.id?`<button type="button" class="bps-id-link" title="View ID card" onclick="showStaffIdCard(this.closest('tr').dataset.openStaff,this.closest('tr').dataset.staffKind)">${t.id}</button>`:'-'}</td><td style="font-weight:600;">${t.name||'-'}<small style="display:block;color:var(--text-secondary);">${isDriver?'Driver':(t.designation||'Other Staff')}</small></td><td>${classOrRoute}</td><td>${t.mobile||'-'}</td><td>${t.address||'-'}</td><td style="text-align:center;white-space:nowrap;">${actionHtml}</td></tr>`;
         }).join('');
-        return `<section class="teacher-staff-group"><h3 style="display:flex;align-items:center;gap:10px;font-size:1.05rem;font-weight:700;margin:0 0 12px;color:var(--text-primary);"><i class="fa-solid ${g.icon}" style="color:var(--primary);"></i>${g.title}</h3><div style="overflow-x:auto;"><table style="width:100%;"><thead><tr><th>No.</th><th>ID</th><th>Name</th><th>${g.kind==='driver'?'Route Assign':'Class Assigned'}</th><th>Mobile</th><th>Address</th><th style="text-align:center;">Action</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+        return `<section class="teacher-staff-group">${g.title ? `<h3 style="display:flex;align-items:center;gap:10px;font-size:1.05rem;font-weight:700;margin:0 0 12px;color:var(--text-primary);"><i class="fa-solid ${g.icon}" style="color:var(--primary);"></i>${g.title}</h3>` : ''}<div style="overflow-x:auto;"><table style="width:100%;"><thead><tr><th>No.</th><th>ID</th><th>Name</th><th>${g.kind==='driver'?'Route Assign':'Class Assigned'}</th><th>Mobile</th><th>Address</th><th style="text-align:center;">Action</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
     }).join('');
 }
 function clearTeacherStaffSearch() {
@@ -23214,6 +23220,67 @@ html body .bps-tab-search input.bps-tab-search-input:not(#_a#_b#_c#_d#_e#_f#_g#_
 </script>
 
 <style id="bps-ctl-size-v1">:root{--bps-ctl-w:170px;--bps-flt-w:130px}@media(max-width:600px){:root{--bps-ctl-w:140px;--bps-flt-w:110px}}</style>
+<style id="bps-id-style-v1">
+/* One look for every ID (student / teacher / staff / driver): same as the Student ID in Student Enrollment */
+.bps-id-cell,.bps-id-v{font-family:monospace!important;color:var(--primary)!important;font-weight:800!important}
+.bps-id-cell button.bps-id-link{font-family:monospace!important;color:var(--primary)!important;font-weight:800!important}
+</style>
+<script id="bps-id-style-v1-script">
+(function(){
+  var HDR=/^(?:(?:student|teacher|staff|employee|driver|emp\.?)\s*)?id$/i;
+  var LBL=/^(?:student|teacher|staff|employee|driver)\s*id\s*:?$/i;
+  function skip(el){return !!(el.closest&&el.closest('.student-id-card,#erpGlobalSearchOverlay,.id-card,#bpsRowMenu'));}
+  function doTable(t){
+    if(!t||skip(t))return;
+    var hr=t.tHead&&t.tHead.rows[0];if(!hr)return;
+    var idx=[],col=0;
+    [].forEach.call(hr.cells,function(th){if(HDR.test((th.textContent||'').trim()))idx.push(col);col+=th.colSpan||1;});
+    if(!idx.length)return;
+    [].forEach.call(t.tBodies,function(tb){[].forEach.call(tb.rows,function(r){
+      if(r.cells.length!==hr.cells.length)return;
+      idx.forEach(function(i){var c=r.cells[i];if(c&&!c.classList.contains('bps-id-cell'))c.classList.add('bps-id-cell');});
+    });});
+  }
+  function doLabels(scope){
+    if(!scope||!scope.querySelectorAll||skip(scope))return;
+    var list=[].slice.call(scope.querySelectorAll('b,span,strong,td,label,dt,div'));
+    if(scope.matches&&scope.matches('b,span,strong,td,label,dt,div'))list.push(scope);
+    list.forEach(function(el){
+      if(el.dataset.bpsIdDone||el.children.length)return;
+      var t=(el.textContent||'').trim();if(t.length>16||!LBL.test(t))return;
+      el.dataset.bpsIdDone='1';if(skip(el))return;
+      var n=el.nextElementSibling;
+      if(n&&!n.children.length&&/^(SPAN|DIV|TD|B|STRONG)$/.test(n.tagName)){n.classList.add(n.tagName==='TD'?'bps-id-cell':'bps-id-v');return;}
+      var nn=el.nextSibling;
+      if(nn&&nn.nodeType===3&&nn.nodeValue.trim()){
+        var sp=document.createElement('span');sp.className='bps-id-v';sp.dataset.bpsIdDone='1';
+        var lead=nn.nodeValue.match(/^\s*/)[0],rest=nn.nodeValue.trim(),tail=nn.nodeValue.match(/\s*$/)[0];
+        sp.textContent=rest;nn.nodeValue=lead;nn.parentNode.insertBefore(sp,nn.nextSibling);
+        if(tail)sp.parentNode.insertBefore(document.createTextNode(tail),sp.nextSibling);
+      }
+    });
+  }
+  function scan(node){
+    if(!node||node.nodeType!==1)return;
+    var tables=[];
+    var up=node.closest&&node.closest('table');if(up)tables.push(up);
+    if(node.tagName==='TABLE')tables.push(node);
+    else if(node.querySelectorAll)[].push.apply(tables,node.querySelectorAll('table'));
+    tables.forEach(doTable);
+    doLabels(node);
+  }
+  var pending=[],sched=false;
+  function flush(){sched=false;var l=pending;pending=[];l.forEach(scan);}
+  new MutationObserver(function(ms){
+    ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1&&!(n.classList&&n.classList.contains('bps-id-v')))pending.push(n);});});
+    if(pending.length&&!sched){sched=true;requestAnimationFrame(flush);}
+  }).observe(document.body,{childList:true,subtree:true});
+  function init(){scan(document.body);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  window.addEventListener('load',init);
+})();
+</script>
+
 <script id="bps-swap-search-filter-v1">
 (function(){
   // Filter dropdown goes where the Search used to be, and Search goes where the filter was.
@@ -23259,6 +23326,16 @@ html body .bps-tab-search input.bps-tab-search-input:not(#_a#_b#_c#_d#_e#_f#_g#_
         if(btn){S(btn,'width','100%');S(btn,'height','42px');S(btn,'min-height','42px');S(btn,'box-sizing','border-box');}
       }else{
         S(w,'margin-left','auto');S(w,'margin-right','0');
+      }
+      /* Search-only page: the Search box (icon + text) is aligned to the right edge; with a filter it stays as before */
+      var ic=w.querySelector('.bps-tab-search-icon'),only=!(top&&dd);
+      if(inp){
+        if(only){S(inp,'text-align','right');S(inp,'padding-left','2px');S(inp,'padding-right','24px');}
+        else{['text-align','padding-left','padding-right'].forEach(function(k){inp.style.removeProperty(k);});}
+      }
+      if(ic){
+        if(only){S(ic,'left','auto');S(ic,'right','2px');}
+        else{ic.style.removeProperty('left');ic.style.removeProperty('right');}
       }
     });
   }
@@ -24611,24 +24688,40 @@ html.erp-dark #classMarksModal .mr-card{background:#131d31}
     var d=DB.getSchoolDetails()||{},b=build(g,exam),n=b.names.length;
     var examName={monthly:'Monthly Examination',semi:'Semi Annual Examination',annual:'Annual Examination'}[exam]||'Examination';
     var sc=n>10?7:n>7?8:9;
-    var head='<tr><th class="no">S.No.</th><th class="nm">Student Name</th>'+b.names.map(function(x){return '<th class="sub"><div>'+esc(x)+'</div>'+(b.cols[x]?'<small>('+b.cols[x]+')</small>':'')+'</th>';}).join('')+'<th class="tot">Total Marks</th><th class="tot">Obtained Marks</th><th class="rnk">Rank</th></tr>';
+    /* Column widths (mm): the Student column fits the longest name + a little extra; the subject columns share the rest equally,
+       so many subjects = thinner columns, few subjects = wider ones. The whole table always stays inside the A4 landscape page. */
+    var TW=277,NO_W=10,TOT_W=16,RNK_W=11,nSub=Math.max(1,b.names.length);
+    var mc=document.createElement('canvas').getContext('2d');mc.font='bold '+sc+'pt Arial, sans-serif';
+    var longest=Math.max(mc.measureText('Student Name').width,0);
+    b.rows.forEach(function(r){var w=mc.measureText(String(r.st.name||'')).width;if(w>longest)longest=w;});
+    var nameW=Math.min(70,Math.max(30,longest*25.4/96+2+5)); /* text + cell padding + extra */
+    var subW=Math.min(32,(TW-NO_W-nameW-2*TOT_W-RNK_W)/nSub);
+    if(subW<9){subW=9;nameW=Math.max(24,TW-NO_W-2*TOT_W-RNK_W-subW*nSub);}
+    var tableW=NO_W+nameW+subW*nSub+2*TOT_W+RNK_W;
+    /* subject heading font: shrink just enough that the longest word of any subject name fits its column */
+    var wordPx=1;b.names.forEach(function(nm){String(nm).split(/\s+/).forEach(function(w){var x=mc.measureText(w).width;if(x>wordPx)wordPx=x;});});
+    var hsc=Math.max(4.5,Math.min(sc,Math.floor(sc*((subW-1.2)*96/25.4)*0.93/wordPx*10)/10));
+    var colgroup='<colgroup><col style="width:'+NO_W+'mm"><col style="width:'+nameW.toFixed(2)+'mm">'+b.names.map(function(){return '<col style="width:'+subW.toFixed(2)+'mm">';}).join('')+'<col style="width:'+TOT_W+'mm"><col style="width:'+TOT_W+'mm"><col style="width:'+RNK_W+'mm"></colgroup>';
+    var ncol=5+b.names.length+ (b.names.length?0:0);
+    var ctName=classTeacher(g);
+    var metaRow='<tr class="metaTr"><th class="meta" colspan="'+(b.names.length+5)+'"><div><span>Class: '+esc(g.label)+'</span><span>Class Teacher: '+esc(ctName||'________________')+'</span><span>Total Students: '+g.students.length+'</span></div></th></tr>';
+    var head=metaRow+'<tr><th class="no">S.No.</th><th class="nm">Student Name</th>'+b.names.map(function(x){return '<th class="sub"><div>'+esc(x)+'</div>'+(b.cols[x]?'<small>('+b.cols[x]+')</small>':'')+'</th>';}).join('')+'<th class="tot">Total Marks</th><th class="tot">Obtained Marks</th><th class="rnk">Rank</th></tr>';
     var body=b.rows.map(function(r,i){
       return '<tr><td class="no">'+(i+1)+'</td><td class="nm"><div class="n">'+esc(r.st.name)+'</div></td>'+b.names.map(function(x){var c=r.map[x];return '<td>'+(c?(c.ab?'AB':c.o):'')+'</td>';}).join('')+'<td>'+(r.has?r.max:'')+'</td><td><b>'+(r.has?r.obt:'')+'</b></td><td><b>'+r.rank+'</b></td></tr>';
     }).join('');
     var ct=classTeacher(g);
     var css='@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#000;font-family:Arial,"Noto Sans Devanagari",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
       '.h{text-align:center;margin-bottom:3mm}.h .s{font-family:Georgia,"Times New Roman",serif;font-size:18pt;font-weight:700}.h .e{font-size:11pt;margin-top:1mm}'+
-      '.meta{display:flex;justify-content:space-between;font-size:10.5pt;font-weight:700;margin:2mm 0 2.5mm}'+
-      'table{width:100%;border-collapse:collapse;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}'+
+      'th.meta{height:8mm;padding:0 2mm;background:#fff;text-align:left}th.meta div{display:flex;justify-content:space-between;font-size:10.5pt;font-weight:700}'+
+      'table{width:'+tableW.toFixed(2)+'mm;margin:0 auto;border-collapse:collapse;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}'+
       'th,td{border:1px solid #000;text-align:center;font-size:'+sc+'pt;padding:0 1mm;height:7.2mm;overflow:hidden}th{background:#eef1f5;font-weight:700}'+
-      '.no{width:11mm}.nm{width:'+(n>9?'38':'46')+'mm;text-align:left}.nm .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tot{width:17mm}.rnk{width:12mm}'+
-      '.sub small{display:block;font-weight:400;font-size:'+(sc-1)+'pt}.sub div{line-height:1.1}th{height:10mm}'+
+      '.nm{text-align:left}.nm .n{white-space:nowrap;overflow:hidden}'+
+      'th.sub{font-size:'+hsc+'pt;padding:0 .4mm}.sub small{display:block;font-weight:400;font-size:'+Math.max(4.5,hsc-1)+'pt}.sub div{line-height:1.1;overflow-wrap:anywhere}th{height:10mm}th.meta{height:8mm}'+
       '.sign{display:flex;justify-content:space-between;margin-top:14mm;font-size:10pt;font-weight:700}.sign div{border-top:1px solid #000;padding-top:1mm;min-width:45mm;text-align:center}'+
       '@media screen{body{background:#e5e7eb;padding:8px}.wrap{background:#fff;padding:8mm;max-width:297mm;margin:auto}}';
     return '<!doctype html><html><head><meta charset="utf-8"><title>Class Marks Form</title><style>'+css+'</style></head><body><div class="wrap">'+
       '<div class="h"><style>'+BPS_FORM_HEAD_CSS+'</style>'+bpsFormHead(d)+'<div class="e">'+esc(examName)+(sessionText()?' - '+esc(sessionText()):'')+' &mdash; Class Marks Form</div></div>'+
-      '<div class="meta"><span>Class: '+esc(g.label)+'</span><span>Class Teacher: '+esc(ct||'________________')+'</span><span>Total Students: '+g.students.length+'</span></div>'+
-      '<table><thead>'+head+'</thead><tbody>'+body+'</tbody></table>'+
+      '<table>'+colgroup+'<thead>'+head+'</thead><tbody>'+body+'</tbody></table>'+
       '<div class="sign"><div>Class Teacher</div><div>Exam In-Charge</div><div>Principal</div></div></div></body></html>';
   };
   window.printClassMarksForm=function(){
@@ -26228,7 +26321,7 @@ html.erp-dark #bpsRowMenu .bps-mi{color:#e5ebf5}
 </style>
 <style id="search-filter-same-as-payroll-v1">
 /* Same filter + search shape in every function as Payroll & Salary: filter 150x42 on the right, search row below */
-html{scrollbar-gutter:stable}
+html{scrollbar-gutter:auto}
 html body :is(#personalStudentSearchInput,#studentSearchInput,#teacherStaffSearchInput,.attendance-search-field input){height:42px!important;min-height:42px!important;box-sizing:border-box!important;margin:0}
 html body :is(#personalStudentSearchInput,#studentSearchInput,#teacherStaffSearchInput){flex:1 1 0!important;min-width:0!important;width:auto!important}
 html body :is(#personalStudentSearchInput,#studentSearchInput,#teacherStaffSearchInput)~.btn,html body .attendance-search-btn{height:42px!important;min-height:42px!important;min-width:88px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex:0 0 auto}
@@ -29191,7 +29284,13 @@ html body #schoolDetailsContainer.school-details-plain-list .settings-input-row 
       +'<div class="head">'+(s.logo?'<img src="'+e(s.logo)+'" alt="School logo" style="max-height:80px;max-width:240px;object-fit:contain;">':'')+'<h1>'+e(s.name||'School Information')+'</h1><p>School Information'+(s.session?' · Session '+e(s.session):'')+'</p></div>'
       +rows.map(function(r){return '<div class="row"><b>'+r[0]+'</b><span>'+(e(r[1])||'-')+'</span></div>';}).join('')
       +'<div class="media"><div>'+img(s.logo,'School logo','max-height:90px;max-width:100%;object-fit:contain;')+'<small>School Logo</small></div><div>'+img(s.principalPhoto,'Principal photo','width:90px;height:90px;border-radius:50%;object-fit:cover;')+'<small>Principal Profile</small></div><div>'+img(s.principalSignature,'Principal signature','max-height:70px;max-width:100%;object-fit:contain;')+'<small>Principal Signature</small></div></div>'
-      +'</body></html>';
+      +'<style id="header-list-icon">
+/* हेडर वाले मेन्यू बटन: 3-डॉट की जगह लिस्ट आइकन (रो वाले जैसे के तैसे) */
+html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more){font-size:0!important}
+html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more)>*{display:none!important}
+html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more)::before{content:"";display:inline-block;width:20px;height:20px;vertical-align:middle;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-linecap='round'%3E%3Cpath stroke-width='4' d='M4 5h.01M4 12h.01M4 19h.01'/%3E%3Cpath stroke-width='2.6' d='M10 5h11M10 12h7M10 19h11'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-linecap='round'%3E%3Cpath stroke-width='4' d='M4 5h.01M4 12h.01M4 19h.01'/%3E%3Cpath stroke-width='2.6' d='M10 5h11M10 12h7M10 19h11'/%3E%3C/svg%3E") center/contain no-repeat}
+</style>
+</body></html>';
     var w=window.open('','_blank','width=900,height=1100');
     if(!w){showToast('Please allow pop-ups to print.','error');return;}
     w.document.open();w.document.write(html);w.document.close();
