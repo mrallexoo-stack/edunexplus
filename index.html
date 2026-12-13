@@ -664,14 +664,19 @@ html body table tbody tr:focus-within > td select{
 #tab-settings .settings-delete-image-btn i{color:#000!important;}
 #tab-settings .settings-delete-image-btn:hover{background:var(--primary-light)!important;color:#000!important;border-color:#000!important;}
 #tab-settings .settings-delete-image-btn:hover i{color:#000!important;}
-#ttGeneratePeriodsTopBtn{flex-shrink:0;background:transparent!important;color:#2563eb!important;border:1.5px solid #2563eb!important;box-shadow:none!important;}
-#ttGeneratePeriodsTopBtn:hover{background:#eff6ff!important;color:#1d4ed8!important;border-color:#1d4ed8!important;}
-@media(max-width:600px){#ttGeneratePeriodsTopBtn{width:100%;}}
 #ttHolidaySetupModal .tt-holiday-form-actions{align-self:end;min-height:40px;}
 #ttHolidaySetupModal .tt-holiday-form-actions .btn{white-space:nowrap;}
 #ttHolidaySetupModal .tt-holiday-save-outline{background:transparent!important;color:#2563eb!important;border:1.5px solid #2563eb!important;box-shadow:none!important;}
 #ttHolidaySetupModal .tt-holiday-save-outline:hover{background:#eff6ff!important;color:#1d4ed8!important;border-color:#1d4ed8!important;}
 @media(max-width:600px){#ttHolidaySetupModal .tt-holiday-form-actions{justify-content:flex-end;width:100%;}}
+.tt-date-wrap{position:relative;display:block;}
+.tt-date-wrap input[type="date"]{width:100%;padding-right:40px;cursor:pointer;}
+.tt-date-wrap input[type="date"]::-webkit-calendar-picker-indicator{display:none;}
+.tt-date-wrap>i{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--text-secondary,#64748b);pointer-events:none;}
+#ttHolidaysTable td.tt-hol-action-col,#ttHolidaysTable th.tt-hol-action-col{text-align:right!important;}
+#ttHolidaysTable td.tt-hol-action-col .bps-more{margin-left:auto;}
+.tt-hol-type{display:inline-flex;align-items:center;gap:8px;font-weight:600;}
+.tt-hol-type-ico{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;font-size:.85rem;}
 .tt-setup-modal{display:none;position:fixed;inset:0;z-index:100200;background:rgba(226,239,255,.78);backdrop-filter:blur(2px);align-items:center;justify-content:center;padding:18px;}
 .tt-setup-modal.is-open{display:flex;}
 .tt-setup-modal .tt-setup-modal-card{width:min(100%,900px);max-height:88vh;overflow:auto;background:var(--card-bg,#fff);color:var(--text-primary);border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:0 24px 70px rgba(15,23,42,.28);}
@@ -3454,11 +3459,9 @@ html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more)::befor
 </style>
 <style id="menu-expand-animation">
 /* मेन्यू लिस्ट ऊपर से नीचे की ओर खुलती है */
-html body #bpsRowMenu{animation:bpsMenuExpand .5s cubic-bezier(.22,.8,.3,1) both!important}
-html body #bpsRowMenu>*{animation:bpsMenuItem .4s ease-out .1s both}
-@keyframes bpsMenuExpand{from{clip-path:inset(0 0 100% 0);opacity:.4}to{clip-path:inset(-40px);opacity:1}}
-@keyframes bpsMenuItem{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){html body #bpsRowMenu,html body #bpsRowMenu>*{animation:none!important}}
+html body #bpsRowMenu{animation:bpsMenuExpand .35s cubic-bezier(.22,.8,.3,1) both!important}
+@keyframes bpsMenuExpand{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(-40px)}}
+@media (prefers-reduced-motion:reduce){html body #bpsRowMenu{animation:none!important}}
 </style>
 <style id="list-expand-animation">
 /* सिर्फ़ लिस्टें ऊपर से नीचे धीरे-धीरे खुलती हैं; पहली बार साइडबार भी */
@@ -3476,6 +3479,19 @@ html body #appScreen #tab-fees .fee-counter-layout > div,
 html body #appScreen #tab-fees > .glass-card,
 html body #appScreen #feeRecentSection:not(.bps-list-open){animation:none!important;transform:none!important}
 @media (prefers-reduced-motion:reduce){html body.bps-enter #sidebar{animation:none!important}}
+</style>
+<style id="bps-timetable-heads">
+#tab-timetable-setup .tt-head-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+#tab-timetable-setup .tt-head-title{margin:0;display:flex;align-items:center;gap:10px;font-size:1.2rem!important;font-weight:800!important;color:var(--text-primary)}
+#tab-timetable-setup .tt-head-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:0 0 auto;border-radius:10px;background:rgba(37,99,235,.12);color:var(--primary);font-size:1rem}
+#tab-timetable-setup .tt-period-dot{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:rgba(37,99,235,.12);color:var(--primary);font-weight:800;font-size:.86rem;vertical-align:middle}
+#tab-timetable-setup .tt-period-dot.lunch{background:rgba(245,158,11,.22);color:#b45309}
+#tab-timetable-setup .tt-period-dot.bell{background:rgba(34,197,94,.2);color:#15803d}
+#tab-timetable-setup .tt-period-dot+strong{margin-left:10px;vertical-align:middle}
+</style>
+<style id="bps-progression-pick">
+.progression-student-table:not(.bps-picking) .progression-pick{display:none}
+.progression-student-table .progression-pick{width:80px;text-align:center}
 </style>
 <style id="bps-empty-dropdown-style">
 /* हर ड्रॉपडाउन ऊपर से नीचे खुले */
@@ -3515,7 +3531,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
     ['#transportSetupRoutesContainer','fa-route','No Routes Configured','Click "Add Route" to create your first route.'],
     ['#issuedCertificateList','fa-certificate','No Certificates Issued','TC and leaving certificates issued this session will appear here.'],
     ['[id$="DateSheetList"]','fa-calendar-days','No Date Sheet Created Yet','Create a date sheet to schedule this examination.'],
-    ['[id$="SeatingPlanList"]','fa-chair','No Seating Arrangement Yet','Create a seating arrangement to assign rooms and seats.'],
+    ['[id$="SeatingPlanList"]','bps-ico-desk','No Seating Arrangement Yet','Create a seating arrangement to assign rooms and seats.'],
     ['[id$="AdmitCardList"]','fa-id-card','No Admit Cards Issued Yet','Issue admit cards and they will appear here.'],
     ['[id$="MarksList"]','fa-pen-to-square','No Marks Entry Yet','Subjects and students will appear here for marks entry.'],
     ['[id$="ResultList"]','fa-square-poll-vertical','No Results Generated Yet','Save student marks first to generate results.'],
@@ -3527,7 +3543,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
     'history':['fa-clock-rotate-left','No Transactions Yet','Fee collections, expenses and salary payouts will appear here.'],
     'class-fee-setup':['fa-school','No Classes Configured','Add a class and section to set up its fees.'],
     'holiday-setup':['fa-umbrella-beach','No Holidays Added','Click "Set Holiday" to add a school holiday.'],
-    'ttPeriodsBody':['fa-clock','No Period Table Yet','Click "Generate Period Table" to create periods.'],
+    'ttPeriodsBody':['fa-clock','No Period Table Yet','Open the menu and choose "Generate New" to create periods.'],
     'ttAssignmentsBody':['fa-chalkboard-user','No Timetable Assignments','Assign teachers to periods to build the timetable.']};
   function block(icon,title,hint){
     var d=document.createElement('div');d.className='bps-empty';
@@ -3581,11 +3597,11 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
     'teacher-management':'Staff','inactive-staff':'Staff','teachers-payout':'Staff','tch-attendance':'Staff',
     'expenses':'Expenses','history':'History','transport-student':'Routes','transport-setup':'Routes','leaving-certificate':'Certificates',
     'exam-monthly':'Exam List','exam-semi':'Exam List','exam-annual':'Exam List','re-exam':'Exam List','exam-overview':'Exam List'};
-  var NO_LOADER={'dash':1,'settings':1};
+  var NO_LOADER={'dash':1,'settings':1,'fees':1};
   var OPEN_MS=450;   /* लिस्ट का दिखने वाला हिस्सा कितनी देर में खुले (हर जगह एक जैसा) */
   function init(){
     var app=document.getElementById('appScreen'); if(!app)return;
-    var seen=new Set(), queued=false, waiting=false, appShown=false;
+    var played=new Set(), queued=false, waiting=false, appShown=false;
     function key(el){
       var host=el.id?el:el.closest('[id]'); if(!host)return el;
       return host.id+'#'+(host===el?0:Array.prototype.indexOf.call(host.querySelectorAll(el.tagName),el));
@@ -3652,27 +3668,27 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
     }
     function scan(){
       queued=false; if(waiting)return;
-      var now=new Set(), live=new Set();
+      var live=new Set();
       app.querySelectorAll(LISTS).forEach(function(el){
         if(el.parentElement&&el.parentElement.closest(LISTS))return;
         if(!el.getClientRects().length||!el.textContent.trim())return;
         if(el.tagName==='TABLE'&&!el.querySelector('tbody tr'))return;
         if(isEmpty(el))return;
-        var k=key(el), tab=tabOf(el); now.add(k); live.add(tab);
+        var k=key(el), tab=tabOf(el); live.add(tab);
         if(tab&&!NO_LOADER[tab]&&!loaded.has(tab)){
           if(!pending.has(tab))startLoad(tab,el);
           if(!el.classList.contains('bps-list-wait'))el.classList.add('bps-list-wait');
-        }else if(!seen.has(k))open(el);
+          played.add(k);
+        }else if(!played.has(k)){played.add(k);open(el);}  /* हर लिस्ट का एनिमेशन लॉगिन के बाद सिर्फ़ एक बार */
       });
       Array.from(pending.keys()).forEach(function(t){if(!live.has(t))cancel(t);});
-      seen=now;
     }
     function queue(){ if(!queued){queued=true;requestAnimationFrame(scan);} }
     /* पहली बार: लोडिंग हटने के बाद साइडबार और लिस्ट साथ खुलें */
     /* पहली बार ERP खुलने पर */
     function enter(){
       var shown=!app.classList.contains('hidden'); if(shown===appShown)return; appShown=shown;
-      var b=document.body, start=Date.now(); b.classList.remove('bps-wait','bps-enter'); seen=new Set();
+      var b=document.body, start=Date.now(); b.classList.remove('bps-wait','bps-enter'); played=new Set();
       if(!shown){waiting=false;loaded=new Set();Array.from(pending.keys()).forEach(cancel);document.querySelectorAll('.bps-list-loader').forEach(function(x){x.remove();});return;}
       waiting=true; b.classList.add('bps-wait');
       (function go(){
@@ -3685,8 +3701,6 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
       })();
     }
     new MutationObserver(function(){enter();queue();}).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
-    /* क्लास या फ़िल्टर बदलने पर लिस्ट दोबारा खुले */
-    app.addEventListener('change',function(e){ if(e.target.tagName==='SELECT'&&!e.target.closest(LISTS)&&!e.target.closest('#tab-qr-attendance')){seen=new Set();queue();} },true);
     enter(); queue();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
@@ -3792,7 +3806,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                         <span class="btn-text">Login</span>
                     </button>
                 </form>
-                <div class="login-signup-prompt">Don’t have an account? <a href="#" id="loginSignupLink">Sign up</a></div>
+                <div class="login-signup-prompt">Register your school <a href="#" id="loginSignupLink">here</a></div>
             </div>
         </section>
     </div>
@@ -4025,17 +4039,17 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
             <div id="tab-student-progression" class="tab-content">
                 <div class="glass-card" style="padding:24px;">
                     <div class="page-header">
-                        <div class="page-header-text"><h2><i class="fa-solid fa-chart-line"></i> Promotion &amp; Migration</h2><p>All students from every class are listed below and selected by default. Untick any student who should remain in the same class. Students of Class 12th will move to Dropped Students.</p></div>
+                        <div class="page-header-text" style="flex:1;min-width:220px;"><h2><i class="fa-solid fa-chart-line"></i> Promotion &amp; Migration</h2><p>All students from every class are listed below. Use the menu to select the students to promote. Students of Class 12th will move to Dropped Students.</p></div>
+                        <span class="bps-more-wrap" style="display:inline-flex;align-items:center;"><button type="button" class="bps-more" title="More actions" aria-label="More actions" aria-haspopup="menu" aria-expanded="false" style="width:36px;height:34px;border:1px solid var(--border);background:var(--card-bg,#fff);font-size:20px;"><span aria-hidden="true">&#8943;</span></button><span class="bps-menu-src"><button type="button" role="menuitem" class="bps-mi" onclick="progressionPick(true)"><i class="fa-solid fa-check-double"></i><span>Select All</span></button><button type="button" role="menuitem" class="bps-mi" id="progressionPickItem" onclick="progressionPick(false)"><i class="fa-solid fa-square-check"></i><span>Select</span></button></span></span>
                     </div>
                     <div id="progressionStudentListContainer" style="margin-top:12px;">
                         <div id="progressionStudentListPlaceholder" style="text-align:center;color:var(--text-secondary);padding:40px 0;font-size:0.85rem;">No active students found.</div>
                         <div id="progressionStudentListWrapper" class="hidden" style="overflow-x:auto;">
                             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
                                 <span id="progressionSelectedCount" style="font-size:0.82rem;color:var(--text-secondary);font-weight:600;"></span>
-                                <button onclick="toggleSelectAllProgression()" class="action-btn-sm add" id="selectAllProgressionBtn"><i class="fa-solid fa-square"></i> Deselect All</button>
                             </div>
                             <table class="progression-student-table">
-                                <thead><tr><th>No.</th><th>ID</th><th>Name</th><th>Father</th><th>Current Class</th><th>Promote</th></tr></thead>
+                                <thead><tr><th class="progression-pick">Promote</th><th>No.</th><th>ID</th><th>Name</th><th>Father</th><th>Current Class</th></tr></thead>
                                 <tbody id="progressionStudentTableBody"></tbody>
                             </table>
                             <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:20px;">
@@ -4324,7 +4338,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                         <div class="page-header-text"><h2><i class="fa-solid fa-coins"></i> Accounts &amp; Ledger</h2><p>Manage school accounts, fee receipts and financial balances.</p></div>
                     </div>
                     <div class="finance-section">
-                        <div class="section-title">Net Fees</div>
+                        <div class="section-title fin-net-title-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;"><span>Net Fees</span><span class="bps-more-wrap" style="display:inline-flex;align-items:center;margin-left:auto;"><button type="button" class="bps-more" title="Actions" aria-label="Actions" aria-haspopup="menu" aria-expanded="false" style="width:36px;height:34px;border:1px solid var(--border);background:var(--card-bg,#fff);font-size:20px;"><span aria-hidden="true">&#8943;</span></button><span class="bps-menu-src" id="finNetFeesMenuSrc"><button type="button" role="menuitem" class="bps-mi bps-mi-print" onclick="finPrintNetFees()"><i class="fa-solid fa-print"></i><span>Print</span></button><button type="button" role="menuitem" class="bps-mi bps-mi-print" id="finToggleAmountItem" onclick="finToggleAmounts()"><i class="fa-solid fa-eye-slash"></i><span>Hide Amount</span></button></span></span></div>
                         <div class="finance-summary-grid">
                             <div class="fin-card"><div class="label">Net School Fee</div><div class="value primary" id="finNetSchoolFee">₹0</div></div>
                             <div class="fin-card"><div class="label">Net Transport Fee</div><div class="value primary" id="finNetTransportFee">₹0</div></div>
@@ -4571,22 +4585,16 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                         <div id="monthlyReexamList"></div><div id="semiReexamList" style="display:none;"></div><div id="annualReexamList" style="display:none;"></div>
                     </div>
                     <div class="exam-sub-content" data-examtab="reexam-datesheet">
-                        <div class="page-header" id="reexamDateSheetAction" style="justify-content:center;margin:0 0 12px;">
-                            <button type="button" class="btn btn-gray" onclick="openDateSheetModal('reexam')"><i class="fa-solid fa-plus"></i> Create Re-Exam Date Sheet</button>
-                        </div>
                         <div id="reexamDateSheetList"></div>
+                        <div id="reexam-cta-datesheet" style="display:flex;justify-content:center;align-items:center;padding:0 0 24px;"><button type="button" class="btn" onclick="openDateSheetModal('reexam')" style="background:var(--primary);color:#fff;border:none;padding:0 20px;height:40px;border-radius:10px;font-weight:600;font-size:.82rem;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 6px 16px rgba(7,86,165,.22);"><i class="fa-solid fa-plus"></i> Create Re-Exam Date Sheet</button></div>
                     </div>
                     <div class="exam-sub-content" data-examtab="reexam-seating">
-                        <div class="page-header" id="reexamSeatingAction" style="justify-content:center;margin:0 0 12px;">
-                            <button type="button" class="btn btn-gray" onclick="openSeatingPlanModal('reexam')"><i class="fa-solid fa-plus"></i> Create Re-Exam Seating Arrangement</button>
-                        </div>
                         <div id="reexamSeatingPlanList"></div>
+                        <div id="reexam-cta-seating" style="display:flex;justify-content:center;align-items:center;padding:0 0 24px;"><button type="button" class="btn" onclick="openSeatingPlanModal('reexam')" style="background:var(--primary);color:#fff;border:none;padding:0 20px;height:40px;border-radius:10px;font-weight:600;font-size:.82rem;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 6px 16px rgba(7,86,165,.22);"><i class="fa-solid fa-plus"></i> Create Re-Exam Seating Arrangement</button></div>
                     </div>
                     <div class="exam-sub-content" data-examtab="reexam-admit">
-                        <div class="page-header" id="reexamAdmitAction" style="justify-content:center;margin:0 0 12px;">
-                            <button type="button" class="btn btn-gray" onclick="openIssueAdmitCardModal('reexam')"><i class="fa-solid fa-file-circle-check"></i> Issue Re-Exam Admit Card</button>
-                        </div>
                         <div id="reexamAdmitCardList"></div>
+                        <div id="reexam-cta-admit" style="display:flex;justify-content:center;align-items:center;padding:0 0 24px;"><button type="button" class="btn" onclick="openIssueAdmitCardModal('reexam')" style="background:var(--primary);color:#fff;border:none;padding:0 20px;height:40px;border-radius:10px;font-weight:600;font-size:.82rem;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 6px 16px rgba(7,86,165,.22);"><i class="fa-solid fa-file-circle-check"></i> Issue Re-Exam Admit Card</button></div>
                     </div>
                 </div>
             </div>
@@ -4748,7 +4756,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
 
             <div id="tab-timetable-setup" class="tab-content">
               <div class="glass-card" style="padding:24px;margin-bottom:18px;">
-                <div class="page-header"><div class="page-header-text"><h2><i class="fa-solid fa-calendar-days"></i> Timetable Setup</h2><p>Configure automatic periods and teacher-wise timetable.</p></div><button id="ttGeneratePeriodsTopBtn" type="button" class="btn btn-primary" onclick="ttOpenSetupModal('ttPeriodConfigModal')"><i class="fa-solid fa-wand-magic-sparkles"></i> <span id="ttGeneratePeriodsLabel">Generate Period Table</span></button></div>
+                <div class="page-header"><div class="page-header-text"><h2><i class="fa-solid fa-calendar-days"></i> Timetable Setup</h2><p>Configure automatic periods and teacher-wise timetable.</p></div></div>
               </div>
               <div id="ttPeriodConfigModal" class="tt-setup-modal" role="dialog" aria-modal="true" aria-labelledby="ttPeriodModalTitle" onclick="if(event.target===this)ttCloseSetupModal('ttPeriodConfigModal')">
                 <div class="tt-setup-modal-card">
@@ -4769,11 +4777,11 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                 </div>
               </div>
               <div class="glass-card" style="padding:20px;margin-bottom:18px;">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;"><h3 style="margin:0;">Period Table</h3><button type="button" id="ttDeletePeriodsBottomBtn" class="btn tt-setup-outline-btn" onclick="ttDeleteAllPeriods()" style="color:#dc2626!important;border-color:#dc2626!important;"><i class="fa-solid fa-trash"></i> Delete Entire Period Table</button></div>
+                <div class="tt-head-row"><h3 class="tt-head-title"><span class="tt-head-icon"><i class="fa-solid fa-clock" aria-hidden="true"></i></span>Period Table</h3><span class="bps-more-wrap" style="display:inline-flex;align-items:center;margin-left:auto;"><button type="button" class="bps-more" title="Actions" aria-label="Actions" aria-haspopup="menu" aria-expanded="false" style="width:36px;height:34px;border:1px solid var(--border);background:var(--card-bg,#fff);font-size:20px;"><span aria-hidden="true">&#8943;</span></button><span class="bps-menu-src"><button type="button" role="menuitem" class="bps-mi bps-mi-print" onclick="ttOpenSetupModal('ttPeriodConfigModal')"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Generate New</span></button><button type="button" role="menuitem" class="bps-mi bps-mi-print" onclick="ttPrintPeriods()"><i class="fa-solid fa-print"></i><span>Print</span></button><button type="button" role="menuitem" class="bps-mi bps-mi-del" onclick="ttDeleteAllPeriods()"><i class="fa-solid fa-trash"></i><span>Delete</span></button></span></span></div>
                 <div style="overflow-x:auto;"><table><thead><tr><th>Period</th><th>Start</th><th>End</th><th>Duration</th></tr></thead><tbody id="ttPeriodsBody"></tbody></table></div>
               </div>
               <div class="glass-card" style="padding:20px;margin-bottom:18px;">
-                <div class="tt-setup-action-row" style="margin-bottom:14px;"><h3 style="margin:0;">Teacher Timetable Assignment</h3><button type="button" class="btn tt-setup-outline-btn" onclick="ttOpenTeacherAssignmentModal()"><i class="fa-solid fa-plus"></i> Assign Teacher Timetable</button></div>
+                <div class="tt-head-row"><h3 class="tt-head-title"><span class="tt-head-icon"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i></span>Teacher Timetable Assignment</h3><span class="bps-more-wrap" style="display:inline-flex;align-items:center;margin-left:auto;"><button type="button" class="bps-more" title="Actions" aria-label="Actions" aria-haspopup="menu" aria-expanded="false" style="width:36px;height:34px;border:1px solid var(--border);background:var(--card-bg,#fff);font-size:20px;"><span aria-hidden="true">&#8943;</span></button><span class="bps-menu-src"><button type="button" role="menuitem" class="bps-mi bps-mi-print" onclick="ttOpenTeacherAssignmentModal()"><i class="fa-solid fa-plus"></i><span>Create</span></button><button type="button" role="menuitem" class="bps-mi bps-mi-print" onclick="ttPrintAssignments()"><i class="fa-solid fa-print"></i><span>Print</span></button><button type="button" role="menuitem" class="bps-mi bps-mi-del" onclick="ttDeleteAllAssignments()"><i class="fa-solid fa-trash"></i><span>Delete</span></button></span></span></div>
                 <div id="ttTeacherAssignModal" class="tt-setup-modal" role="dialog" aria-modal="true" aria-labelledby="ttTeacherModalTitle" onclick="if(event.target===this)ttCloseSetupModal('ttTeacherAssignModal')">
                   <div class="tt-setup-modal-card" style="max-width:760px;">
                     <div class="tt-setup-modal-head"><h3 id="ttTeacherModalTitle">Teacher Timetable Assignment</h3><button type="button" class="tt-modal-close" aria-label="Close" onclick="ttCloseSetupModal('ttTeacherAssignModal')">&times;</button></div>
@@ -4789,7 +4797,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                 </form>
                   </div>
                 </div>
-                <div style="overflow-x:auto;margin-top:16px;"><table><thead><tr><th>Period</th><th>Teacher</th><th>Class / Section</th><th>Subject</th><th>Actions</th></tr></thead><tbody id="ttAssignmentsBody"></tbody></table></div><div style="display:flex;justify-content:flex-end;margin-top:12px;"><button type="button" class="btn btn-primary" onclick="ttPrintAssignments()"><i class="fa-solid fa-print"></i> Print Timetable</button></div>
+                <div style="overflow-x:auto;margin-top:16px;"><table><thead><tr><th>Period</th><th>Teacher</th><th>Class / Section</th><th>Subject</th><th>Actions</th></tr></thead><tbody id="ttAssignmentsBody"></tbody></table></div>
               </div>
 
             </div>
@@ -4806,16 +4814,16 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                   <form id="ttHolidayForm" onsubmit="ttSaveHoliday(event)"><input type="hidden" id="ttHolidayId">
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end;">
                       <div class="form-group"><label>Holiday Name</label><input id="ttHolidayName" required placeholder="e.g. Diwali Holiday"></div>
-                      <div class="form-group"><label>Holiday Type</label><select id="ttHolidayType"><option>Festival</option><option>National Holiday</option><option>Religious Holiday</option><option>School Holiday</option><option>Other</option></select></div>
-                      <div class="form-group"><label>Holiday Date</label><input id="ttHolidayDate" type="date" required></div>
+                      <div class="form-group"><label>Holiday Type</label><select id="ttHolidayType"><option>Festival</option><option>National Holiday</option><option>Religious Holiday</option><option>School Holiday</option><option>Emergency Holiday</option><option>Rainy Day</option><option>Winter Vacation</option><option>Other</option></select></div>
+                      <div class="form-group"><label>Holiday Date</label><div class="tt-date-wrap"><input id="ttHolidayDate" type="date" required><i class="fa-solid fa-calendar-days" aria-hidden="true"></i></div></div>
                       <div class="tt-holiday-form-actions" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;width:100%;"><button class="btn tt-setup-outline-btn tt-holiday-save-outline" type="submit"><i class="fa-solid fa-floppy-disk"></i> Save Holiday</button></div>
                     </div>
                   </form>
                 </div>
               </div>
               <div class="glass-card" style="padding:20px;margin-bottom:18px;">
-                <h3 style="margin:0 0 14px;">School Holidays</h3>
-                <div style="overflow-x:auto;margin-top:8px;"><table><thead><tr><th>Name</th><th>Type</th><th>Date</th><th>Actions</th></tr></thead><tbody id="ttHolidaysBody"></tbody></table></div>
+                <div class="tt-hol-head-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;"><h3 style="margin:0;font-weight:800;">School Holiday List</h3><span class="bps-more-wrap" style="display:inline-flex;align-items:center;margin-left:auto;"><button type="button" class="bps-more" title="Actions" aria-label="Actions" aria-haspopup="menu" aria-expanded="false" style="width:36px;height:34px;border:1px solid var(--border);background:var(--card-bg,#fff);font-size:20px;"><span aria-hidden="true">&#8943;</span></button><span class="bps-menu-src"><button type="button" role="menuitem" class="bps-mi bps-mi-print" onclick="ttPrepareNewHoliday();ttOpenSetupModal('ttHolidaySetupModal')"><i class="fa-solid fa-calendar-plus"></i><span>Set New Holiday</span></button><button type="button" role="menuitem" class="bps-mi bps-mi-print" onclick="ttPrintHolidays()"><i class="fa-solid fa-print"></i><span>Print Holiday List</span></button><button type="button" role="menuitem" class="bps-mi bps-mi-del" onclick="ttDeleteAllHolidays()"><i class="fa-solid fa-trash"></i><span>Delete Holiday List</span></button></span></span></div>
+                <div style="overflow-x:auto;margin-top:8px;"><table id="ttHolidaysTable"><thead><tr><th style="width:60px;">No.</th><th>Name</th><th>Type</th><th>Date</th><th class="tt-hol-action-col" style="text-align:right;">Action</th></tr></thead><tbody id="ttHolidaysBody"></tbody></table></div>
               </div>
             </div>
 
@@ -9061,7 +9069,6 @@ function clearPersonalSearch() { document.getElementById('personalStudentSearchI
 // =====================================================================
 // STUDENT PROGRESSION
 // =====================================================================
-let allProgressionSelected = true;
 function renderProgression() {
     loadProgressionStudents();
 }
@@ -9083,31 +9090,38 @@ function loadProgressionStudents() {
     const progression = DB.getProgression();
     tbody.innerHTML = students.map((s, idx) => {
         const alreadyPromoted = !!(progression[s.id] && progression[s.id].session === currentSession);
-        return `<tr><td style="text-align:center;font-weight:600;">${idx + 1}</td><td style="font-family:monospace;color:var(--primary);">${s.id}</td><td style="font-weight:600;">${s.name || ''}</td><td>${s.father || ''}</td><td>${s.class || ''}</td><td><input type="checkbox" class="progression-checkbox" data-id="${s.id}" ${alreadyPromoted ? 'disabled' : 'checked'} aria-label="Promote ${s.name || s.id}" style="width:18px;height:18px;accent-color:var(--primary);"></td></tr>`;
+        return `<tr><td class="progression-pick"><input type="checkbox" class="progression-checkbox" data-id="${s.id}" ${alreadyPromoted ? 'disabled' : ''} aria-label="Promote ${s.name || s.id}" style="width:18px;height:18px;accent-color:var(--primary);"></td><td style="text-align:center;font-weight:600;">${idx + 1}</td><td style="font-family:monospace;color:var(--primary);">${s.id}</td><td style="font-weight:600;">${s.name || ''}</td><td>${s.father || ''}</td><td>${s.class || ''}</td></tr>`;
     }).join('');
-    allProgressionSelected = true;
+    setProgressionPicking(false);
+}
+/* चेकबॉक्स वाला कॉलम सिर्फ़ मेन्यू से Select / Select All चुनने पर */
+function setProgressionPicking(on) {
+    const table = document.querySelector('.progression-student-table');
+    if (table) table.classList.toggle('bps-picking', on);
+    if (!on) document.querySelectorAll('.progression-checkbox').forEach(cb => { cb.checked = false; });
+    const item = document.querySelector('#progressionPickItem span') || null;
+    if (item) item.textContent = on ? 'Cancel Selection' : 'Select';
+    updateProgressionSelectionUI();
+}
+function progressionPick(all) {
+    const table = document.querySelector('.progression-student-table');
+    if (!table || !document.querySelector('.progression-checkbox')) { showToast('No students to select.', 'info'); return; }
+    const picking = table.classList.contains('bps-picking');
+    if (!all) { setProgressionPicking(!picking); return; }
+    setProgressionPicking(true);
+    document.querySelectorAll('.progression-checkbox:not(:disabled)').forEach(cb => { cb.checked = true; });
     updateProgressionSelectionUI();
 }
 function updateProgressionSelectionUI() {
     const checkboxes = Array.from(document.querySelectorAll('.progression-checkbox:not(:disabled)'));
     const checkedCount = checkboxes.filter(cb => cb.checked).length;
     const count = document.getElementById('progressionSelectedCount');
-    if (count) count.textContent = `${checkedCount} of ${checkboxes.length} eligible students selected`;
-    const btn = document.getElementById('selectAllProgressionBtn');
-    if (btn) {
-        allProgressionSelected = checkboxes.length > 0 && checkedCount === checkboxes.length;
-        btn.innerHTML = allProgressionSelected ? '<i class="fa-solid fa-square"></i> Deselect All' : '<i class="fa-solid fa-check-square"></i> Select All';
-    }
+    const picking = !!document.querySelector('.progression-student-table.bps-picking');
+    if (count) count.textContent = picking ? `${checkedCount} of ${checkboxes.length} eligible students selected` : '';
 }
 document.addEventListener('change', function(event) {
     if (event.target && event.target.classList && event.target.classList.contains('progression-checkbox')) updateProgressionSelectionUI();
 });
-function toggleSelectAllProgression() {
-    const checkboxes = document.querySelectorAll('.progression-checkbox:not(:disabled)');
-    const shouldSelect = !Array.from(checkboxes).every(cb => cb.checked);
-    checkboxes.forEach(cb => { cb.checked = shouldSelect; });
-    updateProgressionSelectionUI();
-}
 function executePromoteSelected() {
     const confirmCheck = document.getElementById('progressionConfirmCheck');
     if (!confirmCheck.checked) { showToast('Please confirm the promotion declaration.', 'error'); return; }
@@ -17541,6 +17555,12 @@ function deleteRouteByName(name) {
   window.ttResetHoliday=function(){document.getElementById('ttHolidayForm').reset();document.getElementById('ttHolidayId').value='';};
   window.ttSaveHoliday=function(e){e.preventDefault();const d=read(),key=document.getElementById('ttHolidayId').value,date=document.getElementById('ttHolidayDate').value;if(!date){alert('Please select a holiday date.');return;}const row={id:key||id(),name:document.getElementById('ttHolidayName').value.trim(),type:document.getElementById('ttHolidayType').value,date,from:date,to:date};d.holidays=d.holidays.filter(x=>x.id!==row.id);d.holidays.push(row);d.holidays.sort((a,b)=>(a.date||a.from||'').localeCompare(b.date||b.from||''));write(d);ttResetHoliday();ttCloseSetupModal('ttHolidaySetupModal');};
   window.ttEditHoliday=function(key){const h=read().holidays.find(x=>x.id===key);if(!h)return;document.getElementById('ttHolidayId').value=h.id;document.getElementById('ttHolidayName').value=h.name;document.getElementById('ttHolidayType').value=h.type;document.getElementById('ttHolidayDate').value=h.date||h.from||'';document.getElementById('ttHolidayModalTitle').textContent='Edit School Holiday';ttOpenSetupModal('ttHolidaySetupModal');};
+  const TT_HOL_TYPES={'Festival':{icon:'fa-gifts',color:'#c2410c',bg:'#ffedd5'},'National Holiday':{icon:'fa-flag',color:'#15803d',bg:'#dcfce7'},'Religious Holiday':{icon:'fa-place-of-worship',color:'#7c3aed',bg:'#ede9fe'},'School Holiday':{icon:'fa-school',color:'#2563eb',bg:'#dbeafe'},'Emergency Holiday':{icon:'fa-triangle-exclamation',color:'#dc2626',bg:'#fee2e2'},'Rainy Day':{icon:'fa-cloud-showers-heavy',color:'#0369a1',bg:'#e0f2fe'},'Winter Vacation':{icon:'fa-snowflake',color:'#0e7490',bg:'#cffafe'},'Other':{icon:'fa-calendar-day',color:'#475569',bg:'#e2e8f0'}};
+  function ttHolidayTypeInfo(t){return TT_HOL_TYPES[t]||TT_HOL_TYPES['Other'];}
+  function ttHolFmtDate(v){const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'-'+m[2]+'-'+m[1]:String(v||'');}
+  window.ttPrintHolidays=function(){const d=read();if(!d.holidays.length){ttNotice('No Holidays','There is no holiday list to print.','info');return;}printTimetableTable('School Holiday List',['No.','Name','Type','Date'],d.holidays.map((h,i)=>[String(i+1),h.name||'',h.type||'',ttHolFmtDate(h.date||h.from)]));};
+  window.ttDeleteAllHolidays=function(){const current=read();if(!current.holidays.length){ttNotice('No Holidays','There is no holiday list to delete.','info');return;}ttAdminPasswordModal('delete the entire holiday list',function(){ttNoticeConfirm('Delete the entire holiday list?',function(){const d=read();d.holidays=[];write(d);ttNotice('Holiday List Deleted','All holidays have been deleted.','success');});});};
+  document.addEventListener('click',function(e){const inp=e.target&&e.target.closest&&e.target.closest('#ttHolidayDate');if(inp&&typeof inp.showPicker==='function'){try{inp.showPicker();}catch(err){}}});
   window.ttDeleteHoliday=function(key){if(!confirm('Delete this holiday?'))return;const d=read();d.holidays=d.holidays.filter(x=>x.id!==key);write(d);};
   const subjectTemplates={
     preschool:['Hindi','English','Mathematics','Oral Hindi','Oral English','Oral Mathematics','Drawing','General Knowledge','Moral Education','Moral Story'],
@@ -17616,9 +17636,11 @@ function deleteRouteByName(name) {
     win.document.close();
   }
   window.ttPrintAssignments=function(){const d=read(),order=new Map(d.periods.map((p,i)=>[p.name,i])),rows=d.assignments.slice().sort((a,b)=>(order.get(a.periodName)??999)-(order.get(b.periodName)??999)).map(a=>[a.periodName||'',a.teacher||'',a.className||'',a.subject||'']);printTimetableTable('Teacher Timetable Assignment',['Period','Teacher','Class / Section','Subject'],rows);};
-  function render(){const d=normalizeSubjectNames(read());const startInput=document.getElementById('ttAutoStart');if(startInput&&document.activeElement!==startInput)startInput.value=d.firstPeriodStart||(d.periods[0]&&d.periods[0].start)||'';const countInput=document.getElementById('ttPeriodCount');if(countInput&&document.activeElement!==countInput)countInput.value=d.periodCount||d.periods.length||9;const genLabel=document.getElementById('ttGeneratePeriodsLabel');if(genLabel)genLabel.textContent='Generate Period Table';const genBtn=document.getElementById('ttGeneratePeriodsTopBtn');if(genBtn)genBtn.style.display='inline-flex';const delBtn=document.getElementById('ttDeletePeriodsBottomBtn');if(delBtn)delBtn.style.display=d.periods.length?'inline-flex':'none';const subMenuHost=document.getElementById('ttSubjectMenuHost');if(subMenuHost&&typeof bpsActionMenu==='function'){subMenuHost.innerHTML=bpsActionMenu([{icon:'fa-solid fa-plus',label:'Add Subject',call:'ttAddSubjectManual()'}].concat([{icon:'fa-solid fa-wand-magic-sparkles',label:'Add Subject Automatically',call:'ttAutoAddSubjects()'}]));}const rangeBox=document.getElementById('ttDurationRanges');if(rangeBox&&!rangeBox.dataset.loaded){rangeBox.dataset.loaded='1';const ranges=d.durationRanges&&d.durationRanges.length?d.durationRanges:[{from:1,to:5,duration:30},{from:6,to:Number(d.periodCount||9),duration:40}];ranges.forEach(r=>durationRangeRow(r.from,r.to,r.duration));}
-    const pb=document.getElementById('ttPeriodsBody');if(pb){const toMin=t=>{const a=String(t||'00:00').split(':').map(Number);return a[0]*60+a[1];},toTime=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');let rows='';d.periods.forEach((p,i)=>{const mins=toMin(p.end)-toMin(p.start);rows+='<tr><td>'+esc(p.name)+'</td><td>'+esc(p.start)+'</td><td>'+esc(p.end)+'</td><td>'+mins+' min</td></tr>';if(Number(d.lunchAfter||0)===i+1){const ls=toMin(p.end),le=ls+Math.max(1,Number(d.lunchDuration||30));rows+='<tr class="tt-lunch-break-row" style="background:rgba(245,158,11,.12);"><td><strong><i class="fa-solid fa-utensils"></i> Lunch Break</strong></td><td>'+toTime(ls)+'</td><td>'+toTime(le)+'</td><td>'+Math.max(1,Number(d.lunchDuration||30))+' min</td></tr>';}});if(d.periods.length){const last=d.periods[d.periods.length-1],dismissStart=toMin(last.end)+(Number(d.lunchAfter||0)===d.periods.length?Math.max(0,Number(d.lunchDuration||30)):0),close=d.schoolClose?toMin(d.schoolClose):dismissStart,dismissEnd=Math.max(dismissStart,close),duration=dismissEnd-dismissStart;rows+='<tr class="tt-dismissal-row" style="background:rgba(34,197,94,.10);"><td><strong><i class="fa-solid fa-bell"></i> School Dispersal</strong></td><td>'+toTime(dismissStart)+'</td><td></td><td></td></tr>';}pb.innerHTML=rows||'<tr><td colspan="4" style="text-align:center;padding:18px;">No periods configured.</td></tr>'; }
-    const hs=document.getElementById('ttHolidaysBody');if(hs)hs.innerHTML=d.holidays.map(h=>'<tr><td>'+esc(h.name)+'</td><td>'+esc(h.type)+'</td><td>'+esc(h.date||h.from||'')+'</td><td>'+bpsRowMenu("ttEditHoliday('"+h.id+"')",null,"ttDeleteHoliday('"+h.id+"')")+'</td></tr>').join('')||'<tr><td colspan="4" style="text-align:center;padding:18px;">No holidays added.</td></tr>';
+  window.ttPrintPeriods=function(){const rows=[...document.querySelectorAll('#ttPeriodsBody tr')].filter(tr=>tr.cells.length===4).map(tr=>[...tr.cells].map((c,i)=>{const dot=i===0&&c.querySelector('.tt-period-dot[title]');return dot?dot.title:c.textContent.trim();}));if(!rows.length){ttNotice('No Period Table','There is no period table to print.','info');return;}printTimetableTable('Period Table',['Period','Start','End','Duration'],rows);};
+  window.ttDeleteAllAssignments=function(){if(!read().assignments.length){ttNotice('No Assignments','There are no timetable assignments to delete.','info');return;}ttAdminPasswordModal('delete all timetable assignments',function(){ttNoticeConfirm('Delete all teacher timetable assignments?',function(){const d=read();d.assignments=[];write(d);ttNotice('Assignments Deleted','All timetable assignments deleted.','success');});});};
+  function render(){const d=normalizeSubjectNames(read());const startInput=document.getElementById('ttAutoStart');if(startInput&&document.activeElement!==startInput)startInput.value=d.firstPeriodStart||(d.periods[0]&&d.periods[0].start)||'';const countInput=document.getElementById('ttPeriodCount');if(countInput&&document.activeElement!==countInput)countInput.value=d.periodCount||d.periods.length||9;const subMenuHost=document.getElementById('ttSubjectMenuHost');if(subMenuHost&&typeof bpsActionMenu==='function'){subMenuHost.innerHTML=bpsActionMenu([{icon:'fa-solid fa-plus',label:'Add Subject',call:'ttAddSubjectManual()'}].concat([{icon:'fa-solid fa-wand-magic-sparkles',label:'Add Subject Automatically',call:'ttAutoAddSubjects()'}]));}const rangeBox=document.getElementById('ttDurationRanges');if(rangeBox&&!rangeBox.dataset.loaded){rangeBox.dataset.loaded='1';const ranges=d.durationRanges&&d.durationRanges.length?d.durationRanges:[{from:1,to:5,duration:30},{from:6,to:Number(d.periodCount||9),duration:40}];ranges.forEach(r=>durationRangeRow(r.from,r.to,r.duration));}
+    const pb=document.getElementById('ttPeriodsBody');if(pb){const toMin=t=>{const a=String(t||'00:00').split(':').map(Number);return a[0]*60+a[1];},toTime=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');let rows='';d.periods.forEach((p,i)=>{const mins=toMin(p.end)-toMin(p.start);rows+='<tr><td><span class="tt-period-dot" title="'+esc(p.name)+'">'+(i+1)+'</span></td><td>'+esc(p.start)+'</td><td>'+esc(p.end)+'</td><td>'+mins+' min</td></tr>';if(Number(d.lunchAfter||0)===i+1){const ls=toMin(p.end),le=ls+Math.max(1,Number(d.lunchDuration||30));rows+='<tr class="tt-lunch-break-row" style="background:rgba(245,158,11,.12);"><td><span class="tt-period-dot lunch"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span><strong>Lunch Break</strong></td><td>'+toTime(ls)+'</td><td>'+toTime(le)+'</td><td>'+Math.max(1,Number(d.lunchDuration||30))+' min</td></tr>';}});if(d.periods.length){const last=d.periods[d.periods.length-1],dismissStart=toMin(last.end)+(Number(d.lunchAfter||0)===d.periods.length?Math.max(0,Number(d.lunchDuration||30)):0),close=d.schoolClose?toMin(d.schoolClose):dismissStart,dismissEnd=Math.max(dismissStart,close),duration=dismissEnd-dismissStart;rows+='<tr class="tt-dismissal-row" style="background:rgba(34,197,94,.10);"><td><span class="tt-period-dot bell"><i class="fa-solid fa-bell" aria-hidden="true"></i></span><strong>School Dispersal</strong></td><td>'+toTime(dismissStart)+'</td><td></td><td></td></tr>';}pb.innerHTML=rows||'<tr><td colspan="4" style="text-align:center;padding:18px;">No periods configured.</td></tr>'; }
+    const hs=document.getElementById('ttHolidaysBody');if(hs)hs.innerHTML=d.holidays.map((h,i)=>{const ti=ttHolidayTypeInfo(h.type);return '<tr><td>'+(i+1)+'</td><td>'+esc(h.name)+'</td><td><span class="tt-hol-type"><span class="tt-hol-type-ico" style="background:'+ti.bg+';color:'+ti.color+';"><i class="fa-solid '+ti.icon+'" aria-hidden="true"></i></span>'+esc(h.type)+'</span></td><td>'+esc(h.date||h.from||'')+'</td><td class="tt-hol-action-col" style="text-align:right;">'+bpsRowMenu("ttEditHoliday('"+h.id+"')",null,"ttDeleteHoliday('"+h.id+"')")+'</td></tr>';}).join('')||'<tr><td colspan="5" style="text-align:center;padding:18px;">No holidays added.</td></tr>';
     const classList=document.getElementById('ttSubjectClassesList'),empty=document.getElementById('ttSubjectEmpty'),filter=document.getElementById('ttSubjectClassFilter');
     if(classList){
       const allRows=classRows();
@@ -17626,7 +17648,7 @@ function deleteRouteByName(name) {
       const rows=allRows.filter(r=>window.ttSubjectClassFilter==='__ALL__'||classLabel(r)===window.ttSubjectClassFilter);
       if(empty)empty.style.display=allRows.length?'none':'block';
       const seniorStreamCatalog={Science:{core:['Hindi','English','Physics','Chemistry'],optional:['Biology','Mathematics','Computer Science']},Arts:{core:['Hindi','English','History','Geography','Sociology','Political Science'],optional:['Drawing','Home Science','Psychology','Philosophy','Education','Computer']},Commerce:{core:['Hindi','Accountancy','Business Studies','Economics'],optional:['Mathematics','English','Computer','Other']}};
-      const renderSubjectTable=(cls,subjects)=>`<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:440px;"><thead><tr style="background:rgba(15,23,42,.06);"><th style="width:55px;text-align:center;padding:10px 8px;">No.</th><th style="text-align:left;padding:10px 8px;">Subject Name</th><th style="text-align:left;padding:10px 8px;">Assigned Teacher</th><th style="width:130px;text-align:center;padding:10px 8px;">Action</th></tr></thead><tbody>${subjects.map((x,i)=>{const teacher=assignedTeachers(d,cls,x);return `<tr style="${i%2===0?'background:rgba(120,140,170,.045);':''}border-bottom:1px solid var(--border-color,rgba(120,140,170,.15));"><td style="text-align:center;padding:9px 8px;font-weight:700;">${i+1}</td><td style="padding:13px 8px;"><span style="display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:400;"><span style="display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;border-radius:8px;background:rgba(59,130,246,.10);color:var(--primary);flex-shrink:0;"><i class="fa-solid ${subjectIcon(x.name)}"></i></span>${esc(x.name)}</span></td><td style="padding:9px 8px;font-size:13px;">${teacher?'<i class="fa-solid fa-user-tie" style="margin-right:5px;color:var(--primary);"></i>'+esc(teacher):'<span style="color:var(--text-secondary);">Teacher not assigned</span>'}</td><td style="padding:8px;text-align:center;white-space:nowrap;">${bpsRowMenu(`ttEditSubject(&quot;${esc(x.id)}&quot;)`, null, `ttDeleteSubject(&quot;${esc(x.id)}&quot;)`)}</td></tr>`;}).join('')||'<tr><td colspan="4" style="padding:12px;color:var(--text-secondary);font-size:13px;">No subjects added yet.</td></tr>'}</tbody></table></div>`;
+      const renderSubjectTable=(cls,subjects)=>`<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:440px;"><thead><tr style="background:rgba(15,23,42,.06);"><th style="width:55px;text-align:center;padding:10px 8px;">No.</th><th style="text-align:left;padding:10px 8px;">Subject Name</th><th style="text-align:left;padding:10px 8px;">Assigned Teacher</th><th style="width:130px;text-align:center;padding:10px 8px;">Action</th></tr></thead><tbody>${subjects.map((x,i)=>{const teacher=assignedTeachers(d,cls,x);return `<tr style="border-bottom:1px solid var(--border-color,rgba(120,140,170,.15));"><td style="text-align:center;padding:9px 8px;font-weight:700;">${i+1}</td><td style="padding:13px 8px;"><span style="display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:400;"><span style="display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;border-radius:8px;background:rgba(59,130,246,.10);color:var(--primary);flex-shrink:0;"><i class="fa-solid ${subjectIcon(x.name)}"></i></span>${esc(x.name)}</span></td><td style="padding:9px 8px;font-size:13px;">${teacher?'<i class="fa-solid fa-user-tie" style="margin-right:5px;color:var(--primary);"></i>'+esc(teacher):'<span style="color:var(--text-secondary);">Teacher not assigned</span>'}</td><td style="padding:8px;text-align:center;white-space:nowrap;">${bpsRowMenu(`ttEditSubject(&quot;${esc(x.id)}&quot;)`, null, `ttDeleteSubject(&quot;${esc(x.id)}&quot;)`)}</td></tr>`;}).join('')||'<tr><td colspan="4" style="padding:12px;color:var(--text-secondary);font-size:13px;">No subjects added yet.</td></tr>'}</tbody></table></div>`;
       classList.innerHTML=rows.map(r=>{const cls=classLabel(r),subjects=d.subjects.filter(x=>x.classKey===cls),isSenior=classBand(cls)==='senior';let content='';if(isSenior){content=Object.entries(seniorStreamCatalog).map(([stream,catalog])=>{const names=[...catalog.core,...catalog.optional,'Physical Education'];const streamSubjects=names.map(n=>subjects.find(x=>String(x.name).trim().toLowerCase()===n.toLowerCase())).filter(Boolean);const coreSet=new Set(catalog.core.map(n=>n.toLowerCase()));const optionalSet=new Set(catalog.optional.map(n=>n.toLowerCase()));return `<div style="padding:14px;margin-top:12px;border:1px solid var(--border-color,rgba(120,140,170,.18));border-radius:11px;background:rgba(120,140,170,.035);"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><h4 style="margin:0;font-size:16px;font-weight:800;">${esc(stream)} Stream</h4><span style="font-size:12px;color:var(--text-secondary);">Core and optional subjects</span></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px;">${catalog.core.map(n=>`<span style="padding:5px 9px;border-radius:8px;background:rgba(59,130,246,.09);font-size:12px;">${esc(n)} · Main</span>`).join('')}${catalog.optional.map(n=>`<span style="padding:5px 9px;border-radius:8px;background:rgba(16,185,129,.11);font-size:12px;">${esc(n)} · Optional</span>`).join('')}</div>${renderSubjectTable(cls,streamSubjects)}</div>`;}).join('');}else{content=renderSubjectTable(cls,subjects);}return `<section style="padding:16px 14px;margin-bottom:2px;border:1px solid var(--border-color,rgba(120,140,170,.18));border-radius:12px;background:var(--card-bg,rgba(255,255,255,.35));"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;"><h3 style="margin:0;font-size:17px;min-width:110px;font-weight:750;"><i class="fa-solid fa-chalkboard" style="color:var(--primary);margin-right:8px;"></i>${esc(cls)}</h3><span style="font-size:12px;color:var(--text-secondary);margin-right:auto;">${subjects.length} unique subjects</span></div>${content}</section>`;}).join('');
     }
     updateLunchAfterOptions(d.periods.length || Number(document.getElementById('ttPeriodCount')?.value || d.periodCount || 9), d.lunchAfter||0);const lunchDur=document.getElementById('ttLunchDuration');if(lunchDur&&document.activeElement!==lunchDur&&d.lunchDuration)lunchDur.value=d.lunchDuration;const ps=document.getElementById('ttAssignPeriod');if(ps){const old=ps.value;ps.innerHTML='<option value="">Select period</option>'+d.periods.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' ('+esc(p.start)+'–'+esc(p.end)+')</option>').join('');if(d.periods.some(p=>p.id===old))ps.value=old;}
@@ -22442,7 +22464,7 @@ html body .bps-tab-search button.bps-tab-search-btn:focus{outline:0!important;bo
       w.style.marginLeft='0';
     }else{
       parent=tab.querySelector('.page-header')||tab.querySelector('.glass-card > div');
-      if(!parent)return;before=null;
+      if(!parent)return;before=parent.querySelector(':scope > .bps-more-wrap');
     }
     if(!w.style.marginLeft)w.style.marginLeft='auto';
     parent.insertBefore(w,before);
@@ -23575,16 +23597,11 @@ html body .bps-tab-search input.bps-tab-search-input:not(#_a#_b#_c#_d#_e#_f#_g#_
       }else{
         S(w,'margin-left','auto');S(w,'margin-right','0');
       }
-      /* Search-only page: the Search box (icon + text) is aligned to the right edge; with a filter it stays as before */
-      var ic=w.querySelector('.bps-tab-search-icon'),only=!(top&&dd);
-      if(inp){
-        if(only){S(inp,'text-align','right');S(inp,'padding-left','2px');S(inp,'padding-right','24px');}
-        else{['text-align','padding-left','padding-right'].forEach(function(k){inp.style.removeProperty(k);});}
-      }
-      if(ic){
-        if(only){S(ic,'left','auto');S(ic,'right','2px');}
-        else{ic.style.removeProperty('left');ic.style.removeProperty('right');}
-      }
+      /* Search-only page: only the Search BOX sits at the right edge (margin-left:auto above);
+         the icon stays on the left and the typed text starts from the left as usual. */
+      var ic=w.querySelector('.bps-tab-search-icon');
+      if(inp){['text-align','padding-left','padding-right'].forEach(function(k){inp.style.removeProperty(k);});}
+      if(ic){ic.style.removeProperty('left');ic.style.removeProperty('right');}
     });
   }
   function swap(){swap0();normalize();}
@@ -24987,7 +25004,7 @@ html.erp-dark #classMarksModal .mr-card{background:#131d31}
 <style id="erp-signup-style">
 #signupOverlay{position:fixed;inset:0;z-index:100600;display:none;overflow-y:auto;padding:16px;box-sizing:border-box;background:rgba(15,23,42,.55);backdrop-filter:blur(4px)}
 #signupOverlay.active{display:flex}
-#signupOverlay .su-card{position:relative;margin:auto;width:100%;max-width:420px;box-sizing:border-box;padding:24px;border-radius:18px;background:#fff;box-shadow:0 22px 70px rgba(15,23,42,.35);font-family:Inter,system-ui,sans-serif}
+#signupOverlay .su-card{position:relative;margin:auto;width:100%;max-width:640px;box-sizing:border-box;padding:24px;border-radius:18px;background:#fff;box-shadow:0 22px 70px rgba(15,23,42,.35);font-family:Inter,system-ui,sans-serif}
 #signupOverlay h3{margin:0 0 4px;font-size:1.25rem;font-weight:800;color:#102d50!important;text-align:center}
 #signupOverlay .su-sub{margin:0 0 18px;font-size:.8rem;color:#64748b!important;text-align:center}
 #signupOverlay .su-x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:1.4rem;line-height:1;color:#64748b;cursor:pointer}
@@ -25007,13 +25024,33 @@ html.erp-dark #classMarksModal .mr-card{background:#131d31}
 #signupOverlay .su-msg{margin:12px 0 0;font-size:.8rem;text-align:center;color:#475569!important;overflow-wrap:anywhere}
 #signupOverlay .su-msg.err{color:#dc2626!important}
 #signupOverlay [hidden]{display:none!important}
+#signupOverlay .su-sec{margin:4px 0 12px;padding-bottom:6px;border-bottom:1px solid #e2e8f0;font-size:.82rem;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:#0b64b5!important}
+#signupOverlay .su-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+#signupOverlay .su-grid .su-full{grid-column:1/-1}
+#signupOverlay .su-grid input{padding-right:13px}
+#signupOverlay .su-wrap input{padding-right:44px}
+@media(max-width:600px){#signupOverlay .su-grid{grid-template-columns:1fr}}
 </style>
 <div id="signupOverlay" role="dialog" aria-modal="true" aria-labelledby="suTitle">
   <div class="su-card">
     <button type="button" class="su-x" id="suClose" aria-label="Close">&times;</button>
     <h3 id="suTitle">Create Account</h3>
-    <p class="su-sub">Set a password, enter your license key and connect Google Drive.</p>
+    <p class="su-sub">Enter your school details, set a password, enter your license key and connect Google Drive.</p>
     <form id="suForm" novalidate autocomplete="off">
+      <div class="su-sec">School Information</div>
+      <div class="su-grid">
+        <div class="su-field su-full"><label for="suSchoolName">School Name</label><input type="text" id="suSchoolName" placeholder="Enter school name" autocomplete="off"></div>
+        <div class="su-field su-full"><label for="suSchoolAddress">Address</label><input type="text" id="suSchoolAddress" placeholder="Enter school address" autocomplete="off"></div>
+        <div class="su-field"><label for="suSchoolUdise">UDISE Code</label><input type="text" id="suSchoolUdise" placeholder="Enter UDISE code" autocomplete="off"></div>
+        <div class="su-field"><label for="suSchoolSession">Session</label><input type="text" id="suSchoolSession" placeholder="e.g. 2026 — 2027" autocomplete="off"></div>
+        <div class="su-field"><label for="suSchoolContact">School Contact</label><input type="text" id="suSchoolContact" placeholder="Enter school contact number" inputmode="tel" autocomplete="off"></div>
+        <div class="su-field"><label for="suSchoolEmail">School Email</label><input type="email" id="suSchoolEmail" placeholder="Enter school email" autocomplete="off"></div>
+        <div class="su-field su-full"><label for="suSchoolPrincipal">Principal Name</label><input type="text" id="suSchoolPrincipal" placeholder="Enter principal name" autocomplete="off"></div>
+        <div class="su-field"><label for="suPrincipalContact">Principal Contact</label><input type="text" id="suPrincipalContact" placeholder="Enter principal contact number" inputmode="tel" autocomplete="off"></div>
+        <div class="su-field"><label for="suPrincipalEmail">Principal Email</label><input type="email" id="suPrincipalEmail" placeholder="Enter principal email" autocomplete="off"></div>
+      </div>
+      <p class="su-hint" id="suSchoolHint" style="margin:-4px 0 14px;"></p>
+      <div class="su-sec">Account &amp; License</div>
       <div class="su-field">
         <label for="suPassword">Set Password</label>
         <div class="su-wrap"><input type="password" id="suPassword" placeholder="Enter password" autocomplete="new-password"><button type="button" class="su-eye" data-eye="suPassword" aria-label="Show password"><i class="fa-regular fa-eye"></i></button></div>
@@ -25056,26 +25093,43 @@ html.erp-dark #classMarksModal .mr-card{background:#131d31}
     if(used[p.key]||(p.type==='TRL'&&Object.keys(used).length))return {error:'This trial key has already been used.'};
     return {key:p};
   }
+  var SCHOOL_IDS={suSchoolName:'name',suSchoolAddress:'address',suSchoolUdise:'udise',suSchoolSession:'session',suSchoolContact:'contact',suSchoolEmail:'email',suSchoolPrincipal:'principal',suPrincipalContact:'principalContact',suPrincipalEmail:'principalEmail'};
+  function schoolValues(){var o={};Object.keys(SCHOOL_IDS).forEach(function(id){o[SCHOOL_IDS[id]]=($(id).value||'').trim();});return o;}
+  function schoolError(o){
+    if(!o.name)return 'Enter the school name.';
+    if(!o.address)return 'Enter the school address.';
+    if(!o.session)return 'Enter the session.';
+    if(!o.contact)return 'Enter the school contact number.';
+    var re=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if(o.email&&!re.test(o.email))return 'School email is not valid.';
+    if(o.principalEmail&&!re.test(o.principalEmail))return 'Principal email is not valid.';
+    return '';
+  }
   function validate(){
     var pw=$('suPassword').value, cf=$('suConfirm').value, lk=$('suLicense').value.trim();
+    var scErr=schoolError(schoolValues());
+    var touched=Object.keys(SCHOOL_IDS).some(function(id){return $(id).value;});
+    hint('suSchoolHint', touched&&scErr?scErr:'School name, address, session and school contact are required.', touched?(scErr?'err':'ok'):'');
     var pwErr=window.bpsPasswordPolicyError(pw);
     hint('suPasswordHint', pw&&pwErr?pwErr:'Start with a capital letter; add a number and a special character.', pw?(pwErr?'err':'ok'):'');
     hint('suConfirmHint', cf?(cf===pw?'Passwords match.':'Passwords do not match.'):'', cf?(cf===pw?'ok':'err'):'');
     var lic=lk?checkLicense(lk):null;
     hint('suLicenseHint', lic?(lic.error||LICENSE_TYPES[lic.key.type].name+' license key accepted.'):'', lic?(lic.error?'err':'ok'):'');
-    var ok=!pwErr&&cf===pw&&!!lic&&!lic.error;
+    var ok=!scErr&&!pwErr&&cf===pw&&!!lic&&!lic.error;
     $('suSubmit').disabled=!ok||busy;
     return ok;
   }
-  function setBusy(on){busy=on;$('suClose').disabled=on;['suPassword','suConfirm','suLicense'].forEach(function(i){$(i).readOnly=on;});validate();}
+  function setBusy(on){busy=on;$('suClose').disabled=on;['suPassword','suConfirm','suLicense'].concat(Object.keys(SCHOOL_IDS)).forEach(function(i){$(i).readOnly=on;});validate();}
   function open(){
     $('suForm').reset();$('suForm').hidden=false;$('suRestore').hidden=true;pending=null;
     $('suPassword').type=$('suConfirm').type='password';
+    try{var sd=DB.getSchoolDetails()||{};var df=/^(smart school management system)$/i.test(sd.name||'')?{}:sd;
+      Object.keys(SCHOOL_IDS).forEach(function(id){var k=SCHOOL_IDS[id];$(id).value=(df[k]||(k==='session'?sd.session:'')||'');});}catch(e){}
     msg(registered()?'Registered account: '+registered():'');
     setBusy(false);
     $('signupOverlay').classList.add('active');
     window.gdPreload(); /* load Google script early so the account window is not blocked */
-    setTimeout(function(){if(!$('signupOverlay').contains(document.activeElement))$('suPassword').focus();},50);
+    setTimeout(function(){if(!$('signupOverlay').contains(document.activeElement))$('suSchoolName').focus();},50);
   }
   function close(){if(busy||pending)return;$('signupOverlay').classList.remove('active');}
   function activate(key){
@@ -25127,6 +25181,9 @@ html.erp-dark #classMarksModal .mr-card{background:#131d31}
       if(lic.error)throw new Error(lic.error);
       if(!lic.current)activate(lic.key);
       DB.set('bps_username',email);DB.set('bps_password',pw);
+      /* school details entered here fill Settings > School Details automatically */
+      try{var cur=DB.getSchoolDetails()||{},sv=schoolValues();Object.keys(sv).forEach(function(k){cur[k]=sv[k];});DB.setSchoolDetails(cur);
+        if(typeof updateLoginLogo==='function')updateLoginLogo();if(typeof updateHeaderLogo==='function')updateHeaderLogo();}catch(e){}
       localStorage.setItem(K_REG,email);
       fillLogin(email);
       msg('Checking Google Drive for backups…');
@@ -25161,7 +25218,7 @@ html.erp-dark #classMarksModal .mr-card{background:#131d31}
     link.addEventListener('click',function(e){e.preventDefault();open();});
     $('suClose').addEventListener('click',close);
     $('suForm').addEventListener('submit',submit);
-    ['suPassword','suConfirm','suLicense'].forEach(function(i){$(i).addEventListener('input',validate);});
+    ['suPassword','suConfirm','suLicense'].concat(Object.keys(SCHOOL_IDS)).forEach(function(i){$(i).addEventListener('input',validate);});
     $('suRestoreYes').addEventListener('click',restore);
     $('suRestoreNo').addEventListener('click',keepLocal);
     document.querySelectorAll('#signupOverlay [data-eye]').forEach(function(b){b.addEventListener('click',function(){
@@ -29227,7 +29284,7 @@ html body #studentTableBody button.bps-row-share-btn.bps-row-share-btn i{color:#
 [data-exam-action="datesheet"].btn:hover{filter:brightness(1.08)}
 #feeRecentSection .fee-wr-dl{background:var(--primary)!important;color:#fff!important;border-radius:10px!important;height:40px;padding:0 16px!important;font-size:.82rem!important}
 #feeRecentSection .fee-wr-dl:hover{filter:brightness(1.08)}
-#ttSetHolidayTopBtn.btn,#ttGeneratePeriodsTopBtn.btn{background:var(--primary)!important;color:#fff!important;border:1px solid var(--primary)!important}
+#ttSetHolidayTopBtn.btn{background:var(--primary)!important;color:#fff!important;border:1px solid var(--primary)!important}
 .tt-setup-outline-btn.btn:not(#ttSetHolidayTopBtn){border-color:var(--primary)!important;color:var(--primary)!important}
 html body #mainHeader #themeToggleBtn:not(#_a#_b#_c#_d#_e){border-radius:50%!important;padding:0!important}
 /* Phones: keep title and user controls on one header row (no overlap with the page). */
@@ -29253,13 +29310,13 @@ document.addEventListener('click',function(e){
 /* Re-Exam: hide Create/Issue buttons once the item exists */
 function updateReexamActionButtons(){
     try{
-        const set=(id,show)=>{const el=document.getElementById(id);if(el)el.style.display=show?'':'none';};
-        set('reexamDateSheetAction',!examHasDateSheet('reexam'));
-        set('reexamSeatingAction',!examHasSeatingPlan('reexam'));
+        const set=(id,show)=>{const el=document.getElementById(id);if(el)el.style.display=show?'flex':'none';};
+        set('reexam-cta-datesheet',!examHasDateSheet('reexam'));
+        set('reexam-cta-seating',!examHasSeatingPlan('reexam'));
         const cards=(DB.get('bps_admit_cards',{})||{}).reexam||{};
         let allIssued=false;
         if(Object.keys(cards).length&&examWorkflowReady('reexam',false)){allIssued=admitEligibleClasses('reexam').filter(c=>admitCardsForClass('reexam',c).length===0).length===0;}
-        set('reexamAdmitAction',!allIssued);
+        set('reexam-cta-admit',!allIssued);
     }catch(e){}
 }
 (function(){
@@ -29539,7 +29596,65 @@ html body #schoolDetailsContainer.school-details-plain-list .settings-input-row 
       +'<div class="head">'+(s.logo?'<img src="'+e(s.logo)+'" alt="School logo" style="max-height:80px;max-width:240px;object-fit:contain;">':'')+'<h1>'+e(s.name||'School Information')+'</h1><p>School Information'+(s.session?' · Session '+e(s.session):'')+'</p></div>'
       +rows.map(function(r){return '<div class="row"><b>'+r[0]+'</b><span>'+(e(r[1])||'-')+'</span></div>';}).join('')
       +'<div class="media"><div>'+img(s.logo,'School logo','max-height:90px;max-width:100%;object-fit:contain;')+'<small>School Logo</small></div><div>'+img(s.principalPhoto,'Principal photo','width:90px;height:90px;border-radius:50%;object-fit:cover;')+'<small>Principal Profile</small></div><div>'+img(s.principalSignature,'Principal signature','max-height:70px;max-width:100%;object-fit:contain;')+'<small>Principal Signature</small></div></div>'
-      +'</body></html>';
+      +'<script id="fin-netfees-menu-v1">
+(function(){
+  function syncItem(){
+    var b=document.getElementById('finToggleAmountItem');if(!b)return;
+    var vis=(typeof financialVisible==='undefined')?true:financialVisible;
+    b.innerHTML='<i class="fa-solid '+(vis?'fa-eye-slash':'fa-eye')+'"></i><span>'+(vis?'Hide Amount':'Show Amount')+'</span>';
+  }
+  window.finToggleAmounts=function(){
+    financialVisible=!financialVisible;
+    if(typeof applyFinancialVisibility==='function')applyFinancialVisibility();
+    syncItem();
+  };
+  window.finPrintNetFees=function(){
+    var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+    var rows=[['Net School Fee','finNetSchoolFee'],['Net Transport Fee','finNetTransportFee'],['Net Previous Fee','finNetPreviousFee'],['Total Net Fee','finTotalNetFee']].map(function(r){
+      var el=document.getElementById(r[1]);var v=el?(el.dataset.original!==undefined?el.dataset.original:el.innerText):'';
+      return [r[0],v];
+    });
+    var sc={};try{sc=DB.getSchoolDetails()||{};}catch(e){}
+    var win=window.open('','_blank','width=900,height=700');
+    if(!win){alert('Please allow popups for printing.');return;}
+    var logo=sc.logo?'<img src="'+esc(sc.logo)+'" style="height:64px;width:64px;object-fit:contain;position:absolute;left:0;top:0;">':'';
+    var today=new Date(),d=String(today.getDate()).padStart(2,'0')+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+today.getFullYear();
+    win.document.open();
+    win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Net Fees</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#172033}.hd{position:relative;text-align:center;border-bottom:2px solid #172033;padding-bottom:10px;margin-bottom:14px}.hd h1{margin:0;font-size:22px}.hd p{margin:3px 0 0;font-size:12px;color:#475569}h2{text-align:center;margin:10px 0}table{width:100%;border-collapse:collapse}th,td{border:1px solid #94a3b8;padding:10px;text-align:left}td:last-child,th:last-child{text-align:right}th{background:#eaf2ff}tr:last-child td{font-weight:700}@page{size:A4;margin:12mm}</style></head><body><div class="hd">'+logo+'<h1>'+esc(sc.name||'School')+'</h1>'+(sc.address?'<p>'+esc(sc.address)+'</p>':'')+(sc.session?'<p>Session: '+esc(sc.session)+'</p>':'')+'</div><h2>Net Fees</h2><p style="text-align:right;font-size:12px;margin:0 0 8px;">Date: '+d+'</p><table><thead><tr><th>Particular</th><th>Amount</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>';}).join('')+'</tbody></table><script>window.onload=function(){window.print();};<\/script></body></html>');
+    win.document.close();
+  };
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#tab-finance .bps-more'))syncItem();},true);
+  syncItem();
+})();
+</script>
+<script id="bps-dd-right-anchor-v1">
+(function(){
+  /* Filter dropdowns that sit on the right side of the screen: the list opens flush with the button's RIGHT edge
+     and grows to the LEFT with its content, so it never slides off the right edge of the screen. */
+  function place(wrap){
+    var menu=wrap.querySelector('.exam-overview-picker-menu');
+    if(!menu||menu.style.display==='none'||menu.style.position==='fixed')return;
+    if(wrap.classList.contains('bps-dd-cell'))return;
+    var r=wrap.getBoundingClientRect();
+    if(r.left+r.width/2>window.innerWidth/2){
+      menu.style.left='auto';menu.style.right='0';
+    }else{
+      menu.style.right='auto';menu.style.left='0';
+    }
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.bps-dd .exam-overview-picker-btn');
+    if(!b)return;
+    var wrap=b.closest('.bps-dd');
+    setTimeout(function(){place(wrap);},0);
+  },true);
+})();
+</script>
+<style id="bps-ico-desk-style">
+/* Student desk (table + bench) icon used for the empty Seating Arrangement screen */
+html body #appScreen .bps-empty i.bps-ico-desk{display:inline-block;width:2.4rem;height:2.4rem;font-size:0;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 5h20a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'/%3E%3Crect x='3.5' y='9' width='2.2' height='11' rx='1'/%3E%3Crect x='18.3' y='9' width='2.2' height='11' rx='1'/%3E%3Crect x='5.7' y='12.5' width='12.6' height='2' rx='1'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 5h20a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'/%3E%3Crect x='3.5' y='9' width='2.2' height='11' rx='1'/%3E%3Crect x='18.3' y='9' width='2.2' height='11' rx='1'/%3E%3Crect x='5.7' y='12.5' width='12.6' height='2' rx='1'/%3E%3C/svg%3E") center/contain no-repeat}
+</style>
+</body></html>';
     var w=window.open('','_blank','width=900,height=1100');
     if(!w){showToast('Please allow pop-ups to print.','error');return;}
     w.document.open();w.document.write(html);w.document.close();
