@@ -3363,6 +3363,8 @@ html body .tt-setup-modal .tt-setup-modal-card,
 </style>
 
 <style id="download-print-row-layout">
+#tab-download-print>.glass-card:first-of-type{padding-bottom:14px!important;}
+#tab-download-print>.glass-card:first-of-type .page-header{margin-bottom:0!important;}
 #tab-download-print .download-print-row{display:flex;align-items:center;gap:16px;min-height:76px;padding:12px 4px;border-bottom:1px solid var(--border);transition:background .18s ease;}
 #tab-download-print .download-print-row:last-of-type{border-bottom:0;}
 #tab-download-print .download-print-row:hover{background:var(--sidebar-hover);}
@@ -4491,9 +4493,9 @@ html body #quickProfilePopup .qpx-parents{gap:8px 14px}
                 </div>
                 <div id="downloadPrintCatalog" class="glass-card" style="padding:8px 20px;">
                     <div class="download-print-row"><span class="download-print-serial">01</span><div class="download-print-info"><i class="fa-solid fa-file-signature"></i><div><h3>Admission Form</h3><p>New student admission</p></div></div><button class="btn btn-primary download-print-action" onclick="downloadPrintBlankForm('admission')"><i class="fa-solid fa-print"></i> Print</button></div>
-                    <div class="download-print-row"><span class="download-print-serial">02</span><div class="download-print-info"><i class="fa-solid fa-file-circle-check"></i><div><h3>Living / Transfer Certificate</h3><p>Blank school leaving certificate</p></div></div><button class="btn btn-primary download-print-action" onclick="downloadPrintBlankForm('lc')"><i class="fa-solid fa-print"></i> Print</button></div>
+                    <div class="download-print-row"><span class="download-print-serial">02</span><div class="download-print-info"><i class="fa-solid fa-file-circle-check"></i><div><h3>Leaving Transfer Certificate</h3><p>Blank school leaving certificate</p></div></div><button class="btn btn-primary download-print-action" onclick="downloadPrintBlankForm('lc')"><i class="fa-solid fa-print"></i> Print</button></div>
                     <div class="download-print-row"><span class="download-print-serial">03</span><div class="download-print-info"><i class="fa-solid fa-file-pen"></i><div><h3>Re-Exam Form</h3><p>Student application for re-examination / missed paper</p></div></div><button class="btn btn-primary download-print-action" onclick="downloadPrintBlankForm('re-exam')"><i class="fa-solid fa-print"></i> Print</button></div>
-                    <div class="download-print-row"><span class="download-print-serial">04</span><div class="download-print-info"><i class="fa-solid fa-receipt"></i><div><h3>Print Subject Marks Receipt</h3><p>Class-wise marks sheet, 2 copies on one A4 page</p></div></div><button class="btn btn-primary download-print-action" onclick="openMarksReceiptModal()"><i class="fa-solid fa-print"></i> Print</button></div>
+                    <div class="download-print-row"><span class="download-print-serial">04</span><div class="download-print-info"><i class="fa-solid fa-receipt"></i><div><h3>Print Subject Marks Receipt</h3><p>Class-wise marks sheet, 2 lists on one A4 page (large classes continue in the right list)</p></div></div><button class="btn btn-primary download-print-action" onclick="openMarksReceiptModal()"><i class="fa-solid fa-print"></i> Print</button></div>
                     <div class="download-print-row"><span class="download-print-serial">05</span><div class="download-print-info"><i class="fa-solid fa-table-list"></i><div><h3>Print Class Marks Form</h3><p>Whole class on one sheet: all subjects, total, obtained marks and rank</p></div></div><button class="btn btn-primary download-print-action" onclick="openClassMarksFormModal()"><i class="fa-solid fa-print"></i> Print</button></div>
                 </div>
             </div>
@@ -7645,7 +7647,7 @@ function renderDashboardTrackers() {
             const todayAtt = attendance.filter(a => a.type === 'student' && String(a.date || '') === today);
             const roster = currentRole === 'teacher' ? students.filter(st => String(st.class || '') === teacherClass) : students;
             const classNames = [...new Set(roster.map(st => String(st.class || '').trim()).filter(Boolean))]
-                .sort((a,b) => a.localeCompare(b, undefined, {numeric:true, sensitivity:'base'}));
+                .sort((a,b) => { const ia=CLASS_ORDER.findIndex(x=>x.toLowerCase()===a.toLowerCase()), ib=CLASS_ORDER.findIndex(x=>x.toLowerCase()===b.toLowerCase()); return (ia<0?999:ia)-(ib<0?999:ib) || a.localeCompare(b, undefined, {numeric:true, sensitivity:'base'}); }); /* NC, LKG, UKG, 1st, 2nd ... */
             const statusMeta = [
                 {key:'present',label:'Present',color:'#1d4ed8',gradient:'attPresentGradient'},
                 {key:'absent',label:'Absent',color:'#f59e0b',gradient:'attAbsentGradient'}
@@ -7676,7 +7678,7 @@ function renderDashboardTrackers() {
             let activeClasses = chartClasses;
             if (!activeClasses.length) {
                 const setupNames = currentRole === 'teacher' ? [teacherClass] : (getClassFeeSetup() || []).map(r => String(r.name || '').trim());
-                activeClasses = [...new Set(setupNames.filter(Boolean))].map(name => ({name, present:0, absent:0, strength:0}));
+                activeClasses = [...new Set(setupNames.filter(Boolean))].sort((a,b)=>{const ia=CLASS_ORDER.findIndex(x=>x.toLowerCase()===a.toLowerCase()),ib=CLASS_ORDER.findIndex(x=>x.toLowerCase()===b.toLowerCase());return (ia<0?999:ia)-(ib<0?999:ib)||a.localeCompare(b,undefined,{numeric:true});}).map(name => ({name, present:0, absent:0, strength:0}));
             }
             /* A marked class is scaled by Present+Absent, an unmarked one by its number of students,
                so the class with more students stands taller and a smaller class sits lower. */
@@ -7757,9 +7759,26 @@ function sortStudentsAlphabetically(students) {
         )
     );
 }
-function sendStudentFeeDetailsWhatsApp(studentId, deposit) {
+function bpsLoadFeePhoto(src) {
+    return new Promise(resolve => {
+        try {
+            const img = new Image();
+            const done = ok => resolve(ok && img.naturalWidth ? img : null);
+            img.onload = () => done(true); img.onerror = () => done(false);
+            setTimeout(() => done(false), 3000);
+            img.src = src;
+        } catch (e) { resolve(null); }
+    });
+}
+function sendStudentFeeDetailsWhatsApp(studentId, deposit, _photoImg) {
     const student = DB.getStudents().find(item => String(item.id) === String(studentId));
     if (!student) { showToast('Student not found.', 'error'); return; }
+    // The fee-slip image carries the student's photo: load it first, then continue with the normal flow.
+    if (_photoImg === undefined) {
+        const photoSrc = String(student.photo || student.image || '').trim();
+        if (photoSrc) { bpsLoadFeePhoto(photoSrc).then(img => sendStudentFeeDetailsWhatsApp(studentId, deposit, img)); return; }
+        _photoImg = null;
+    }
 
     // Read both current Enrollment fields and legacy/imported field names.
     const readMobile = (...keys) => {
@@ -7914,15 +7933,13 @@ function sendStudentFeeDetailsWhatsApp(studentId, deposit) {
     const whatsappAppUrl = 'whatsapp://send?phone=' + phone + '&text=' + encodedMessage;
     const whatsappWebUrl = 'https://wa.me/' + phone + '?text=' + encodedMessage;
     const openWhatsApp = () => {
-        let appLaunchAttempted = false;
+        // Open the desktop WhatsApp app directly from this page (no new, blank browser tab).
         try {
-            const appWindow = window.open(whatsappAppUrl, '_blank');
-            appLaunchAttempted = !!appWindow;
+            const a = document.createElement('a');
+            a.href = whatsappAppUrl; a.style.display = 'none';
+            document.body.appendChild(a); a.click(); a.remove();
         } catch (error) {
             console.warn('WhatsApp Desktop protocol could not be launched:', error);
-        }
-        if (!appLaunchAttempted) {
-            // If the browser blocks the custom-protocol window, retain a usable web fallback.
             window.open(whatsappWebUrl, '_blank', 'noopener,noreferrer');
         }
     };
@@ -7930,7 +7947,7 @@ function sendStudentFeeDetailsWhatsApp(studentId, deposit) {
     let slipFile = null;
     try {
         slipFile = (deposit ? buildFeeReceiptPng : buildFeeSlipPng)({
-            deposit,
+            deposit, photo: _photoImg,
             session: sessionLabel, studentName, fatherName, classLabel, studentId: student.id || '-',
             rows: [['School Fee', schoolFee], ['Transport Fee', transportFee], ['Exam Fee', examFee], ['Registration Fee', registrationFee], ['Previous Due', previousDue]],
             totalFee, totalPaid, totalDue, money, adminName,
@@ -8016,7 +8033,7 @@ function sendStaffSalaryDetailsWhatsApp(personId, kind) {
     let slip = null;
     try { slip = buildSalarySlipPng({ session: sessionLabel, info, rows, pending: money(pending), adminName, fileName: 'Salary Slip ' + String(person.name || '').replace(/[^A-Za-z0-9 ]/g, '').trim() + ' ' + (person.id || '') + '.png' }); } catch (e) { console.warn('Salary slip image could not be created:', e); }
     const enc = encodeURIComponent(message), number = phone.replace(/^91(?=\d{10}$)/, '');
-    const openWA = () => { let w = null; try { w = window.open('whatsapp://send?phone=' + phone + '&text=' + enc, '_blank'); } catch (e) {} if (!w) window.open('https://wa.me/' + phone + '?text=' + enc, '_blank', 'noopener,noreferrer'); };
+    const openWA = () => { try { const a = document.createElement('a'); a.href = 'whatsapp://send?phone=' + phone + '&text=' + enc; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) { window.open('https://wa.me/' + phone + '?text=' + enc, '_blank', 'noopener,noreferrer'); } };
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
     if (slip && isMobile && navigator.canShare && navigator.share) {
         let ok = false; try { ok = navigator.canShare({ files: [slip] }); } catch (e) {}
@@ -8084,22 +8101,9 @@ function buildFeeSlipPng(d) {
     const bannerW = Math.round(W * 0.8);
     const bannerH = banner.naturalWidth ? Math.round(banner.naturalHeight * bannerW / banner.naturalWidth) : 0;
     const sessionH = 56, topGap = 36;
-    const notice = [
-        'This is to inform you about the fee details of your ward for the academic session ' + d.session + '.',
-        'You are kindly requested to deposit the pending fee on time to ensure smooth academic activities.',
-        'For any fee-related queries or clarification, please contact the school office.'
-    ];
     const c = document.createElement('canvas');
     const x = c.getContext('2d');
-    const wrap = (text, maxW) => {
-        x.font = font(400, 26);
-        const words = text.split(' '), out = []; let cur = '';
-        words.forEach(w => { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; });
-        if (cur) out.push(cur); return out;
-    };
-    const noticeLines = notice.map(t => wrap(t, W - 2 * P - 40));
-    const noticeH = 70 + noticeLines.reduce((s, l) => s + l.length * 36 + 14, 0) + 40;
-    const H = topGap + bannerH + sessionH + 90 + (4 * 50 + 70) + (d.rows.length * 50 + 70) + 120 + 120 + noticeH + 210;
+    const H = topGap + bannerH + sessionH + 90 + (4 * 50 + 70) + (d.rows.length * 50 + 70) + 120 + 120 + 170;
     c.width = W; c.height = H;
     x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
     let y = 0;
@@ -8117,13 +8121,23 @@ function buildFeeSlipPng(d) {
     y += 90 + 20;
     const section = (title) => { x.fillStyle = orange; x.fillRect(P, y + 10, 8, 30); x.fillStyle = navy; x.font = font(700, 28); x.fillText(title, P + 22, y + 26); y += 60; };
     const row = (label, value, opts = {}) => {
+        const rx = opts.rx || (W - P - 22);
         x.font = font(opts.bold ? 700 : 400, 27); x.fillStyle = opts.color || muted; x.fillText(label, P + 22, y + 22);
-        x.font = font(opts.bold ? 700 : 600, 27); x.fillStyle = opts.color || ink; x.textAlign = 'right'; x.fillText(String(value), W - P - 22, y + 22); x.textAlign = 'left';
-        if (!opts.noLine) { x.fillStyle = line; x.fillRect(P + 22, y + 46, W - 2 * P - 44, 2); }
+        x.font = font(opts.bold ? 700 : 600, 27); x.fillStyle = opts.color || ink; x.textAlign = 'right'; x.fillText(String(value), rx, y + 22); x.textAlign = 'left';
+        if (!opts.noLine) { x.fillStyle = line; x.fillRect(P + 22, y + 46, rx - (P + 22), 2); }
         y += 50;
     };
     section('STUDENT INFORMATION');
-    row('Student Name', d.studentName); row("Father's Name", d.fatherName); row('Class', d.classLabel); row('Student ID', d.studentId, { noLine: true });
+    // Student photo sits beside the student information (right side); the details move left to make room.
+    const ph = d.photo, phW = 160, phH = 190, phX = W - P - 22 - phW, phY = y;
+    const ro = ph ? { rx: phX - 24 } : {};
+    row('Student Name', d.studentName, ro); row("Father's Name", d.fatherName, ro); row('Class', d.classLabel, ro); row('Student ID', d.studentId, Object.assign({ noLine: true }, ro));
+    if (ph) {
+        x.save(); x.beginPath(); x.roundRect ? x.roundRect(phX, phY, phW, phH, 12) : x.rect(phX, phY, phW, phH); x.clip();
+        const sc = Math.max(phW / ph.naturalWidth, phH / ph.naturalHeight), dw = ph.naturalWidth * sc, dh = ph.naturalHeight * sc;
+        x.drawImage(ph, phX + (phW - dw) / 2, phY + (phH - dh) / 2, dw, dh); x.restore();
+        x.strokeStyle = line; x.lineWidth = 3; x.beginPath(); x.roundRect ? x.roundRect(phX, phY, phW, phH, 12) : x.rect(phX, phY, phW, phH); x.stroke();
+    }
     y += 10;
     section('FEE BREAKDOWN');
     d.rows.forEach((r, i) => row(r[0], d.money(r[1]), { noLine: i === d.rows.length - 1 }));
@@ -8135,13 +8149,6 @@ function buildFeeSlipPng(d) {
     x.fillStyle = '#fff'; x.font = font(800, 36); x.fillText('TOTAL DUE', P + 30, y + 48);
     x.textAlign = 'right'; x.font = font(800, 44); x.fillText(d.money(d.totalDue), W - P - 30, y + 48); x.textAlign = 'left';
     y += 96 + 30;
-    x.fillStyle = '#fff7ef'; x.strokeStyle = '#f8c9a4'; x.lineWidth = 2;
-    x.fillRect(P, y, W - 2 * P, noticeH); x.strokeRect(P, y, W - 2 * P, noticeH);
-    x.fillStyle = orange; x.font = font(700, 28); x.fillText('📢  IMPORTANT NOTICE', P + 20, y + 40);
-    let ny = y + 84; x.fillStyle = ink; x.font = font(600, 26); x.fillText('Dear Parent', P + 20, ny); ny += 44;
-    x.font = font(400, 26);
-    noticeLines.forEach(lines => { lines.forEach(l => { x.fillText(l, P + 20, ny); ny += 36; }); ny += 14; });
-    y += noticeH + 30;
     x.fillStyle = muted; x.font = font(400, 26); x.fillText('Regards', P, y + 10);
     x.fillStyle = navy; x.font = font(700, 30); x.fillText(d.adminName || 'School', P, y + 52);
     x.fillStyle = muted; x.font = font(400, 26); x.fillText('School Administration', P, y + 92);
@@ -23206,11 +23213,12 @@ html body .bps-tab-search input.bps-tab-search-input:not(#_a#_b#_c#_d#_e#_f#_g#_
 })();
 </script>
 
-<style id="bps-ctl-size-v1">:root{--bps-ctl-w:170px}@media(max-width:600px){:root{--bps-ctl-w:140px}}</style>
+<style id="bps-ctl-size-v1">:root{--bps-ctl-w:170px;--bps-flt-w:130px}@media(max-width:600px){:root{--bps-ctl-w:140px;--bps-flt-w:110px}}</style>
 <script id="bps-swap-search-filter-v1">
 (function(){
   // Filter dropdown goes where the Search used to be, and Search goes where the filter was.
   function swap0(){
+    return; /* v27: Search stays LEFT, Filter goes RIGHT (the natural order) - no swapping any more */
     document.querySelectorAll('.bps-tab-search').forEach(function(w){
       if(w.dataset.swapped)return;
       var f=w.nextElementSibling;
@@ -23230,7 +23238,7 @@ html body .bps-tab-search input.bps-tab-search-input:not(#_a#_b#_c#_d#_e#_f#_g#_
   // A page with no filter gets the Search in the Filter's slot (same place, same size).
   function normalize(){
     function S(el,p,v){el.style.setProperty(p,v,'important');}
-    function fix(el){S(el,'width','var(--bps-ctl-w)');S(el,'min-width','var(--bps-ctl-w)');S(el,'max-width','var(--bps-ctl-w)');S(el,'flex','0 0 var(--bps-ctl-w)');}
+    function fix(el,v){v=v||'var(--bps-ctl-w)';S(el,'width',v);S(el,'min-width',v);S(el,'max-width',v);S(el,'flex','0 0 '+v);}
     document.querySelectorAll('.bps-tab-search').forEach(function(w){
       var par=w.parentElement;if(!par)return;
       var top=null;
@@ -23243,14 +23251,14 @@ html body .bps-tab-search input.bps-tab-search-input:not(#_a#_b#_c#_d#_e#_f#_g#_
       var inp=w.querySelector('input');
       if(inp){S(inp,'width','var(--bps-ctl-w)');S(inp,'min-width','var(--bps-ctl-w)');S(inp,'max-width','var(--bps-ctl-w)');S(inp,'height','42px');S(inp,'box-sizing','border-box');}
       if(top&&dd){
-        fix(top);S(top,'height','42px');S(top,'margin-left','auto');S(top,'margin-right','0');
-        var gp=parseFloat(getComputedStyle(par).columnGap)||0;S(w,'margin-left',Math.max(0,16-gp)+'px');S(w,'margin-right','0');
+        fix(top,'var(--bps-flt-w)');S(top,'height','42px');S(top,'margin-left','0');S(top,'margin-right','0');
+        S(w,'margin-left','auto');S(w,'margin-right','0');
         if(top!==dd){S(dd,'width','100%');S(dd,'min-width','0');S(dd,'max-width','100%');}
         S(dd,'height','42px');
         var btn=dd.querySelector('.exam-overview-picker-btn');
         if(btn){S(btn,'width','100%');S(btn,'height','42px');S(btn,'min-height','42px');S(btn,'box-sizing','border-box');}
       }else{
-        S(w,'margin-left','auto');S(w,'margin-right','calc(var(--bps-ctl-w) + 16px)');
+        S(w,'margin-left','auto');S(w,'margin-right','0');
       }
     });
   }
@@ -24466,14 +24474,15 @@ html.erp-dark #marksReceiptModal .mr-card{background:#131d31}
   };
   window.closeMarksReceiptModal=function(){$('marksReceiptModal').classList.remove('active');};
   function sessionText(){var v=String(DB.getSelectedSession()||'').trim(),m=v.match(/^(\d{4})\D+(\d{2})?(\d{2})$/);return m?m[1]+'-'+m[3]:v;}
-  function slip(g,start,opt){
+  function slip(g,list,startNo,opt,blankNumbered){
     var rows='';
     for(var i=0;i<ROWS;i++){
-      var n=start+i,st=g.students[n],numbered=g.students.length?!!st:true;
-      rows+='<tr><td class="no">'+(numbered?n+1:'')+'</td><td class="nm"><div>'+(opt.names&&st?esc(st.name):'')+'</div></td><td></td></tr>';
+      var st=list[i],numbered=blankNumbered?true:!!st;
+      rows+='<tr><td class="no">'+(numbered?startNo+i+1:'')+'</td><td class="nm"><div>'+(opt.names&&st?esc(st.name):'')+'</div></td><td></td></tr>';
     }
+    var nm=String(opt.school||'School'),nmCls=nm.length>30?' xs':nm.length>22?' sm':'';
     return '<table class="slip"><colgroup><col style="width:11mm"><col><col style="width:21mm"></colgroup>'+
-      '<tr><th colspan="3" class="head"><div class="school">'+esc(opt.school)+'</div><div class="exam">'+esc(opt.exam)+(opt.session?' - '+esc(opt.session):'')+'</div></th></tr>'+
+      '<tr><th colspan="3" class="head"><style>'+BPS_FORM_HEAD_CSS+'</style>'+bpsFormHead({name:opt.school,address:opt.address,udise:opt.udise}).replace('class="bps-hd-name"','class="bps-hd-name'+nmCls+'"')+'<div class="exam">'+esc(opt.exam)+(opt.session?' - '+esc(opt.session):'')+'</div></th></tr>'+
       '<tr><th colspan="3" class="cs"><div><span class="c">Class: '+esc(g.print)+'</span><span class="s">Subject: '+esc(opt.subject)+'</span></div></th></tr>'+
       '<tr><th>No.</th><th>Name</th><th>Marks</th></tr>'+rows+'<tr><td colspan="3" class="sig">Subject Teacher Sign:</td></tr></table>';
   }
@@ -24481,9 +24490,18 @@ html.erp-dark #marksReceiptModal .mr-card{background:#131d31}
     var all=classGroups(),groups=key==='*'?all.filter(function(g){return g.students.length;}):all.filter(function(g){return g.key===key;});
     var pages='';
     groups.forEach(function(g){
-      for(var start=0;start<Math.max(1,g.students.length);start+=ROWS){
-        var one=slip(g,start,opt);
+      var N=g.students.length;
+      if(N<=ROWS){
+        /* whole class fits in one list: the same list is printed twice on the page */
+        var one=slip(g,g.students,0,opt,N===0);
         pages+='<section class="page">'+one+one+'</section>';
+      }else{
+        /* bigger class: the names continue in the RIGHT list of the same page (half / half), a new page only after 2 full lists */
+        var P=Math.ceil(N/(2*ROWS)),per=Math.ceil(N/P);
+        for(var s=0;s<N;s+=per){
+          var chunk=g.students.slice(s,s+per),h=Math.ceil(chunk.length/2);
+          pages+='<section class="page">'+slip(g,chunk.slice(0,h),s,opt,false)+slip(g,chunk.slice(h),s+h,opt,false)+'</section>';
+        }
       }
     });
     if(!pages)return '';
@@ -24492,13 +24510,13 @@ html.erp-dark #marksReceiptModal .mr-card{background:#131d31}
       '.page:last-of-type{break-after:auto;page-break-after:auto}'+
       '.slip{width:88mm;flex:0 0 88mm;border-collapse:collapse;table-layout:fixed}.slip th,.slip td{border:1px solid #000;height:6.9mm;padding:0 1.5mm;text-align:center;font-size:10pt;overflow:hidden}'+
       '.slip th.cs{padding:0}.cs>div{display:flex;height:6.9mm}.cs span{display:flex;align-items:center;justify-content:flex-start;text-align:left;overflow:hidden;line-height:1.05;padding:0 1mm;font-size:9.5pt}.cs .c{flex:0 0 26mm;border-right:1px solid #000}.cs .s{flex:1;min-width:0}'+
-      '.slip th.head{height:20mm;vertical-align:middle}.head .school{font-family:Georgia,"Times New Roman",serif;font-size:15pt;line-height:1.15}.head .exam{margin-top:1.8mm}.slip .nm{text-align:left}.slip td.sig{height:10mm;text-align:left;font-weight:700;vertical-align:bottom;padding-bottom:1mm}.slip .nm div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+      '.slip th.head{height:24mm;vertical-align:middle;padding:0 1mm}.slip th.head .bps-hd .bps-hd-name{font-size:15pt;letter-spacing:.3px;line-height:1.1;white-space:nowrap}.slip th.head .bps-hd .bps-hd-name.sm{font-size:12.5pt}.slip th.head .bps-hd .bps-hd-name.xs{font-size:10.5pt}.slip th.head .bps-hd .bps-hd-addr{font-size:6.8pt;margin:1mm 0 1.2mm;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.head .exam{font-size:10pt;font-weight:400}.slip .nm{text-align:left}.slip td.sig{height:10mm;text-align:left;font-weight:700;vertical-align:bottom;padding-bottom:1mm}.slip .nm div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
       '@media screen{body{background:#e5e7eb}.page{background:#fff;margin:10px auto}}';
     return '<!doctype html><html><head><meta charset="utf-8"><title>Print Subject Marks Receipt</title><style>'+css+'</style></head><body>'+pages+'</body></html>';
   };
   window.printMarksReceipts=function(){
     var d=DB.getSchoolDetails()||{};
-    var html=window.buildMarksReceiptHtml($('mrClass').value,{school:d.name||'School',exam:$('mrExam').value.trim(),subject:$('mrSubject').value.trim(),session:sessionText(),names:$('mrNames').checked});
+    var html=window.buildMarksReceiptHtml($('mrClass').value,{school:d.name||'School',address:d.address||'',udise:d.udise||'',exam:$('mrExam').value.trim(),subject:$('mrSubject').value.trim(),session:sessionText(),names:$('mrNames').checked});
     if(!html){showToast('No students found to print.','error');return;}
     var win=window.open('','_blank','width=900,height=900');
     if(!win){showToast('Please allow pop-ups to print.','error');return;}
