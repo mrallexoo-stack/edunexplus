@@ -3463,11 +3463,11 @@ html body #bpsRowMenu>*{animation:bpsMenuItem .4s ease-out .1s both}
 <style id="list-expand-animation">
 /* सिर्फ़ लिस्टें ऊपर से नीचे धीरे-धीरे खुलती हैं; पहली बार साइडबार भी */
 @keyframes bpsListExpand{from{clip-path:inset(0 0 100% 0);opacity:.2}to{clip-path:inset(0 0 0 0);opacity:1}}
-/* ERP पहली बार खुलते समय: कंटेंट स्क्रीन के बीच में लोडिंग */
-html body.bps-intro #mainContent{opacity:0!important;pointer-events:none!important}
-#bpsIntroLoader{position:fixed;z-index:900;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px;white-space:nowrap;pointer-events:none;font-size:.95rem;font-weight:700;color:var(--text-secondary,#64748b)}
-#bpsIntroLoader i{width:44px;height:44px;box-sizing:border-box;border-radius:50%;border:4px solid rgba(37,99,235,.18);border-top-color:var(--primary,#2563eb);animation:bpsIntroSpin .8s linear infinite}
-@keyframes bpsIntroSpin{to{transform:rotate(360deg)}}
+/* किसी फ़ंक्शन की लिस्ट पहली बार लोड होते समय: पीछे घूमने वाला लोडर */
+html body #appScreen .bps-list-wait{opacity:0!important;pointer-events:none!important}
+.bps-list-loader{position:fixed;z-index:900;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px;white-space:nowrap;pointer-events:none;font-size:.95rem;font-weight:700;color:var(--text-secondary,#64748b)}
+.bps-list-loader i{width:44px;height:44px;box-sizing:border-box;border-radius:50%;border:4px solid rgba(37,99,235,.18);border-top-color:var(--primary,#2563eb);animation:bpsListSpin .8s linear infinite}
+@keyframes bpsListSpin{to{transform:rotate(360deg)}}
 /* बिना लिस्ट वाली स्क्रीन पर कोई एनिमेशन नहीं */
 html body #appScreen :is(#tab-dash,#tab-fees,#tab-finance,#tab-download-print,#tab-settings,#tab-about),
 html body #appScreen :is(#tab-dash,#tab-fees,#tab-finance,#tab-download-print,#tab-settings,#tab-about).active,
@@ -3480,7 +3480,12 @@ html body #appScreen #feeRecentSection:not(.bps-list-open){animation:none!import
 <script id="list-expand-script">
 (function(){
   var LISTS='.tab-content table,#droppedStudentsList,#issuedCertificateList,#inactiveStaffList,#routeGroupsContainer,#transportSetupRoutesContainer,.marks-class-card,#studentAttGridContainer,[id$="DateSheetList"],[id$="ReexamList"],[id$="DutyArrangementList"],#ttSubjectClassesList,#gdBackupList,#bpsTrashList,#qraLog';
-  var INTRO_MS=900;  /* ERP खुलते समय लोडिंग कितनी देर दिखे */
+  var LOAD_MS=700;   /* पहली बार लोडर कितनी देर दिखे, उसके बाद लिस्ट खुले */
+  var LABELS={'qr-attendance':'Scans','student-personal':'Students','students':'Students','student-progression':'Students','dropped-students':'Students','student-attendance':'Students',
+    'teacher-management':'Staff','inactive-staff':'Staff','teachers-payout':'Staff','tch-attendance':'Staff',
+    'expenses':'Expenses','history':'History','transport-student':'Routes','transport-setup':'Routes','leaving-certificate':'Certificates',
+    'exam-monthly':'Exam List','exam-semi':'Exam List','exam-annual':'Exam List','re-exam':'Exam List','exam-overview':'Exam List'};
+  var NO_LOADER={'dash':1,'settings':1};
   var OPEN_MS=450;   /* लिस्ट का दिखने वाला हिस्सा कितनी देर में खुले (हर जगह एक जैसा) */
   function init(){
     var app=document.getElementById('appScreen'); if(!app)return;
@@ -3496,47 +3501,70 @@ html body #appScreen #feeRecentSection:not(.bps-list-open){animation:none!import
       el.animate([{clipPath:'inset(0 0 '+h+'px 0)',opacity:.2},{clipPath:'inset(0 0 '+(h-vis)+'px 0)',opacity:1}],
         {duration:OPEN_MS,easing:'cubic-bezier(.35,.1,.25,1)'});
     }
+    var loaded=new Set();   /* जिन फ़ंक्शन की लिस्ट लोड हो चुकी है (लॉगआउट तक) */
+    var pending=new Map();  /* tab -> {box,timer} */
+    function tabOf(el){var t=el.closest('.tab-content');return t?t.id.slice(4):'';}
+    function cancel(tab){
+      var p=pending.get(tab); if(!p)return; pending.delete(tab); clearTimeout(p.timer);
+      app.querySelectorAll('#tab-'+tab+' .bps-list-wait').forEach(function(el){el.classList.remove('bps-list-wait');});
+      if(p.box)p.box.remove();
+    }
+    function startLoad(tab,el){
+      var r=el.getBoundingClientRect(), d=document.createElement('div');
+      var top=Math.max(r.top,0), h=Math.min(Math.max(r.height,160),window.innerHeight-top);
+      d.className='bps-list-loader'; d.setAttribute('role','status');
+      d.innerHTML='<i aria-hidden="true"></i><span>Loading '+(LABELS[tab]||'List')+'...</span>';
+      d.style.left=(r.left+Math.min(r.right,window.innerWidth))/2+'px';
+      d.style.top=Math.max(60,Math.min(top+h/2,window.innerHeight-60))+'px';
+      document.body.appendChild(d);
+      var p={box:d}; pending.set(tab,p);
+      p.timer=setTimeout(function(){
+        pending.delete(tab); loaded.add(tab);
+        var lists=app.querySelectorAll('#tab-'+tab+' .bps-list-wait');
+        lists.forEach(function(x){x.classList.remove('bps-list-wait');open(x);});
+        uncover(d,lists[0]);
+      },LOAD_MS);
+    }
+    /* लोडर लिस्ट के पीछे लगे: खुलती लिस्ट उसे ऊपर से ढकती जाती है */
+    function uncover(d,el){
+      if(!el||!el.animate||!d.animate){d.remove();return;}
+      var r=el.getBoundingClientRect(), b=d.getBoundingClientRect();
+      var vis=Math.min(r.height,Math.max(160,window.innerHeight-Math.max(r.top,0)));
+      var a=d.animate([{clipPath:'inset('+(r.top-b.top)+'px 0 0 0)'},{clipPath:'inset('+(r.top+vis-b.top)+'px 0 0 0)'}],
+        {duration:OPEN_MS,easing:'cubic-bezier(.35,.1,.25,1)',fill:'forwards'});
+      a.onfinish=a.oncancel=function(){d.remove();};
+    }
     function scan(){
       queued=false; if(waiting)return;
-      var now=new Set();
+      var now=new Set(), live=new Set();
       app.querySelectorAll(LISTS).forEach(function(el){
         if(el.parentElement&&el.parentElement.closest(LISTS))return;
         if(!el.getClientRects().length||!el.textContent.trim())return;
         if(el.tagName==='TABLE'&&!el.querySelector('tbody tr'))return;
-        var k=key(el); now.add(k);
-        if(!seen.has(k))open(el);
+        var k=key(el), tab=tabOf(el); now.add(k); live.add(tab);
+        if(tab&&!NO_LOADER[tab]&&!loaded.has(tab)){
+          if(!pending.has(tab))startLoad(tab,el);
+          if(!el.classList.contains('bps-list-wait'))el.classList.add('bps-list-wait');
+        }else if(!seen.has(k))open(el);
       });
+      Array.from(pending.keys()).forEach(function(t){if(!live.has(t))cancel(t);});
       seen=now;
     }
     function queue(){ if(!queued){queued=true;requestAnimationFrame(scan);} }
     /* पहली बार: लोडिंग हटने के बाद साइडबार और लिस्ट साथ खुलें */
-    var introTimer=0;
-    function introShow(){
-      var m=document.getElementById('mainContent')||app, r=m.getBoundingClientRect(), d=document.createElement('div');
-      d.id='bpsIntroLoader'; d.setAttribute('role','status'); d.innerHTML='<i aria-hidden="true"></i><span>Loading Students...</span>';
-      var l=Math.max(r.left,0), t=Math.max(r.top,0);
-      d.style.left=(l+Math.min(r.right,window.innerWidth))/2+'px';
-      d.style.top=(t+window.innerHeight)/2+'px';
-      document.body.appendChild(d);
-    }
-    function introEnd(){
-      clearTimeout(introTimer); document.body.classList.remove('bps-intro');
-      var d=document.getElementById('bpsIntroLoader'); if(d)d.remove();
-    }
     /* पहली बार ERP खुलने पर */
     function enter(){
       var shown=!app.classList.contains('hidden'); if(shown===appShown)return; appShown=shown;
-      var b=document.body, start=Date.now(); b.classList.remove('bps-wait','bps-enter'); introEnd(); seen=new Set();
-      if(!shown){waiting=false;return;}
-      waiting=true; b.classList.add('bps-wait','bps-intro');
+      var b=document.body, start=Date.now(); b.classList.remove('bps-wait','bps-enter'); seen=new Set();
+      if(!shown){waiting=false;loaded=new Set();Array.from(pending.keys()).forEach(cancel);document.querySelectorAll('.bps-list-loader').forEach(function(x){x.remove();});return;}
+      waiting=true; b.classList.add('bps-wait');
       (function go(){
         if(!appShown)return;
         var o=document.getElementById('loadingOverlay'), c=o&&getComputedStyle(o);
         if(c&&c.display!=='none'&&c.visibility!=='hidden'&&c.opacity!=='0'&&Date.now()-start<8000){setTimeout(go,100);return;}
         b.classList.remove('bps-wait'); b.classList.add('bps-enter');
         setTimeout(function(){b.classList.remove('bps-enter');},1400);
-        introShow();
-        introTimer=setTimeout(function(){introEnd();waiting=false;queue();},INTRO_MS);
+        waiting=false; queue();
       })();
     }
     new MutationObserver(function(){enter();queue();}).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
