@@ -1794,6 +1794,9 @@ html,body,
 html:has(#appScreen:not(.hidden)),
 body:has(#appScreen:not(.hidden)){scrollbar-gutter:auto !important;}
 body:has(#appScreen:not(.hidden)) #appScreen:not(.hidden) > .page-content{overflow-y:scroll !important;}
+/* Kam content wali screen par bhi scroll-bar ka roller (thumb) full height me dikhe:
+   1px ka invisible overflow hamesha rehta hai, isliye thumb gayab nahi hota. */
+body:has(#appScreen:not(.hidden)) #appScreen:not(.hidden) > .page-content::after{content:"";position:absolute;top:0;left:0;width:1px;height:calc(100% + 1px);pointer-events:none;visibility:hidden;}
 </style>
 
 <style id="settings-action-button-sizing-fix">
@@ -26162,7 +26165,6 @@ body.dark-mode #bpsActionAnim .bps-aa-card{background:#111827;color:#e5e7eb;bord
     window.showToast=function(message,type){
       try{
         var text=String(message==null?'':message).trim();
-        if(/^logged out successfully/i.test(text)){playAction('Logged out successfully.',{loadMs:500});return;}
         if(type==='success'&&text&&!SKIP.test(text)&&!qrActive()&&(Date.now()-lastInput)<4000){playAction(text);return;}
       }catch(e){}
       return origToast.apply(this,arguments);
