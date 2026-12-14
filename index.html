@@ -30283,3 +30283,36 @@ html body thead tr:not(:is(.attendance-grid,.admission-form,.marksheet,.receipt,
 html body :is(#personalClassSelect,#feeClassSelect,#payrollCategoryFilter,#teacherStaffCategorySelect,#teacherAttCategorySelect,#studentAttClassSelect,#expenseTypeFilter,#historyFilter,#ttSubjectClassFilter){width:150px!important;min-width:150px!important;max-width:150px!important;height:42px!important;min-height:42px!important;box-sizing:border-box!important;margin-left:auto;display:block;flex:0 0 150px;font-size:.84rem!important;padding-left:10px!important;padding-right:24px!important}
 html body :is(#tab-student-personal,#tab-students) .class-selector-wrapper{min-width:0!important;width:auto!important;margin-left:auto}
 </style>
+
+<style id="sidebar-icon-hover-anim-v1">
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+html body #sidebar .sidebar-btn .icon-wrapper>*{transform-origin:50% 50%;}
+html body #sidebar .sidebar-btn:hover .icon-wrapper>*{animation:sbi-pop 1.1s ease-in-out infinite;}
+html body #sidebar .sidebar-btn[data-tab="teachers-payout"]:hover .icon-wrapper>*{animation:sbi-wave 1s ease-in-out infinite;}
+html body #sidebar .sidebar-btn[data-tab="settings"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="re-exam"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="trash-bin"]:hover .icon-wrapper>*{animation:sbi-spin 1.6s linear infinite;}
+html body #sidebar .sidebar-btn[data-tab="history"]:hover .icon-wrapper>*{animation:sbi-back 1.6s linear infinite;}
+html body #sidebar .sidebar-btn[data-tab="transport-student"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="transport-setup"]:hover .icon-wrapper>*{animation:sbi-drive .9s ease-in-out infinite;}
+html body #sidebar .sidebar-btn[data-tab="finance"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="subject-setup"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="students"]:hover .icon-wrapper>*{animation:sbi-flip 1.2s ease-in-out infinite;}
+html body #sidebar .sidebar-btn[data-tab="holiday-setup"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="exam-monthly"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="exam-semi"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="exam-annual"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="timetable-setup"]:hover .icon-wrapper>*{animation:sbi-swing 1.2s ease-in-out infinite;}
+html body #sidebar .sidebar-btn[data-tab="fees"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="download-print"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="expenses"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="class-fee-setup"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="about-school"]:hover .icon-wrapper>*{animation:sbi-bounce .8s ease-in-out infinite;}
+html body #sidebar .sidebar-btn[data-tab="student-progression"]:hover .icon-wrapper>*{animation:sbi-rise 1.1s ease-in-out infinite;}
+html body #sidebar .sidebar-btn[data-tab="about"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="qr-attendance"]:hover .icon-wrapper>*{animation:sbi-beat .9s ease-in-out infinite;}
+html body #sidebar .sidebar-btn[data-tab="dash"]:hover .icon-wrapper>svg{animation:none;}
+html body #sidebar .sidebar-btn[data-tab="dash"]:hover .icon-wrapper rect{transform-box:fill-box;transform-origin:center;animation:sbi-tile 1.2s ease-in-out infinite;}
+html body #sidebar .sidebar-btn[data-tab="dash"]:hover .icon-wrapper rect:nth-of-type(2){animation-delay:0.15s;}
+html body #sidebar .sidebar-btn[data-tab="dash"]:hover .icon-wrapper rect:nth-of-type(4){animation-delay:0.3s;}
+html body #sidebar .sidebar-btn[data-tab="dash"]:hover .icon-wrapper rect:nth-of-type(3){animation-delay:0.45s;}
+html body.erp-locked #sidebar .sidebar-btn[data-tab]:not([data-tab="about"]):hover .icon-wrapper :is(i,svg,rect){animation:none!important;}
+@keyframes sbi-pop{0%,100%{transform:none}30%{transform:scale(1.28) rotate(-8deg)}55%{transform:scale(1.08) rotate(7deg)}75%{transform:scale(1.16) rotate(-3deg)}}
+@keyframes sbi-spin{to{transform:rotate(360deg)}}
+@keyframes sbi-back{to{transform:rotate(-360deg)}}
+@keyframes sbi-drive{0%,100%{transform:none}25%{transform:translate(-3px,-1px)}50%{transform:translate(0,0)}75%{transform:translate(3px,-1px)}}
+@keyframes sbi-flip{0%{transform:perspective(80px) rotateY(0)}100%{transform:perspective(80px) rotateY(360deg)}}
+@keyframes sbi-wave{0%,100%{transform:none}25%{transform:translateY(-3px) rotate(-10deg)}75%{transform:translateY(1px) rotate(10deg)}}
+@keyframes sbi-swing{0%,100%{transform:rotate(0)}25%{transform:rotate(16deg)}75%{transform:rotate(-16deg)}}
+@keyframes sbi-bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}65%{transform:translateY(1px)}}
+@keyframes sbi-rise{0%,100%{transform:none}50%{transform:translate(3px,-3px) scale(1.15)}}
+@keyframes sbi-beat{0%,100%{transform:scale(1)}20%{transform:scale(1.28)}40%{transform:scale(1)}60%{transform:scale(1.2)}}
+@keyframes sbi-tile{0%,60%,100%{transform:scale(1)}30%{transform:scale(.65)}}
+}
+</style>
