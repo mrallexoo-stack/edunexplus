@@ -6175,14 +6175,20 @@ function confirmLogout() {
         if (window.__logoutInProgress) return;
         window.__logoutInProgress = true;
         // Show the same loading animation for one second before logging out.
-        showLoading('Logging out...');
-        document.getElementById('loadingOverlay')?.classList.add('over-login');
+        // Same spinner card that other tasks (save / delete / payment) show.
+        const usedCard = typeof window.bpsPlayActionAnimation === 'function';
+        if (usedCard) {
+            window.bpsPlayActionAnimation('Logging out', { loadOnly: true, label: 'Logging out…', ms: 1250 });
+        } else {
+            showLoading('Logging out...');
+            document.getElementById('loadingOverlay')?.classList.add('over-login');
+        }
         const backupDone = window.gdLogoutBackup ? window.gdLogoutBackup(true) : Promise.resolve();
-        Promise.all([backupDone, new Promise(r => setTimeout(r, 1000))]).then(() => {
+        Promise.all([backupDone, new Promise(r => setTimeout(r, 1200))]).then(() => {
             try {
                 performLogout();
             } finally {
-                hideLoading();
+                if (!usedCard) hideLoading();
                 window.__logoutInProgress = false;
             }
             showToast('Logged out successfully.', 'info');
@@ -11504,6 +11510,7 @@ function printTransactionDetail() {
 // =====================================================================
 let financialVisible = true; // Accounts & Ledger amounts are visible by default
 function applyFinancialVisibility() {
+    if (window.__finAnimRaf) { cancelAnimationFrame(window.__finAnimRaf); window.__finAnimRaf = 0; document.querySelectorAll('#tab-finance .value').forEach(el => { if (el.dataset.original !== undefined) el.innerText = el.dataset.original; }); }
     const btn = document.getElementById('financeVisibilityBtn');
     if (btn) { btn.innerHTML = financialVisible ? '<i class="fa-solid fa-eye-slash"></i> Hide Amounts' : '<i class="fa-solid fa-eye"></i> Show Amounts'; btn.setAttribute('aria-pressed', String(!financialVisible)); btn.setAttribute('aria-label', financialVisible ? 'Hide financial amounts' : 'Show financial amounts'); }
     document.querySelectorAll('#tab-finance .value').forEach(el => {
@@ -11551,13 +11558,13 @@ function animateFinanceNumbers() {
     const items = els.map(el => ({ el, final: el.innerText, target: Number(String(el.dataset.original || el.innerText).replace(/[^\d.-]/g, '')) || 0 }));
     const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || !items.length) return;
+    if (reduce || !items.length || !financialVisible) return;
     const start = performance.now(), dur = 1100;
     items.forEach(it => { it.el.innerText = fmt(0); });
     const tick = now => {
         const t = Math.min(1, (now - start) / dur), p = 1 - Math.pow(1 - t, 3);
         items.forEach(it => { it.el.innerText = t < 1 ? fmt(it.target * p) : it.final; });
-        if (t < 1) window.__finAnimRaf = requestAnimationFrame(tick);
+        window.__finAnimRaf = t < 1 ? requestAnimationFrame(tick) : 0;
     };
     window.__finAnimRaf = requestAnimationFrame(tick);
 }
@@ -11637,7 +11644,6 @@ function renderFinancials() {
     setVal('finTotalDiscount', totalDiscount);
     setVal('finAvailableNet', availableNet);
     // Re-apply the user's saved Show/Hide preference after amounts refresh.
-    document.querySelectorAll('#tab-finance .value').forEach(el => { el.dataset.original = el.innerText; });
     applyFinancialVisibility();
     if (window.__finAnimateNext) { window.__finAnimateNext = false; animateFinanceNumbers(); }
 }
@@ -22140,7 +22146,47 @@ html body .header-user-badge > button.erp-global-search-trigger > i{
     try { if (f.parentNode) f.parentNode.removeChild(f); } catch(e){}
     restore();
   }
-  function cleanupAll(){ frames.slice().forEach(cleanup); }
+  function cleanupPrinted(){
+    frames.slice().forEach(function(f){ if (f.__printedAt && Date.now() - f.__printedAt > 3000) cleanup(f); });
+  }
+
+  /* Har print window me: content poora load hone ke baad print dialog ek hi baar khulta hai,
+     chahe template khud print() bulaye ya na bulaye. */
+  function armPrint(f, w){
+    var real = w.print.bind(w), doc = w.document;
+    var requested = false, fallback = 0;
+    function go(){
+      clearTimeout(fallback);
+      try { w.addEventListener('afterprint', function(){ setTimeout(function(){ cleanup(f); }, 300); }); } catch(e){}
+      try { w.focus(); real(); } catch(e){}
+      f.__printedAt = Date.now();
+    }
+    function whenReady(){
+      var start = Date.now();
+      (function check(){
+        var ready = true;
+        try {
+          ready = doc.readyState === 'complete' &&
+            Array.prototype.every.call(doc.images, function(i){ return i.complete; });
+        } catch(e){}
+        if (ready || Date.now() - start > 3000) setTimeout(go, 200);
+        else setTimeout(check, 100);
+      })();
+    }
+    function request(){
+      if (requested) return;
+      requested = true;
+      setTimeout(whenReady, 50);
+    }
+    w.print = request;
+    var close = doc.close, write = doc.write;
+    doc.close = function(){ close.call(doc); request(); };
+    doc.write = function(){
+      write.apply(doc, arguments);
+      clearTimeout(fallback);
+      fallback = setTimeout(request, 1500); /* jin templates me close() nahi hai */
+    };
+  }
 
   window.open = function(url, target, features){
     if (url !== undefined && url !== null && url !== '' && url !== 'about:blank') {
@@ -22150,13 +22196,11 @@ html body .header-user-badge > button.erp-global-search-trigger > i{
       var f = document.createElement('iframe');
       f.setAttribute('aria-hidden', 'true');
       f.setAttribute('tabindex', '-1');
-      f.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;visibility:hidden;pointer-events:none;';
+      f.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;opacity:0;pointer-events:none;';
       document.body.appendChild(f);
       var w = f.contentWindow;
       frames.push(f);
-      try { w.addEventListener('afterprint', function(){ setTimeout(function(){ cleanup(f); }, 300); }); } catch(e){}
-      // fallback: if the print dialog never reports back
-      setTimeout(function(){ if (frames.indexOf(f) > -1) cleanup(f); }, 180000);
+      armPrint(f, w);
       return w;
     } catch (e) {
       return origOpen ? origOpen(url, target, features) : null;
@@ -22164,15 +22208,8 @@ html body .header-user-badge > button.erp-global-search-trigger > i{
   };
 
   // When user returns to the ERP after the print dialog, clean up and make sure UI is interactive
-  var armedAt = 0;
-  setInterval(function(){
-    if (frames.length && !armedAt) armedAt = Date.now();
-    if (!frames.length) armedAt = 0;
-  }, 500);
   function onBack(){
-    if (frames.length && armedAt && Date.now() - armedAt > 3000) {
-      setTimeout(cleanupAll, 400);
-    }
+    if (frames.length) setTimeout(cleanupPrinted, 400);
   }
   window.addEventListener('focus', onBack);
   document.addEventListener('pointerdown', onBack, true);
@@ -25054,6 +25091,17 @@ html.erp-dark #classMarksModal .mr-card{background:#131d31}
       <h3 id="suTitle">Create Account</h3>
       <p class="su-sub">Enter your school details, set a password, enter your license key and connect Google Drive.</p>
       <ul class="su-steps"><li><i class="fa-solid fa-building"></i> School information</li><li><i class="fa-solid fa-key"></i> Password &amp; license key</li><li><i class="fa-brands fa-google"></i> Connect Google Drive</li></ul>
+      <div class="su-aside-foot">
+        <div class="su-foot-title">What you get with EduNex Plus</div>
+        <ul class="su-foot-list">
+          <li><i class="fa-solid fa-user-graduate"></i> Student &amp; Staff Management</li>
+          <li><i class="fa-solid fa-file-pen"></i> Examination System</li>
+          <li><i class="fa-solid fa-indian-rupee-sign"></i> Fee &amp; Finance Tracking</li>
+          <li><i class="fa-solid fa-chart-line"></i> Reports &amp; Analytics</li>
+          <li><i class="fa-brands fa-google-drive"></i> Secure backup on your Google Drive</li>
+        </ul>
+        <div class="su-foot-tag">Learn Today &bull; Lead Tomorrow</div>
+      </div>
     </aside>
     <div class="su-main">
     <form id="suForm" novalidate autocomplete="off">
@@ -25236,7 +25284,10 @@ html.erp-dark #classMarksModal .mr-card{background:#131d31}
   function keepLocal(){var email=pending.email;finish(email);window.gdForceBackup();}
   function init(){
     var link=$('loginSignupLink');if(!link)return;
-    link.addEventListener('click',function(e){e.preventDefault();open();});
+    link.addEventListener('click',function(e){e.preventDefault();
+      if(window.__suOpening)return;window.__suOpening=true;
+      try{showLoading('Opening registration...');var lo=document.getElementById('loadingOverlay');if(lo)lo.classList.add('over-login');}catch(_){}
+      setTimeout(function(){try{hideLoading();}catch(_){}window.__suOpening=false;open();},800);});
     $('suClose').addEventListener('click',close);
     $('suForm').addEventListener('submit',submit);
     ['suPassword','suConfirm','suLicense'].concat(Object.keys(SCHOOL_IDS)).forEach(function(i){$(i).addEventListener('input',validate);});
@@ -25530,28 +25581,109 @@ html body #tab-tch-attendance .attendance-list-toolbar .attendance-calendar-btn:
   }
   function findPerson(raw){
     var cands = candidatesFrom(raw); if(!cands.length) return null;
-    var staff = [], students = [], dropped = [];
-    try{ staff = getAttendanceStaffPeople() || []; }catch(e){}
-    try{ students = DB.getStudents() || []; }catch(e){}
-    try{ dropped = DB.getDroppedStudents() || []; }catch(e){}
-    for(var i=0;i<cands.length;i++){
-      var c = cands[i], p;
-      p = students.find(function(s){ return norm(s.id) === c; });
-      if(p) return { kind:'student', person:p };
-      p = staff.find(function(t){ return [t.id,t.employeeId,t.staffId,t.code].some(function(v){ return v != null && v !== '' && norm(v) === c; }); });
-      if(p) return { kind:'staff', person:p };
-      p = dropped.find(function(s){ return norm(s.id) === c; });
-      if(p) return { kind:'inactive', person:p };
+    ensureCache();
+    for(var pass=0; pass<2; pass++){
+      for(var i=0;i<cands.length;i++){
+        var c = cands[i], p;
+        p = C.stu.get(c); if(p) return { kind:'student', person:p };
+        p = C.staff.get(c); if(p) return { kind:'staff', person:p };
+        p = C.drop.get(c); if(p) return { kind:'inactive', person:p };
+      }
+      /* not found: the list may have changed (new admission) -> rebuild the local copy once and look again */
+      if(pass === 0){ if(Date.now() - C.missAt < 3000) break; C.missAt = Date.now(); buildCache(); }
     }
     return null;
   }
+
+  /* ---------- LOCAL COPY + BATCHED SAVE (fast scanning) ----------
+     The student / staff / holiday lists and today's attendance are copied into memory once, so a scan never
+     re-reads the whole ERP. A scan only changes this local copy; the real save (browser storage + Google Drive)
+     happens in the background after every few scans (or a few seconds of quiet). A small journal protects the
+     last scans if the page is closed before that save. */
+  var C = { idx:false, stu:new Map(), staff:new Map(), drop:new Map(), hol:null, att:[], log:[], count:null, logDirty:false, missAt:0, builtAt:0 };
+  var J_KEY = 'qra_pending_journal_v1', BATCH = 3, IDLE_MS = 8000;
+  var pend = [], flushT = 0, flushing = false;
+  function mapPut(m, k, v){ k = norm(k); if(k && !m.has(k)) m.set(k, v); }
+  function loggedIn(){ var a = $('appScreen'); return !!(a && !a.classList.contains('hidden')); }
+  function buildCache(){
+    var students = [], staff = [], dropped = [];
+    try{ staff = getAttendanceStaffPeople() || []; }catch(e){}
+    try{ students = DB.getStudents() || []; }catch(e){}
+    try{ dropped = DB.getDroppedStudents() || []; }catch(e){}
+    C.stu = new Map(); C.staff = new Map(); C.drop = new Map();
+    students.forEach(function(p){ mapPut(C.stu, p.id, p); });
+    staff.forEach(function(t){ [t.id,t.employeeId,t.staffId,t.code].forEach(function(v){ mapPut(C.staff, v, t); }); });
+    dropped.forEach(function(p){ mapPut(C.drop, p.id, p); });
+    C.hol = {}; try{ (DB.getHolidays()||[]).forEach(function(h){ if(h && h.date) C.hol[h.date] = 1; }); }catch(e){}
+    try{ C.att = DB.getAttendance() || []; }catch(e){ C.att = []; }
+    if(pend.length) applyMarks(C.att, pend);        /* scans not saved yet stay visible */
+    try{ var l = DB.get(LOG_KEY, []); C.log = Array.isArray(l) ? l : []; }catch(e){ C.log = []; }
+    try{ C.count = DB.get(LOG_KEY+'_count', null); }catch(e){ C.count = null; }
+    C.idx = true; C.builtAt = Date.now();
+  }
+  function ensureCache(){ if(!C.idx) buildCache(); }
+  function invalidateCache(){ C.idx = false; }
+  function getRecordD(all, type, cls, date){
+    var rec = all.find(function(a){ return a.date === date && a.type === type && (type !== 'student' || String(a.class) === String(cls)); });
+    if(!rec){ rec = (type === 'student') ? { date:date, type:'student', class:cls, records:{} } : { date:date, type:'teacher', records:{} }; all.push(rec); }
+    rec.records = rec.records || {};
+    return rec;
+  }
+  function applyMarks(all, marks){
+    marks.forEach(function(m){ var rec = getRecordD(all, m.kind, m.cls, m.date); if(rec.records[m.id] !== 'present') rec.records[m.id] = 'present'; });
+  }
+  function journalWrite(){ try{ if(pend.length) localStorage.setItem(J_KEY, JSON.stringify(pend)); else localStorage.removeItem(J_KEY); }catch(e){} }
+  function queueMark(m){
+    pend.push(m); journalWrite();
+    clearTimeout(flushT);
+    flushT = setTimeout(flushPending, pend.length >= BATCH ? 250 : IDLE_MS);
+  }
+  function flushPending(){
+    clearTimeout(flushT); flushT = 0;
+    if(flushing || !(pend.length || C.logDirty)) return;
+    flushing = true;
+    var marks = pend; pend = [];
+    try{
+      if(marks.length){
+        var fresh = DB.getAttendance() || [];       /* newest saved data, so nothing edited elsewhere is overwritten */
+        applyMarks(fresh, marks);
+        DB.setAttendance(fresh);
+        C.att = fresh;
+      }
+      if(C.logDirty){ DB.set(LOG_KEY+'_count', C.count); DB.set(LOG_KEY, C.log); C.logDirty = false; }
+      journalWrite();
+    }catch(e){
+      pend = marks.concat(pend); journalWrite();
+      flushT = setTimeout(flushPending, 5000);
+      console.warn('QR attendance background save failed, will retry', e);
+    }
+    flushing = false;
+  }
+  function recoverJournal(){
+    var raw = null; try{ raw = localStorage.getItem(J_KEY); }catch(e){}
+    if(!raw || !loggedIn()) return;
+    try{ var m = JSON.parse(raw); if(Array.isArray(m) && m.length){ pend = m.concat(pend); flushPending(); } }catch(e){}
+    try{ localStorage.removeItem(J_KEY); }catch(e){}
+  }
+  window.qraFlushNow = flushPending;
+  /* save safely when leaving the page / tab / QR screen */
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) flushPending(); });
+  window.addEventListener('pagehide', flushPending);
+  window.addEventListener('beforeunload', flushPending);
+  setInterval(function(){
+    var t = $('tab-qr-attendance'), onQr = !!(t && t.offsetParent !== null);
+    if(!onQr && (pend.length || C.logDirty)) flushPending();            /* user moved to another screen */
+    else if(S.running && !pend.length && !C.logDirty && Date.now() - C.builtAt > 90000) buildCache(); /* keep the local copy fresh */
+    if(loggedIn() && !pend.length) recoverJournal();
+  }, 1500);
 
   /* ---------- attendance write ---------- */
   function dayBlock(){
     var d = new Date();
     if(d.getDay() === 0) return 'Today is Sunday. No attendance needed.';
     var t = todayStr();
-    try{ if((DB.getHolidays()||[]).some(function(h){ return h.date === t; })) return 'Today is a holiday. No attendance needed.'; }catch(e){}
+    ensureCache();
+    if(C.hol && C.hol[t]) return 'Today is a holiday. No attendance needed.';
     return '';
   }
   function getRecord(all, type, cls){
@@ -25562,12 +25694,13 @@ html body #tab-tch-attendance .attendance-list-toolbar .attendance-calendar-btn:
     return rec;
   }
   function markPresent(hit){
-    var p = hit.person, all = DB.getAttendance() || [];
-    var rec = hit.kind === 'student' ? getRecord(all, 'student', String(p.class)) : getRecord(all, 'teacher');
+    ensureCache();
+    var p = hit.person, kind = hit.kind === 'student' ? 'student' : 'teacher', t = todayStr();
+    var rec = getRecordD(C.att, kind, String(p.class), t);
     var prev = rec.records[p.id];
     if(prev === 'present') return { state:'already' };
-    rec.records[p.id] = 'present';
-    DB.setAttendance(all);
+    rec.records[p.id] = 'present';          /* instant: only the local copy is updated */
+    queueMark({ date:t, kind:kind, cls:String(p.class), id:p.id });
     return { state:'marked', prev:prev };
   }
 
@@ -25590,11 +25723,13 @@ html body #tab-tch-attendance .attendance-list-toolbar .attendance-calendar-btn:
     var icon = cls === 'ok' ? 'fa-circle-check' : (cls === 'warn' ? 'fa-triangle-exclamation' : 'fa-circle-xmark');
     box.innerHTML = '<div class="qra-person"><div class="qra-photo">' + photo + '</div><div class="qra-info"><div class="nm">' + esc(p.name || '-') + '</div><div class="sub">' + esc(personSub(hit)) + '</div><span class="qra-badge"><i class="fa-solid ' + icon + '"></i> ' + esc(badge) + '</span></div></div>';
   }
-  function getLog(){ try{ var l = DB.get(LOG_KEY, []); return Array.isArray(l) ? l : []; }catch(e){ return []; } }
-  function getCount(){ try{ var c = DB.get(LOG_KEY+'_count', null); return (c && c.date === todayStr()) ? (Number(c.n)||0) : 0; }catch(e){ return 0; } }
+  function getLog(){ ensureCache(); return C.log; }
+  function getCount(){ ensureCache(); return (C.count && C.count.date === todayStr()) ? (Number(C.count.n)||0) : 0; }
   function pushLog(entry){
-    try{ DB.set(LOG_KEY+'_count', {date:todayStr(), n:getCount()+1}); }catch(e){}
-    try{ var l = getLog(); l.unshift(entry); if(l.length > 20) l.length = 20; DB.set(LOG_KEY, l); }catch(e){}
+    ensureCache();
+    C.count = {date:todayStr(), n:getCount()+1};
+    C.log.unshift(entry); if(C.log.length > 20) C.log.length = 20;
+    C.logDirty = true;
   }
   function renderLog(){
     var box = $('qraLog'); if(!box) return;
@@ -25750,6 +25885,7 @@ html body #tab-tch-attendance .attendance-list-toolbar .attendance-calendar-btn:
       setUi(true); S.running = true;
       try{ var caps = S.track.getCapabilities ? S.track.getCapabilities() : {}; var tb = $('qraTorchBtn'); if(tb && caps.torch) tb.style.display = ''; }catch(e){}
       fillCameras();
+      recoverJournal(); buildCache();   /* local copy ready before the first scan */
       var ok = await initDecoder();
       if(!ok){ toast('Scanner library could not load (offline?). Use the ID box below.','error'); }
       loop();
@@ -25763,6 +25899,7 @@ html body #tab-tch-attendance .attendance-list-toolbar .attendance-calendar-btn:
     }finally{ S.starting = false; }
   }
   function stop(silent){
+    flushPending();
     S.running = false; clearTimeout(S.timer); S.timer = null;
     try{ if(S.stream) S.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
     S.stream = null; S.track = null;
@@ -25819,6 +25956,7 @@ html body #tab-tch-attendance .attendance-list-toolbar .attendance-calendar-btn:
     renderLog();
   };
   window.qraMarkRemainingAbsent = function(){
+    flushPending(); invalidateCache();
     var sel = $('qraFinishScope'); var scope = sel ? sel.value : '';
     if(!scope){ toast('Select a class or staff group first.','error'); return; }
     var blocked = dayBlock(); if(blocked){ toast(blocked,'info'); return; }
@@ -25848,6 +25986,7 @@ html body #tab-tch-attendance .attendance-list-toolbar .attendance-calendar-btn:
     return /^\d{4}-\d{2}-\d{2}$/.test(j) && j > dateStr;
   }
   function closeDay(dateStr, dry){
+    flushPending(); invalidateCache();
     var d = new Date(dateStr + 'T00:00:00Z');
     if(d.getUTCDay() === 0) return 0;
     try{ if((DB.getHolidays()||[]).some(function(h){ return h.date === dateStr; })) return 0; }catch(e){}
@@ -29616,7 +29755,20 @@ html body #schoolDetailsContainer.school-details-plain-list .settings-input-row 
       +'<div class="head">'+(s.logo?'<img src="'+e(s.logo)+'" alt="School logo" style="max-height:80px;max-width:240px;object-fit:contain;">':'')+'<h1>'+e(s.name||'School Information')+'</h1><p>School Information'+(s.session?' · Session '+e(s.session):'')+'</p></div>'
       +rows.map(function(r){return '<div class="row"><b>'+r[0]+'</b><span>'+(e(r[1])||'-')+'</span></div>';}).join('')
       +'<div class="media"><div>'+img(s.logo,'School logo','max-height:90px;max-width:100%;object-fit:contain;')+'<small>School Logo</small></div><div>'+img(s.principalPhoto,'Principal photo','width:90px;height:90px;border-radius:50%;object-fit:cover;')+'<small>Principal Profile</small></div><div>'+img(s.principalSignature,'Principal signature','max-height:70px;max-width:100%;object-fit:contain;')+'<small>Principal Signature</small></div></div>'
-      +'<script id="fin-netfees-menu-v1">
+      +'</body></html>';
+    var win=window.open('','_blank','width=900,height=700');
+    if(!win){alert('Please allow popups for printing.');return;}
+    win.document.open();win.document.write(html);win.document.close();
+    setTimeout(function(){try{win.focus();win.print();}catch(e){}},400);
+  };
+  /* three-dot menu (Edit Details / Print) top-right of School Details */
+  function init(){buildMenu();}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  setTimeout(init,600);
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.sidebar-btn[data-tab="about-school"],.sidebar-btn[data-tab="settings"]'))setTimeout(function(){if(!editing)buildMenu();},120);},true);
+})();
+</script>
+<script id="fin-netfees-menu-v1">
 (function(){
   function syncItem(){
     var b=document.getElementById('finToggleAmountItem');if(!b)return;
@@ -29788,6 +29940,41 @@ html body #signupOverlay .su-btn.alt{background:#e8eef7 !important;color:#233c5a
 html body #signupOverlay .su-x{background:transparent !important;border:0 !important;box-shadow:none !important;color:#334e75 !important;}
 html body #signupOverlay .su-x:hover{background:transparent !important;color:#1D4ED8 !important;}
 html body #signupOverlay input,html body #signupOverlay input[type="month"]{color-scheme:light;}
+</style>
+<style id="register-open-animation">
+/* Create Account form khulte waqt halka animation */
+@keyframes suFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes suRise{from{opacity:0;transform:translateY(28px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes suSlideIn{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes suItem{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+html body #signupOverlay.active{animation:suFadeIn .35s ease both;}
+html body #signupOverlay.active .su-main{animation:suRise .55s cubic-bezier(.2,.8,.2,1) .05s both;}
+html body #signupOverlay.active .su-aside > *{animation:suSlideIn .55s cubic-bezier(.2,.8,.2,1) both;}
+html body #signupOverlay.active .su-aside > :nth-child(2){animation-delay:.08s;}
+html body #signupOverlay.active .su-aside > :nth-child(3){animation-delay:.16s;}
+html body #signupOverlay.active .su-aside > :nth-child(4){animation-delay:.24s;}
+html body #signupOverlay.active .su-steps li{animation:suItem .45s ease both;}
+html body #signupOverlay.active .su-steps li:nth-child(1){animation-delay:.30s;}
+html body #signupOverlay.active .su-steps li:nth-child(2){animation-delay:.38s;}
+html body #signupOverlay.active .su-steps li:nth-child(3){animation-delay:.46s;}
+html body #signupOverlay.active #suForm > *{animation:suItem .5s ease both;}
+html body #signupOverlay.active #suForm > :nth-child(1){animation-delay:.12s;}
+html body #signupOverlay.active #suForm > :nth-child(2){animation-delay:.2s;}
+html body #signupOverlay.active #suForm > :nth-child(3){animation-delay:.28s;}
+html body #signupOverlay.active #suForm > :nth-child(4){animation-delay:.36s;}
+html body #signupOverlay.active #suForm > :nth-child(n+5){animation-delay:.44s;}
+@media (prefers-reduced-motion:reduce){html body #signupOverlay.active,html body #signupOverlay.active *{animation:none !important;}}
+</style>
+<style id="register-aside-top-align">
+/* Left panel: content upar (top) se align, neeche ki khali jagah me "What you get" */
+html body #signupOverlay .su-aside{justify-content:flex-start !important;padding-top:64px !important;padding-bottom:36px !important;}
+html body #signupOverlay .su-aside-foot{margin-top:auto;padding-top:28px;border-top:1px solid #bcd7f5;}
+html body #signupOverlay .su-foot-title{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#1E3A8A;margin-bottom:12px;}
+html body #signupOverlay .su-foot-list{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:9px;}
+html body #signupOverlay .su-foot-list li{display:flex;align-items:center;gap:10px;font-size:.9rem;font-weight:600;color:#355777;}
+html body #signupOverlay .su-foot-list li i{width:18px;text-align:center;color:#1760b8;}
+html body #signupOverlay .su-foot-tag{font-size:.82rem;font-weight:700;color:#1D4ED8;letter-spacing:.02em;}
+@media(max-width:1100px){html body #signupOverlay .su-aside{padding-top:28px !important;}html body #signupOverlay .su-aside-foot{display:none;}}
 </style>
 </body></html>';
     var w=window.open('','_blank','width=900,height=1100');
