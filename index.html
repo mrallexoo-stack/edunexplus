@@ -3460,9 +3460,9 @@ html body #quickProfilePopup .qpx-parents{gap:8px 14px}
 </style>
 <style id="header-list-icon">
 /* हेडर वाले मेन्यू बटन: 3-डॉट की जगह लिस्ट आइकन (रो वाले जैसे के तैसे) */
-html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more){font-size:0!important}
-html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more)>*{display:none!important}
-html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more)::before{content:"";display:inline-block;width:20px;height:20px;vertical-align:middle;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-linecap='round'%3E%3Cpath stroke-width='4' d='M4 5h.01M4 12h.01M4 19h.01'/%3E%3Cpath stroke-width='2.6' d='M10 5h11M10 12h7M10 19h11'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-linecap='round'%3E%3Cpath stroke-width='4' d='M4 5h.01M4 12h.01M4 19h.01'/%3E%3Cpath stroke-width='2.6' d='M10 5h11M10 12h7M10 19h11'/%3E%3C/svg%3E") center/contain no-repeat}
+html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more):not(.up-row .bps-more){font-size:0!important}
+html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more):not(.up-row .bps-more)>*{display:none!important}
+html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more):not(.up-row .bps-more)::before{content:"";display:inline-block;width:20px;height:20px;vertical-align:middle;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-linecap='round'%3E%3Cpath stroke-width='4' d='M4 5h.01M4 12h.01M4 19h.01'/%3E%3Cpath stroke-width='2.6' d='M10 5h11M10 12h7M10 19h11'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-linecap='round'%3E%3Cpath stroke-width='4' d='M4 5h.01M4 12h.01M4 19h.01'/%3E%3Cpath stroke-width='2.6' d='M10 5h11M10 12h7M10 19h11'/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
 <style id="menu-expand-animation">
 /* मेन्यू लिस्ट ऊपर से नीचे की ओर खुलती है */
@@ -3714,8 +3714,48 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
 })();
 </script>
 <style id="reset-system-toggle-style">#securityManageSection .bps-reset-system-control .bps-toggle-title{color:var(--danger)}</style>
+<style id="erp-offline-css">
+#erpOffline{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#f4f9ff,#dcebff 55%,#bcd9ff);font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:#0f172a}
+#erpOffline.show{display:flex}
+#erpOffline .oc{max-width:440px;width:100%;background:#fff;border-radius:20px;padding:34px 28px;text-align:center;box-shadow:0 20px 60px rgba(30,64,175,.18)}
+#erpOffline .oi{width:76px;height:76px;margin:0 auto 18px;border-radius:50%;background:#eff6ff;display:flex;align-items:center;justify-content:center}
+#erpOffline h2{margin:0 0 6px;font-size:22px;color:#1e3a8a}
+#erpOffline .en{margin:0 0 14px;font-size:14px;color:#64748b}
+#erpOffline p{margin:0 0 10px;font-size:15px;line-height:1.55;color:#334155}
+#erpOffline .note{font-size:13px;background:#fef9c3;color:#854d0e;border-radius:10px;padding:10px 12px;margin:14px 0 18px}
+#erpOffline button{border:0;cursor:pointer;background:#1d4ed8;color:#fff;font-size:15px;font-weight:600;padding:11px 26px;border-radius:10px}
+#erpOffline button:hover{background:#1e40af}
+#erpOffline .brand{margin-top:18px;font-size:12px;color:#94a3b8}
+</style>
 </head>
 <body>
+<div id="erpOffline" role="alert" aria-live="assertive">
+  <div class="oc">
+    <div class="oi"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/><path d="M3 3l18 18" stroke="#dc2626"/></svg></div>
+    <h2>इंटरनेट कनेक्शन नहीं है</h2>
+    <div class="en">No internet connection</div>
+    <p>EduNex Plus ERP ऑफ़लाइन है। कृपया अपना Wi-Fi / मोबाइल डेटा जाँचें और दोबारा कोशिश करें।</p>
+    <div class="note">पेज रीफ़्रेश या बंद न करें। इंटरनेट वापस आते ही आपका डेटा अपने-आप Google Drive में सेव हो जाएगा।</div>
+    <button type="button" id="erpOfflineRetry">दोबारा कोशिश करें · Retry</button>
+    <div class="brand">EduNex Plus · School Management Software</div>
+  </div>
+</div>
+<script id="erp-offline-guard">
+(function(){
+  var el=document.getElementById('erpOffline'); if(!el) return;
+  function sync(){ el.classList.toggle('show', navigator.onLine===false); }
+  window.addEventListener('offline',sync);
+  window.addEventListener('online',sync);
+  document.getElementById('erpOfflineRetry').addEventListener('click',function(){
+    if(navigator.onLine){ sync(); } else { var b=this,t=b.textContent; b.textContent='अभी भी ऑफ़लाइन… · Still offline'; setTimeout(function(){b.textContent=t;},1500); }
+  });
+  sync();
+  /* Service worker: reload karne par bhi browser ke default offline page ki jagah yahi message dikhaye (sw.js isi folder me rakhein, HTTPS/localhost zaroori) */
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  }
+})();
+</script>
 
 <div id="loadingOverlay" class="loading-overlay" aria-live="polite" aria-busy="true">
     <div class="loader" aria-hidden="true"></div>
@@ -4955,7 +4995,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                         <div class="settings-section" id="securityManageSection">
                             <h3>Security Manage</h3>
                             <p class="security-manage-note">Applies to every Edit and Delete button in the ERP: Edit Protection ON hides Edit buttons, Delete Protection ON hides Delete buttons, and both ON hides the whole Action column.</p>
-                            <div class="bps-settings-toggles"><label class="bps-password-protection-control" for="gdAutoToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Auto Save to Google Drive</span><small class="bps-toggle-tagline">Every change is saved straight to your Google Drive data file (always on).</small></span><input type="checkbox" id="gdAutoToggle" checked onchange="gdSetAuto(this.checked)"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control" for="bpsPasswordProtectionToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Password Protection</span><small class="bps-toggle-tagline">Asks for the password before any sensitive action can be done.</small></span><input type="checkbox" id="bpsPasswordProtectionToggle" checked onchange="setPasswordProtection(this.checked)"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control" for="bpsMandatoryFieldsToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Mandatory Field</span><small class="bps-toggle-tagline">Makes the required fields compulsory, so forms cannot be saved incomplete.</small></span><input type="checkbox" id="bpsMandatoryFieldsToggle" checked onchange="setMandatoryFields(this.checked)"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control" for="bpsDarkModeToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Dark Mode</span><small class="bps-toggle-tagline">Switches the whole ERP between light and dark appearance.</small></span><input type="checkbox" id="bpsDarkModeToggle" checked onchange="setThemeMode(this.checked?'dark':'light')"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control bps-reset-system-control" for="bpsResetSystemToggle" tabindex="0"><span class="bps-toggle-text"><span class="bps-toggle-title">Reset System</span><small class="bps-toggle-tagline">Erases all students, fees, attendance, exam and other records from this ERP and Google Drive. Login, school details and licence are kept.</small></span><input type="checkbox" id="bpsResetSystemToggle" onclick="return false" tabindex="-1"><span class="bps-toggle-track" aria-hidden="true"></span></label><div class="bps-password-protection-control bps-security-change-password-row"><span class="bps-toggle-text"><span class="bps-toggle-title">Change Password</span><small class="bps-toggle-tagline">Update the admin login password. You will need your current password.</small></span><button type="button" class="btn btn-primary bps-security-change-password-btn" onclick="openAdminChangePassword()"><i class="fa-solid fa-key"></i> Change Password</button></div></div>
+                            <div class="bps-settings-toggles"><label class="bps-password-protection-control" for="gdAutoToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Auto Save to Google Drive</span><small class="bps-toggle-tagline">Every change is saved straight to your Google Drive data file (always on).</small></span><input type="checkbox" id="gdAutoToggle" checked onchange="gdSetAuto(this.checked)"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control" for="bpsPasswordProtectionToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Password Protection</span><small class="bps-toggle-tagline">Asks for the password before any sensitive action can be done.</small></span><input type="checkbox" id="bpsPasswordProtectionToggle" checked onchange="setPasswordProtection(this.checked)"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control" for="bpsMandatoryFieldsToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Mandatory Field</span><small class="bps-toggle-tagline">Makes the required fields compulsory, so forms cannot be saved incomplete.</small></span><input type="checkbox" id="bpsMandatoryFieldsToggle" checked onchange="setMandatoryFields(this.checked)"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control" for="bpsDarkModeToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Dark Mode</span><small class="bps-toggle-tagline">Switches the whole ERP between light and dark appearance.</small></span><input type="checkbox" id="bpsDarkModeToggle" checked onchange="setThemeMode(this.checked?'dark':'light')"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control bps-reset-system-control" for="bpsResetSystemToggle" tabindex="0"><span class="bps-toggle-text"><span class="bps-toggle-title">Reset System</span><small class="bps-toggle-tagline">Erases all students, fees, attendance, exam and other records from this ERP and Google Drive. Login, school details and licence are kept.</small></span><input type="checkbox" id="bpsResetSystemToggle" onclick="return false" tabindex="-1"><span class="bps-toggle-track" aria-hidden="true"></span></label></div>
                         </div>
                     </div>
                 </div>
@@ -22535,7 +22575,7 @@ html body .bps-tab-search button.bps-tab-search-btn:focus{outline:0!important;bo
 <script id="bps-tab-inline-search-script">
 (function(){
   var SELECTS={'student-personal':'personalClassSelect','students':'feeClassSelect','teacher-management':'teacherStaffCategorySelect','tch-attendance':'teacherAttCategorySelect','student-attendance':'studentAttClassSelect','teachers-payout':'payrollCategoryFilter','expenses':'expenseTypeFilter','history':'historyFilter','subject-setup':'ttSubjectClassFilter','transport-student':'transportAddStudentBtn'};
-  var SKIP={dash:1,'trash-bin':1,'qr-attendance':1,settings:1,about:1,finance:1,'class-fee-setup':1,'subject-setup':1,'timetable-setup':1,'holiday-setup':1,'transport-setup':1};
+  var SKIP={dash:1,'trash-bin':1,'qr-attendance':1,settings:1,about:1,finance:1,'class-fee-setup':1,'subject-setup':1,'timetable-setup':1,'holiday-setup':1,'transport-setup':1,'user-password':1};
   var ITEMS='.teacher-staff-group,.route-group,.marks-class-card,#payrollCategoryLedgers > section,#ttSubjectClassesList > section,#droppedStudentsList > div > div,#issuedCertificateList > div > div,.exam-card-item';
   function txt(el){return (el.textContent||'').replace(/\s+/g,' ').toLowerCase();}
   function apply(tab,q){
@@ -29648,16 +29688,21 @@ function bpsResetSecurityTogglesOn(){
     setTimeout(function(){inp.focus();},100);
   }
   /* press & hold for 5 seconds to switch ON; letting go earlier slides it straight back OFF */
-  var HOLD_MS=5000, holdT=0, holding=false;
+  var HOLD_MS=5000, OFF_DELAY=500, holdT=0, offT=0, holding=false;
+  /* on an early release the button first stays fully ON for a moment (so the press is clearly visible), then slides OFF by itself */
+  function setOffLater(){
+    clearTimeout(offT);
+    offT=setTimeout(function(){if(!running&&!waiting&&!holding)setOff();},OFF_DELAY);
+  }
   function stopHold(early){
     if(!holding)return;
     holding=false;clearTimeout(holdT);
-    if(early&&!running&&!waiting){setOff();try{showToast('Reset cancelled. Keep holding the button for 5 seconds to reset.','info');}catch(e){}}
+    if(early&&!running&&!waiting){setOffLater();try{showToast('Reset cancelled. Keep holding the button for 5 seconds to reset.','info');}catch(e){}}
   }
   function startHold(e){
     if(running||waiting||holding)return;
     if(e&&e.button>0)return;
-    holding=true;
+    holding=true;clearTimeout(offT);
     var t=toggleEl();if(t)t.checked=true;
     try{showToast('Hold this button for 5 seconds to reset the system.','info');}catch(err){}
     holdT=setTimeout(function(){
@@ -30442,32 +30487,8 @@ html body :is(#tab-student-personal,#tab-students) .class-selector-wrapper{min-w
 @media (prefers-reduced-motion:no-preference){
 html body #sidebar .sidebar-btn .icon-wrapper>*{transform-origin:50% 50%;}
 html body #sidebar .sidebar-btn:hover .icon-wrapper>*,html body #sidebar .sidebar-btn.sbi-tap .icon-wrapper>*{animation:sbi-pop 1.1s ease-in-out 1;}
-html body #sidebar .sidebar-btn[data-tab="teachers-payout"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="teachers-payout"].sbi-tap .icon-wrapper>*{animation:sbi-wave 1s ease-in-out 1;}
-html body #sidebar .sidebar-btn[data-tab="settings"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="re-exam"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="trash-bin"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="settings"].sbi-tap .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="re-exam"].sbi-tap .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="trash-bin"].sbi-tap .icon-wrapper>*{animation:sbi-spin 1.6s linear 1;}
-html body #sidebar .sidebar-btn[data-tab="history"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="history"].sbi-tap .icon-wrapper>*{animation:sbi-back 1.6s linear 1;}
-html body #sidebar .sidebar-btn[data-tab="transport-student"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="transport-setup"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="transport-student"].sbi-tap .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="transport-setup"].sbi-tap .icon-wrapper>*{animation:sbi-drive .9s ease-in-out 1;}
-html body #sidebar .sidebar-btn[data-tab="finance"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="subject-setup"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="students"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="finance"].sbi-tap .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="subject-setup"].sbi-tap .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="students"].sbi-tap .icon-wrapper>*{animation:sbi-flip 1.2s ease-in-out 1;}
-html body #sidebar .sidebar-btn[data-tab="holiday-setup"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="exam-monthly"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="exam-semi"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="exam-annual"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="timetable-setup"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="holiday-setup"].sbi-tap .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="exam-monthly"].sbi-tap .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="exam-semi"].sbi-tap .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="exam-annual"].sbi-tap .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="timetable-setup"].sbi-tap .icon-wrapper>*{animation:sbi-swing 1.2s ease-in-out 1;}
-html body #sidebar .sidebar-btn[data-tab="fees"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="download-print"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="expenses"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="class-fee-setup"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="about-school"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="fees"].sbi-tap .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="download-print"].sbi-tap .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="expenses"].sbi-tap .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="class-fee-setup"].sbi-tap .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="about-school"].sbi-tap .icon-wrapper>*{animation:sbi-bounce .8s ease-in-out 1;}
-html body #sidebar .sidebar-btn[data-tab="student-progression"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="student-progression"].sbi-tap .icon-wrapper>*{animation:sbi-rise 1.1s ease-in-out 1;}
-html body #sidebar .sidebar-btn[data-tab="about"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="qr-attendance"]:hover .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="about"].sbi-tap .icon-wrapper>*,html body #sidebar .sidebar-btn[data-tab="qr-attendance"].sbi-tap .icon-wrapper>*{animation:sbi-beat .9s ease-in-out 1;}
-html body #sidebar .sidebar-btn[data-tab="dash"]:hover .icon-wrapper>svg,html body #sidebar .sidebar-btn[data-tab="dash"].sbi-tap .icon-wrapper>svg{animation:none;}
-html body #sidebar .sidebar-btn[data-tab="dash"]:hover .icon-wrapper rect,html body #sidebar .sidebar-btn[data-tab="dash"].sbi-tap .icon-wrapper rect{transform-box:fill-box;transform-origin:center;animation:sbi-tile 1.2s ease-in-out 1;}
-html body #sidebar .sidebar-btn[data-tab="dash"]:hover .icon-wrapper rect:nth-of-type(2),html body #sidebar .sidebar-btn[data-tab="dash"].sbi-tap .icon-wrapper rect:nth-of-type(2){animation-delay:0.15s;}
-html body #sidebar .sidebar-btn[data-tab="dash"]:hover .icon-wrapper rect:nth-of-type(4),html body #sidebar .sidebar-btn[data-tab="dash"].sbi-tap .icon-wrapper rect:nth-of-type(4){animation-delay:0.3s;}
-html body #sidebar .sidebar-btn[data-tab="dash"]:hover .icon-wrapper rect:nth-of-type(3),html body #sidebar .sidebar-btn[data-tab="dash"].sbi-tap .icon-wrapper rect:nth-of-type(3){animation-delay:0.45s;}
 html body.erp-locked #sidebar .sidebar-btn[data-tab]:not([data-tab="about"]):hover .icon-wrapper :is(i,svg,rect),html body.erp-locked #sidebar .sidebar-btn[data-tab]:not([data-tab="about"]).sbi-tap .icon-wrapper :is(i,svg,rect){animation:none!important;}
-@keyframes sbi-pop{0%,100%{transform:none}30%{transform:scale(1.28) rotate(-8deg)}55%{transform:scale(1.08) rotate(7deg)}75%{transform:scale(1.16) rotate(-3deg)}}
-@keyframes sbi-spin{to{transform:rotate(360deg)}}
-@keyframes sbi-back{to{transform:rotate(-360deg)}}
-@keyframes sbi-drive{0%,100%{transform:none}25%{transform:translate(-3px,-1px)}50%{transform:translate(0,0)}75%{transform:translate(3px,-1px)}}
-@keyframes sbi-flip{0%{transform:perspective(80px) rotateY(0)}100%{transform:perspective(80px) rotateY(360deg)}}
-@keyframes sbi-wave{0%,100%{transform:none}25%{transform:translateY(-3px) rotate(-10deg)}75%{transform:translateY(1px) rotate(10deg)}}
-@keyframes sbi-swing{0%,100%{transform:rotate(0)}25%{transform:rotate(16deg)}75%{transform:rotate(-16deg)}}
-@keyframes sbi-bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}65%{transform:translateY(1px)}}
-@keyframes sbi-rise{0%,100%{transform:none}50%{transform:translate(3px,-3px) scale(1.15)}}
-@keyframes sbi-beat{0%,100%{transform:scale(1)}20%{transform:scale(1.28)}40%{transform:scale(1)}60%{transform:scale(1.2)}}
-@keyframes sbi-tile{0%,60%,100%{transform:scale(1)}30%{transform:scale(.65)}}
+@keyframes sbi-pop{0%,100%{transform:none}30%{transform:scale(1.28) rotate(-8deg)}}
 }
 </style>
 
@@ -30545,8 +30566,8 @@ document.addEventListener('click',function(e){
     var box=document.getElementById('upUserList');if(!box)return;
     if(!document.getElementById('up-user-card-style')){
       var st=document.createElement('style');st.id='up-user-card-style';
-      st.textContent='.up-row{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card,transparent);}'
-        +'.up-row+.up-row{margin-top:10px;}.up-row.up-admin{border-color:var(--primary,#4f46e5);}'
+      st.textContent='.up-row{display:flex;align-items:center;gap:14px;padding:12px 14px;border:0;border-radius:0;background:transparent;}'
+        +'.up-row+.up-row{margin-top:10px;}'
         +'.up-av{width:46px;height:46px;border-radius:50%;flex:0 0 46px;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--primary,#4f46e5);color:#fff;font-weight:700;font-size:1rem;overflow:hidden;}'
         +'.up-info{flex:1;min-width:0;}.up-name{font-weight:700;font-size:0.92rem;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}'
         +'.up-sub{font-size:0.78rem;color:var(--text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}'
