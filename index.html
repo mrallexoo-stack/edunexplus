@@ -3714,48 +3714,8 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
 })();
 </script>
 <style id="reset-system-toggle-style">#securityManageSection .bps-reset-system-control .bps-toggle-title{color:var(--danger)}</style>
-<style id="erp-offline-css">
-#erpOffline{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#f4f9ff,#dcebff 55%,#bcd9ff);font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:#0f172a}
-#erpOffline.show{display:flex}
-#erpOffline .oc{max-width:440px;width:100%;background:#fff;border-radius:20px;padding:34px 28px;text-align:center;box-shadow:0 20px 60px rgba(30,64,175,.18)}
-#erpOffline .oi{width:76px;height:76px;margin:0 auto 18px;border-radius:50%;background:#eff6ff;display:flex;align-items:center;justify-content:center}
-#erpOffline h2{margin:0 0 6px;font-size:22px;color:#1e3a8a}
-#erpOffline .en{margin:0 0 14px;font-size:14px;color:#64748b}
-#erpOffline p{margin:0 0 10px;font-size:15px;line-height:1.55;color:#334155}
-#erpOffline .note{font-size:13px;background:#fef9c3;color:#854d0e;border-radius:10px;padding:10px 12px;margin:14px 0 18px}
-#erpOffline button{border:0;cursor:pointer;background:#1d4ed8;color:#fff;font-size:15px;font-weight:600;padding:11px 26px;border-radius:10px}
-#erpOffline button:hover{background:#1e40af}
-#erpOffline .brand{margin-top:18px;font-size:12px;color:#94a3b8}
-</style>
 </head>
 <body>
-<div id="erpOffline" role="alert" aria-live="assertive">
-  <div class="oc">
-    <div class="oi"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/><path d="M3 3l18 18" stroke="#dc2626"/></svg></div>
-    <h2>इंटरनेट कनेक्शन नहीं है</h2>
-    <div class="en">No internet connection</div>
-    <p>EduNex Plus ERP ऑफ़लाइन है। कृपया अपना Wi-Fi / मोबाइल डेटा जाँचें और दोबारा कोशिश करें।</p>
-    <div class="note">पेज रीफ़्रेश या बंद न करें। इंटरनेट वापस आते ही आपका डेटा अपने-आप Google Drive में सेव हो जाएगा।</div>
-    <button type="button" id="erpOfflineRetry">दोबारा कोशिश करें · Retry</button>
-    <div class="brand">EduNex Plus · School Management Software</div>
-  </div>
-</div>
-<script id="erp-offline-guard">
-(function(){
-  var el=document.getElementById('erpOffline'); if(!el) return;
-  function sync(){ el.classList.toggle('show', navigator.onLine===false); }
-  window.addEventListener('offline',sync);
-  window.addEventListener('online',sync);
-  document.getElementById('erpOfflineRetry').addEventListener('click',function(){
-    if(navigator.onLine){ sync(); } else { var b=this,t=b.textContent; b.textContent='अभी भी ऑफ़लाइन… · Still offline'; setTimeout(function(){b.textContent=t;},1500); }
-  });
-  sync();
-  /* Service worker: reload karne par bhi browser ke default offline page ki jagah yahi message dikhaye (sw.js isi folder me rakhein, HTTPS/localhost zaroori) */
-  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
-    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
-  }
-})();
-</script>
 
 <div id="loadingOverlay" class="loading-overlay" aria-live="polite" aria-busy="true">
     <div class="loader" aria-hidden="true"></div>
