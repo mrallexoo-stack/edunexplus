@@ -3,7 +3,7 @@
    It never caches the ERP itself, so users always get the latest ERP version
    and Google Drive data handling is not touched.
    Change VERSION whenever offline.html changes. */
-const VERSION = 'v6';
+const VERSION = 'v8';
 const CACHE = 'edunex-offline-' + VERSION;
 const OFFLINE_URL = '/offline.html';
 const NAV_TIMEOUT_MS = 5000; /* waiting for server reply on a very bad network */
