@@ -3716,7 +3716,49 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
 <style id="reset-system-toggle-style">#securityManageSection .bps-reset-system-control .bps-toggle-title{color:var(--danger)}</style>
 </head>
 <body>
+<script id="erp-back-online-fade">try{if(sessionStorage.getItem('erp_back_online')==='1'){sessionStorage.removeItem('erp_back_online');window.__erpBackOnline=true;var d=document.documentElement;d.style.opacity='0';d.style.transition='opacity .6s ease';requestAnimationFrame(function(){requestAnimationFrame(function(){d.style.opacity='1';setTimeout(function(){d.style.transition='';d.style.opacity='';},700);});});}}catch(e){}</script>
 <script src="/offline-guard.js" defer></script>
+<script id="erp-password-no-paste">
+/* Password fields accept typing only: paste (Ctrl+V, Shift+Insert, right-click, Win+V clipboard) and drag-drop are blocked.
+   Applies to every password box: login, forgot password, change password, new/old/confirm, admin password popups, sign-up, user create/reset. */
+(function(){
+  'use strict';
+  var NAME=/(password|passwd|pwd)/i, lastMsg=0;
+  function isPw(el){
+    if(!el||el.nodeType!==1||el.tagName!=='INPUT')return false;
+    if(el.type==='password'||el.dataset.noPaste==='1')return true;
+    if(NAME.test(el.id||'')||NAME.test(el.name||'')||NAME.test(el.className||''))return true;
+    return false;
+  }
+  function mark(root){
+    try{(root.querySelectorAll?root.querySelectorAll('input[type="password"]'):[]).forEach(function(i){i.dataset.noPaste='1';});
+      if(root.tagName==='INPUT'&&root.type==='password')root.dataset.noPaste='1';}catch(e){}
+  }
+  function warn(){
+    var n=Date.now(); if(n-lastMsg<2500)return; lastMsg=n;
+    try{if(typeof window.showToast==='function')window.showToast('Paste is disabled in password fields. Please type the password.','info');}catch(e){}
+  }
+  function block(e){ if(isPw(e.target)){ e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation)e.stopImmediatePropagation(); warn(); } }
+  ['paste','drop','dragover'].forEach(function(t){document.addEventListener(t,function(e){ if(t==='dragover'){ if(isPw(e.target)){e.preventDefault();} return; } block(e); },true);});
+  document.addEventListener('beforeinput',function(e){
+    if(isPw(e.target)&&/^insertFrom(Paste|Drop|Yank|PasteAsQuotation)$/.test(e.inputType||'')){e.preventDefault();e.stopPropagation();warn();}
+  },true);
+  document.addEventListener('keydown',function(e){
+    if(!isPw(e.target))return;
+    var k=(e.key||'').toLowerCase();
+    if(((e.ctrlKey||e.metaKey)&&k==='v')||(e.shiftKey&&k==='insert')){e.preventDefault();e.stopPropagation();warn();}
+  },true);
+  document.addEventListener('focusin',function(e){ if(e.target&&e.target.tagName==='INPUT'&&e.target.type==='password')e.target.dataset.noPaste='1'; },true);
+  function start(){
+    mark(document);
+    try{new MutationObserver(function(ms){ms.forEach(function(m){
+      m.addedNodes.forEach(function(n){ if(n.nodeType===1)mark(n); });
+      if(m.type==='attributes'&&m.target.tagName==='INPUT'&&m.target.type==='password')m.target.dataset.noPaste='1';
+    });}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['type']});}catch(e){}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true}); else start();
+})();
+</script>
 
 <div id="loadingOverlay" class="loading-overlay" aria-live="polite" aria-busy="true">
     <div class="loader" aria-hidden="true"></div>
@@ -6052,8 +6094,7 @@ async function handleLogin() {
         }
         // Load the Drive data in the background: the login screen stays visible (blurred, with the
         // spinner) instead of a blank page, and the dashboard opens directly once the data is ready.
-        showLoading('Signing in...');
-        document.getElementById('loadingOverlay')?.classList.add('over-login');
+        /* Full-screen "Signing in..." overlay removed: only the Login button spinner is shown. */
         try {
             if (typeof window.erpDrive.loadAsync === 'function') await window.erpDrive.loadAsync();
             else window.erpDrive.load();
@@ -6106,9 +6147,8 @@ async function handleLogin() {
         localStorage.removeItem('bps_remember_login');
     } catch (storageError) { console.warn('Could not save remembered login details.', storageError); }
     if (window.gdLoginSync) window.gdLoginSync(role);
-    showLoading('Signing in...');
-    document.getElementById('loadingOverlay')?.classList.add('over-login');
-    // Keep the login animation visible for a minimum of one second on successful sign-in
+    /* Full-screen "Signing in..." overlay removed: only the Login button spinner is shown. */
+    // Keep the login button animation visible for a minimum of one second on successful sign-in
     // (not needed when the Drive data was just loaded — the user has already waited).
     if (window.__erpJustLoaded) window.__erpJustLoaded = false;
     else await new Promise(resolve => setTimeout(resolve, 1000));
@@ -6221,22 +6261,18 @@ function confirmLogout() {
     showConfirm('Logout', 'Are you sure you want to logout?', () => {
         if (window.__logoutInProgress) return;
         window.__logoutInProgress = true;
-        // Show the same loading animation for one second before logging out.
-        // Same spinner card that other tasks (save / delete / payment) show.
-        const usedCard = typeof window.bpsPlayActionAnimation === 'function';
-        if (usedCard) {
+        /* Logout: only the small "Logging out…" card is shown (no full-screen dim/blur backdrop). */
+        document.body.classList.add('bps-logout-card');
+        if (typeof window.bpsPlayActionAnimation === 'function') {
             window.bpsPlayActionAnimation('Logging out', { loadOnly: true, label: 'Logging out…', ms: 1250 });
-        } else {
-            showLoading('Logging out...');
-            document.getElementById('loadingOverlay')?.classList.add('over-login');
         }
         const backupDone = window.gdLogoutBackup ? window.gdLogoutBackup(true) : Promise.resolve();
-        Promise.all([backupDone, new Promise(r => setTimeout(r, 1200))]).then(() => {
+        Promise.all([Promise.resolve(backupDone).catch(() => {}), new Promise(r => setTimeout(r, 1200))]).then(() => {
             try {
                 performLogout();
             } finally {
-                if (!usedCard) hideLoading();
                 window.__logoutInProgress = false;
+                setTimeout(() => document.body.classList.remove('bps-logout-card'), 400);
             }
             showToast('Logged out successfully.', 'info');
         });
@@ -7629,6 +7665,8 @@ document.addEventListener('keydown', function(e) {
 }, true);
 
 function showToast(message, type='info') {
+    // Every toast uses the default blue "info" look; only errors stay red (no green / other colours).
+    if (type !== 'error') type = 'info';
     // Global floating toast: top-center, animated in and out for every action.
     const text = String(message == null ? '' : message).trim();
     if (!text) return;
@@ -26283,6 +26321,8 @@ body.dark-mode #successPopup .bps-pp-status{background-color:#111827}
 /* ---- Action card for actions that only showed a small message ---- */
 #bpsActionAnim{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.35);backdrop-filter:blur(2px)}
 #bpsActionAnim.show{display:flex;animation:bpsAaFade .2s ease}
+/* Logout: card only, no full-screen dim/blur */
+body.bps-logout-card #bpsActionAnim,body.bps-logout-card #bpsActionAnim.show{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none}
 #bpsActionAnim.hiding{opacity:0;transition:opacity .25s ease}
 #bpsActionAnim .bps-aa-card{min-width:260px;max-width:min(380px,calc(100vw - 32px));padding:26px 24px;border-radius:18px;text-align:center;background:var(--card-bg,#fff);color:var(--text-primary,#0f172a);box-shadow:0 24px 60px -18px rgba(15,23,42,.45);display:flex;flex-direction:column;align-items:center;gap:12px}
 body.dark-mode #bpsActionAnim .bps-aa-card{background:#111827;color:#e5e7eb;border:1px solid #1f2937}
@@ -30503,6 +30543,16 @@ document.addEventListener('click',function(e){
   html body #mainHeader #schoolAddressHeader#schoolAddressHeader{max-width:100% !important;width:auto !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;}
 }
 </style>
+
+<style id="toast-colours-blue-and-red-only">
+/* Toasts: blue (default) for everything, red only for errors. The "done" card that replaces success toasts is blue too. */
+#bpsActionAnim.ok h4{color:#2563eb !important}
+#bpsActionAnim .bps-aa-mark.ok circle,#bpsActionAnim .bps-aa-mark.ok path{stroke:#2563eb !important}
+html body #globalActionToast.toast-success,html body .toast.toast-success{background:#f8fafc !important;color:#334155 !important;border-color:#cbd5e1 !important}
+html body #globalActionToast.toast-success i,html body .toast.toast-success i{color:#315ed6 !important;animation:none !important}
+body.dark-mode #globalActionToast.toast-success,body.dark-mode .toast.toast-success{background:#172338 !important;color:#b8d4ff !important;border-color:#2a3e5e !important}
+</style>
+
 
 <script id="user-password-module">
 /* Users & Password: extra users (name, user name, password) kept on this device in bps_user_credentials
