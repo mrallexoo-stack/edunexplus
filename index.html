@@ -23835,6 +23835,13 @@ html body .bps-tab-search input.bps-tab-search-input:not(#_a#_b#_c#_d#_e#_f#_g#_
 })();
 </script>
 
+<style id="bps-tablet-search-filter">
+@media (max-width:1024px), (pointer:coarse) and (max-width:1366px){
+html body .page-header:has(>.bps-tab-search){display:flex!important;flex-wrap:wrap!important}
+html body .page-header:has(>.bps-tab-search)>.page-header-text{flex:1 1 100%!important}
+html body [id$="ExamTopActions"]:has(>.bps-tab-search){flex:1 1 100%!important}
+}
+</style>
 <script id="bps-swap-search-filter-v1">
 (function(){
   // Filter dropdown goes where the Search used to be, and Search goes where the filter was.
@@ -23857,6 +23864,8 @@ html body .bps-tab-search input.bps-tab-search-input:not(#_a#_b#_c#_d#_e#_f#_g#_
   }
   // Same layout + same size on every function page: [Filter][Search], both 170x42 (140 wide on phones).
   // A page with no filter gets the Search in the Filter's slot (same place, same size).
+  /* phones and tablets: Search on the left, Filter on the right */
+  function compact(){return matchMedia('(max-width:1024px), (pointer:coarse) and (max-width:1366px)').matches;}
   function normalize(){
     function S(el,p,v){el.style.setProperty(p,v,'important');}
     function fix(el,v){v=v||'var(--bps-ctl-w)';S(el,'width',v);S(el,'min-width',v);S(el,'max-width',v);S(el,'flex','0 0 '+v);}
@@ -23872,14 +23881,14 @@ html body .bps-tab-search input.bps-tab-search-input:not(#_a#_b#_c#_d#_e#_f#_g#_
       var inp=w.querySelector('input');
       if(inp){S(inp,'width','var(--bps-ctl-w)');S(inp,'min-width','var(--bps-ctl-w)');S(inp,'max-width','var(--bps-ctl-w)');S(inp,'height','42px');S(inp,'box-sizing','border-box');}
       if(top&&dd){
-        fix(top,'var(--bps-flt-w)');S(top,'height','42px');S(top,'margin-left','0');S(top,'margin-right','0');
-        S(w,'margin-left',innerWidth<=768?'0':'auto');S(w,'margin-right',innerWidth<=768?'auto':'0');
+        fix(top,'var(--bps-flt-w)');S(top,'height','42px');S(top,'margin-left',compact()?'auto':'0');S(top,'margin-right','0');
+        S(w,'margin-left',compact()?'0':'auto');S(w,'margin-right',compact()?'auto':'0');
         if(top!==dd){S(dd,'width','100%');S(dd,'min-width','0');S(dd,'max-width','100%');}
         S(dd,'height','42px');
         var btn=dd.querySelector('.exam-overview-picker-btn');
         if(btn){S(btn,'width','100%');S(btn,'height','42px');S(btn,'min-height','42px');S(btn,'box-sizing','border-box');}
       }else{
-        S(w,'margin-left',innerWidth<=768?'0':'auto');S(w,'margin-right',innerWidth<=768?'auto':'0');
+        S(w,'margin-left',compact()?'0':'auto');S(w,'margin-right',compact()?'auto':'0');
       }
       /* Search-only page: only the Search BOX sits at the right edge (margin-left:auto above);
          the icon stays on the left and the typed text starts from the left as usual. */
