@@ -30926,22 +30926,15 @@ body.dark-mode #globalActionToast.toast-success,body.dark-mode .toast.toast-succ
 })();
 </script>
 <style id="erp-bottom-nav-colour">
-/* navigation bar takes the root background colour; the last few pixels of the UI fade into the same colour */
-html:root[data-erp-screen="login"]{ --erp-nav:#679bf0; }
-html:root[data-erp-screen="app"]{ --erp-nav:#e9f2ff; }
-html.erp-dark:root[data-erp-screen="login"]{ --erp-nav:#295acb; }
-html.erp-dark:root[data-erp-screen="app"]{ --erp-nav:#1b283a; }
-html:root[data-erp-screen]{ background-color:var(--erp-nav) !important; }
-#erpNavBlend{ display:none; position:fixed; left:0; right:0; bottom:0; height:32px; pointer-events:none; z-index:90;
-  background:linear-gradient(to bottom, transparent, var(--erp-nav) 92%); }
-html[data-erp-screen="login"] #erpNavBlend{ z-index:2147483000; }
-body.erp-modal-open #erpNavBlend{ display:none !important; }
-@media screen and (pointer:coarse){ #erpNavBlend{ display:block; } }
+/* Android navigation bar area takes the page (root) background: match it to the bottom of the UI */
+html:root[data-erp-screen="login"]{ background-color:#679bf0 !important; }
+html:root[data-erp-screen="app"]{ background-color:#e9f2ff !important; }
+html.erp-dark:root[data-erp-screen="login"]{ background-color:#295acb !important; }
+html.erp-dark:root[data-erp-screen="app"]{ background-color:#1b283a !important; }
 </style>
 <script id="erp-bottom-nav-sync">
 (function(){
   var root=document.documentElement, ls=document.getElementById('loginScreen'), cs=document.querySelector('meta[name="color-scheme"]');
-  var blend=document.createElement('div'); blend.id='erpNavBlend'; blend.setAttribute('aria-hidden','true'); document.body.appendChild(blend);
   function sync(){
     root.setAttribute('data-erp-screen', ls && !ls.classList.contains('hidden') ? 'login' : 'app');
     if(cs) cs.setAttribute('content', root.classList.contains('erp-dark') ? 'dark' : 'light');
