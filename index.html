@@ -4854,14 +4854,16 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
 #ttTeacherModalTitle.tt-head-title{display:flex;align-items:center;gap:10px;}
 #ttTeacherModalTitle .tt-head-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:0 0 auto;border-radius:10px;background:rgba(37,99,235,.12);color:var(--primary);font-size:1rem;}
 #ttAssignGrid{display:flex;flex-direction:column;gap:10px;}
-#ttAssignGrid .tt-grid-row{display:grid;grid-template-columns:90px repeat(4,minmax(0,1fr));gap:10px;align-items:center;}
-#ttAssignGrid .tt-grid-head{font-size:13px;font-weight:700;color:var(--text-secondary);}
+#ttAssignGrid .tt-grid-row{display:grid;grid-template-columns:90px repeat(3,minmax(0,1fr));gap:10px;align-items:center;}
+#ttAssignGrid .tt-grid-head{font-size:13px;font-weight:800;color:var(--text-primary,#1f2937);text-align:center;padding-bottom:8px;border-bottom:2px solid var(--text-secondary,#6b7280);}
 #ttAssignGrid .tt-grid-period{font-size:14px;}
 #ttAssignGrid .tt-grid-cell{display:block;margin:0;min-width:0;}
 #ttAssignGrid .tt-grid-cell>span{display:none;}
 html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--border,#d1d5db)!important;}
-#ttAssignGrid select{width:100%;min-width:0;box-sizing:border-box;min-height:42px;padding:8px 10px;border:1px solid var(--border,#d1d5db);border-radius:10px;background:var(--card-bg,#fff);color:var(--text-primary,#1f2937);}
+#ttAssignGrid select{font-weight:400;width:100%;min-width:0;box-sizing:border-box;min-height:42px;padding:8px 10px;border:1px solid var(--border,#d1d5db);border-radius:10px;background:var(--card-bg,#fff);color:var(--text-primary,#1f2937);}
 #ttAssignGrid select:disabled{opacity:.5;cursor:not-allowed;}
+.tt-teacher-pick{display:block;margin:0 0 16px;font-size:14px;font-weight:700;}
+.tt-teacher-pick select{display:block;margin-top:6px;}
 .tt-grid-foot{display:flex;justify-content:center;margin-top:22px;padding-bottom:12px;}
 .tt-grid-foot .btn{min-width:220px;justify-content:center;min-height:44px;}
 #ttUnsavedModal .tt-unsaved-actions{display:flex;flex-direction:column;gap:9px;}
@@ -17748,66 +17750,73 @@ body:not(:has(#loginScreen:not(.hidden))) #mainContent.main-content{min-height:1
   window.ttEditSubject=function(key){const x=read().subjects.find(a=>a.id===key);if(!x)return;ttAdminPasswordModal('edit a subject',function(){ttSubjectInputModal(x.classKey,x.name,function(clean){const d=read();if(d.subjects.some(a=>a.id!==key&&a.classKey===x.classKey&&String(a.name).toLowerCase()===clean.toLowerCase())){ttNotice('Already exists','This subject already exists for this class.','error');return;}const target=d.subjects.find(a=>a.id===key);if(target){target.name=clean;write(d);ttNotice('Subject updated','Subject name updated successfully.','success');}});});};
   window.ttDeleteSubject=function(key){const x=read().subjects.find(a=>a.id===key);if(!x)return;ttAdminPasswordModal('delete a subject',function(){ttNoticeConfirm('Delete subject "'+x.name+'" from '+x.classKey+'? Its assignments go too.',function(){const d=read();d.subjects=d.subjects.filter(a=>a.id!==key);d.assignments=d.assignments.map(a=>{if(a.subject2Id===key)return Object.assign({},a,{subject:a.subject1Name,subject2Id:'',subject2Name:''});if(a.subjectId===key&&a.subject2Id)return Object.assign({},a,{subjectId:a.subject2Id,subject1Name:a.subject2Name,subject:a.subject2Name,subject2Id:'',subject2Name:''});return a;}).filter(a=>a.subjectId!==key);write(d);ttNotice('Subject deleted','Subject deleted successfully.','success');});});};
   window.ttPopulateSubjects=function(){};
-  let ttDraft=[],ttDraftClean='[]';
+  let ttDraft=[],ttDraftClean='[]',ttTeacher='';
   const ttSnap=()=>JSON.stringify(ttDraft);
+  const tKey=t=>String(t.id||staffName(t));
+  /* key of the teacher an assignment belongs to (older records may hold only the name) */
+  function ttOwner(a){const k=String(a.teacherId||a.teacher||'');const t=staffRows().find(x=>tKey(x)===k||(!a.teacherId&&staffName(x)===a.teacher));return t?tKey(t):k;}
   function ttBuildDraft(){
     const d=read();ttDraft=[];
     d.periods.forEach(p=>{
-      const found=d.assignments.filter(a=>String(a.periodId)===String(p.id));
-      (found.length?found:[null]).forEach(a=>ttDraft.push(a?{id:a.id,periodId:p.id,teacherId:String(a.teacherId||a.teacher||''),classKey:a.classKey||a.className||'',s1:a.subjectId||'',s2:a.subject2Id||''}:{id:'',periodId:p.id,teacherId:'',classKey:'',s1:'',s2:''}));
+      const a=ttTeacher&&d.assignments.find(x=>String(x.periodId)===String(p.id)&&ttOwner(x)===ttTeacher);
+      ttDraft.push(a?{id:a.id,periodId:p.id,classKey:a.classKey||a.className||'',s1:a.subjectId||'',s2:a.subject2Id||''}:{id:'',periodId:p.id,classKey:'',s1:'',s2:''});
     });
     ttDraftClean=ttSnap();
   }
   function ttRenderGrid(){
     const box=document.getElementById('ttAssignGrid');if(!box)return;
     const d=read(),staff=staffRows(),classes=classRows().map(classLabel);
-    const tKey=t=>String(t.id||staffName(t));
     const opts=(list,cur,ph)=>'<option value="">'+esc(ph)+'</option>'+list.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===cur?' selected':'')+'>'+esc(o[1])+'</option>').join('');
-    box.innerHTML='<div class="tt-grid-row tt-grid-head"><span>Period</span><span>Teacher Name</span><span>Class / Section</span><span>Subject 1</span><span>Subject 2 (Optional)</span></div>'+ttDraft.map((r,i)=>{
-      const others=ttDraft.filter((x,j)=>j!==i);
-      const usedT=new Set(others.map(x=>x.teacherId).filter(Boolean));
-      const usedC=new Set(others.map(x=>x.classKey).filter(Boolean));
-      const usedS=new Set();others.filter(x=>x.classKey===r.classKey).forEach(x=>{if(x.s1)usedS.add(x.s1);if(x.s2)usedS.add(x.s2);});
-      const T=staff.map(t=>[tKey(t),staffName(t)]).filter(o=>o[0]===r.teacherId||!usedT.has(o[0]));
-      const C=classes.filter(c=>c===r.classKey||!usedC.has(c)).map(c=>[c,c]);
+    const done=new Set(d.assignments.filter(a=>d.periods.some(p=>String(p.id)===String(a.periodId))).map(ttOwner));
+    const T=staff.filter(t=>tKey(t)===ttTeacher||!done.has(tKey(t))).map(t=>[tKey(t),staffName(t)]);
+    const pick='<label class="tt-teacher-pick">Select Teacher<select data-f="teacher">'+opts(T,ttTeacher,T.length?'Select teacher':'All teachers are already assigned')+'</select></label>';
+    box.innerHTML=pick+'<div class="tt-grid-row tt-grid-head"><span>Period</span><span>Class / Section</span><span>Subject 1</span><span>Subject 2 (Optional)</span></div>'+ttDraft.map((r,i)=>{
+      /* a class already given to another teacher in this period is not offered */
+      const busy=new Set(d.assignments.filter(a=>String(a.periodId)===String(r.periodId)&&ttOwner(a)!==ttTeacher).map(a=>a.classKey||a.className));
+      const C=classes.filter(c=>c===r.classKey||!busy.has(c)).map(c=>[c,c]);
       const subs=d.subjects.filter(x=>r.classKey&&x.classKey===r.classKey);
-      const S=(mine,sibling)=>subs.filter(x=>x.id===mine||(x.id!==sibling&&!usedS.has(x.id))).map(x=>[x.id,x.name]);
+      const S=sibling=>subs.filter(x=>x.id!==sibling).map(x=>[x.id,x.name]);
       const p=d.periods.find(x=>x.id===r.periodId);
       const cell=(f,label,list,ph,off)=>'<label class="tt-grid-cell"><span>'+label+'</span><select data-i="'+i+'" data-f="'+f+'"'+(off?' disabled':'')+'>'+opts(list,r[f],ph)+'</select></label>';
       return '<div class="tt-grid-row"><strong class="tt-grid-period">'+esc(p?p.name:'')+'</strong>'
-        +cell('teacherId','Teacher Name',T,'Select teacher')
-        +cell('classKey','Class / Section',C,'Select class / section')
-        +cell('s1','Subject 1',S(r.s1,r.s2),'Select subject',!r.classKey)
-        +cell('s2','Subject 2 (Optional)',S(r.s2,r.s1),'None',!r.classKey||!r.s1)+'</div>';
+        +cell('classKey','Class / Section',C,'Select class / section',!ttTeacher)
+        +cell('s1','Subject 1',S(r.s2),'Select subject',!r.classKey)
+        +cell('s2','Subject 2 (Optional)',S(r.s1),'None',!r.classKey||!r.s1)+'</div>';
     }).join('');
   }
   document.addEventListener('change',function(e){
     const sel=e.target.closest&&e.target.closest('#ttAssignGrid select[data-f]');if(!sel)return;
-    const r=ttDraft[Number(sel.dataset.i)],f=sel.dataset.f;if(!r)return;
+    const f=sel.dataset.f;
+    if(f==='teacher'){
+      if(ttSnap()!==ttDraftClean){sel.value=ttTeacher;ttNotice('Timetable Not Saved','Please save this teacher\'s timetable before selecting another teacher.','info');return;}
+      ttTeacher=sel.value;ttBuildDraft();ttRenderGrid();return;
+    }
+    const r=ttDraft[Number(sel.dataset.i)];if(!r)return;
     r[f]=sel.value;
     if(f==='classKey'){r.s1='';r.s2='';}
     if(f==='s1'&&!r.s1)r.s2='';
     ttRenderGrid();
     const again=document.querySelector('#ttAssignGrid select[data-i="'+sel.dataset.i+'"][data-f="'+f+'"]');if(again)again.focus({preventScroll:true});
   });
-  window.ttOpenTeacherAssignmentModal=function(){if(!read().periods.length){alert('Please generate the period timetable first.');return;}ttBuildDraft();ttRenderGrid();ttOpenSetupModal('ttTeacherAssignModal');};
+  window.ttOpenTeacherAssignmentModal=function(key){if(!read().periods.length){alert('Please generate the period timetable first.');return;}ttTeacher=typeof key==='string'?key:'';ttBuildDraft();ttRenderGrid();ttOpenSetupModal('ttTeacherAssignModal');};
   window.ttResetAssignment=function(){ttDraftClean=ttSnap();ttCloseSetupModal('ttTeacherAssignModal');render();};
   window.ttSaveTimetable=function(e){
     if(e)e.preventDefault();
     const d=read(),staff=staffRows(),out=[];
+    const t=staff.find(x=>tKey(x)===ttTeacher);
+    if(!t){ttNotice('Select Teacher','Please select a teacher first.','error');return false;}
     for(const r of ttDraft){
-      if(!r.teacherId&&!r.classKey&&!r.s1&&!r.s2)continue;
+      if(!r.classKey&&!r.s1&&!r.s2)continue;
       const period=d.periods.find(p=>p.id===r.periodId);if(!period)continue;
       const old=d.assignments.find(a=>a.id===r.id)||{};
-      const t=staff.find(x=>String(x.id||staffName(x))===r.teacherId);
       const s1=d.subjects.find(x=>x.id===r.s1&&x.classKey===r.classKey),s2=d.subjects.find(x=>x.id===r.s2&&x.classKey===r.classKey);
-      const missing=[];if(!t)missing.push('Teacher');if(!classRows().some(x=>classLabel(x)===r.classKey))missing.push('Class / Section');if(!s1)missing.push('Subject 1');
+      const missing=[];if(!classRows().some(x=>classLabel(x)===r.classKey))missing.push('Class / Section');if(!s1)missing.push('Subject 1');
       if(missing.length){ttNotice('Incomplete Period',period.name+': please select '+missing.join(', ')+'.','error');return false;}
-      out.push(Object.assign({},old,{id:r.id||id(),day:'N/A',periodId:period.id,periodName:period.name,teacherId:r.teacherId,teacher:staffName(t),classKey:r.classKey,className:r.classKey,subjectId:s1.id,subject1Name:s1.name,subject2Id:s2?s2.id:'',subject2Name:s2?s2.name:'',subject:s2?s1.name+', '+s2.name:s1.name}));
+      out.push(Object.assign({},old,{id:r.id||id(),day:'N/A',periodId:period.id,periodName:period.name,teacherId:ttTeacher,teacher:staffName(t),classKey:r.classKey,className:r.classKey,subjectId:s1.id,subject1Name:s1.name,subject2Id:s2?s2.id:'',subject2Name:s2?s2.name:'',subject:s2?s1.name+', '+s2.name:s1.name}));
     }
     if(!out.length&&ttDraftClean===ttSnap()){ttNotice('Nothing to Save','Please fill at least one period.','info');return false;}
     const known=new Set(d.periods.map(p=>String(p.id)));
-    d.assignments=d.assignments.filter(a=>!known.has(String(a.periodId))).concat(out);
+    d.assignments=d.assignments.filter(a=>!(known.has(String(a.periodId))&&ttOwner(a)===ttTeacher)).concat(out);
     write(d);ttResetAssignment();
     ttNotice('Timetable Saved','Timetable saved successfully.','success');
     return true;
@@ -17823,7 +17832,7 @@ body:not(:has(#loginScreen:not(.hidden))) #mainContent.main-content{min-height:1
     }
     box.classList.add('active');return false;
   };
-  window.ttEditAssignment=function(key){if(!read().assignments.some(x=>x.id===key))return;ttOpenTeacherAssignmentModal();};
+  window.ttEditAssignment=function(key){const a=read().assignments.find(x=>x.id===key);if(a)ttOpenTeacherAssignmentModal(ttOwner(a));};
   window.ttDeleteAssignment=function(key){const current=read().assignments.find(x=>x.id===key);if(!current)return;ttNoticeConfirm('Delete the timetable assignment for '+(current.teacher||'this teacher')+' — '+(current.className||current.classKey||'this class')+', '+(current.periodName||'this period')+'? This action cannot be undone.',function(){const d=read();d.assignments=d.assignments.filter(x=>x.id!==key);write(d);ttNotice('Assignment Deleted','Assignment deleted successfully.','success');});};
   function printTimetableTable(title,headers,rows){
     const win=window.open('','_blank','width=900,height=700');
