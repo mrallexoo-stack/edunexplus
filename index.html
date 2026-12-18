@@ -517,7 +517,21 @@
 
   /* ------------------------------------------------------------------ public API (used by Settings / signup / logout) */
   W.erpDrive = {
-    isLoaded: function () { return loaded; }, load: function () { if (!loaded) bootLoad(); }, loadAsync: loadAsync, isData: isData, flush: flush, reconnect: reconnect, signIn: signIn,
+    isLoaded: function () { return loaded; }, load: function () { if (!loaded) bootLoad(); },
+    /* look for the ERP data file in this Google Drive WITHOUT creating anything */
+    probe: function () {
+      return (async function () {
+        if (!tokOk()) throw authErr();
+        var q = encodeURIComponent("name='" + FOLDER + "' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+        var fl = JSON.parse(await ax('GET', DRIVE + '?fields=files(id)&q=' + q)).files || [];
+        for (var i = 0; i < fl.length; i++) {
+          var q2 = encodeURIComponent("'" + fl[i].id + "' in parents and trashed=false and mimeType='application/json'");
+          var files = JSON.parse(await ax('GET', DRIVE + '?pageSize=100&fields=files(id,name,createdTime)&q=' + q2)).files || [];
+          if (pickMaster(files) || legacyFiles(files)[0]) return true;
+        }
+        return false;
+      })();
+    }, loadAsync: loadAsync, isData: isData, flush: flush, reconnect: reconnect, signIn: signIn,
     status: function () { return status; }, onStatus: onStatus, state: getState, clientId: clientId, preload: function () { return loadGis().catch(function () {}); },
     hasToken: tokOk, fetchRecords: fetchRecords, listFiles: listFiles, friendly: friendly,
     isDirty: function () { return dirty || saving; },
@@ -25353,6 +25367,14 @@ window.bpsUseCommonHead=function(html){
   return box.innerHTML;
 };
 </script>
+<style id="signup-have-account">
+html body #signupOverlay .su-have{margin:22px 0 0;font-size:.88rem;font-weight:600;color:#456789;text-align:left;}
+html body #signupOverlay .su-have a{color:#1d4ed8;font-weight:800;text-decoration:none;white-space:nowrap;}
+html body #signupOverlay .su-have a:hover{text-decoration:underline;}
+html.erp-dark body #signupOverlay .su-have{color:#9db4d1;}
+html.erp-dark body #signupOverlay .su-have a{color:#7fb0ff;}
+@media(max-width:768px){html body #signupOverlay .su-have{margin-top:12px;}}
+</style>
 <style id="signup-fade-out">
 html body #signupOverlay.active.closing{animation:suFadeOut .45s ease forwards !important;pointer-events:none;}
 html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease forwards !important;}
@@ -25367,6 +25389,7 @@ html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease f
       <h3 id="suTitle">Create Account</h3>
       <p class="su-sub">Enter your school details, set a password, enter your license key and connect Google Drive.</p>
       <ul class="su-steps"><li><i class="fa-solid fa-building"></i> School information</li><li><i class="fa-solid fa-key"></i> Password &amp; license key</li><li><i class="fa-brands fa-google"></i> Connect Google Drive</li></ul>
+      <p class="su-have">Already have an account? <a href="#" id="suHaveAccount">Sign in with Google</a></p>
     </aside>
     <div class="su-main">
     <form id="suForm" novalidate autocomplete="off">
@@ -25555,12 +25578,42 @@ html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease f
     }).catch(function(e){btns.forEach(function(b){b.disabled=false;});msg('Restore failed: '+friendly(e),true);});
   }
   function keepLocal(){var email=pending.email;finish(email);window.gdForceBackup();}
+  var haveBusy=false;
+  function haveAccount(e){
+    e.preventDefault();
+    if(busy||haveBusy)return;
+    var D=window.erpDrive;
+    if(!D){msg('Google Drive is not available.',true);return;}
+    haveBusy=true;setBusy(true);msg('Opening your Google account…');
+    var go=D.isLoaded()?Promise.resolve(D.state().email||''):D.signIn(true).then(function(email){
+      msg('Checking your Google Drive…');
+      return D.probe().then(function(found){
+        if(!found)throw new Error('Your school is not registered with '+(email||'this Google account')+'. Please register again.');
+        msg('Loading your data from Google Drive…');
+        return D.loadAsync().then(function(){return email;});
+      });
+    });
+    go.then(function(email){
+      var cred=null;try{cred=DB.get('bps_account_backup',null);}catch(_){}
+      if(!cred||!cred.u||!cred.p)throw new Error('Your school data was found, but the login details are not saved in it yet. Please log in once on your old device and try again, or register again.');
+      DB.set('bps_username',cred.u);DB.set('bps_password',cred.p);
+      try{if(email)localStorage.setItem(K_REG,email);}catch(_){}
+      try{updateLoginLogo();}catch(_){}try{updateHeaderLogo();}catch(_){}try{initRouteConfig();}catch(_){}
+      try{if(typeof applyLicenseGate==='function')applyLicenseGate();}catch(_){}
+      try{if(typeof syncLicenseLock==='function')syncLicenseLock();}catch(_){}
+      var u=$('loginUsername'),pw=$('loginPassword');if(u)u.value=cred.u;if(pw)pw.value=cred.p;
+      haveBusy=false;setBusy(false);msg('');fadeOut();
+      window.__erpJustLoaded=true;
+      return handleLogin();
+    }).catch(function(e){haveBusy=false;setBusy(false);msg(friendly(e),true);});
+  }
   function init(){
     var link=$('loginSignupLink');if(!link)return;
     link.addEventListener('click',function(e){e.preventDefault();
       if(window.__suOpening)return;window.__suOpening=true;
-      try{showLoading('Opening registration...');var lo=document.getElementById('loadingOverlay');if(lo)lo.classList.add('over-login');}catch(_){}
-      setTimeout(function(){try{hideLoading();}catch(_){}window.__suOpening=false;open();},800);});
+      try{document.body.classList.add('bps-logout-card');window.bpsPlayActionAnimation('Opening registration',{loadOnly:true,label:'Opening registration…',ms:800});}catch(_){}
+      setTimeout(function(){window.__suOpening=false;open();setTimeout(function(){document.body.classList.remove('bps-logout-card');},400);},800);});
+    var hv=$('suHaveAccount');if(hv)hv.addEventListener('click',haveAccount);
     $('suClose').addEventListener('click',close);
     $('suForm').addEventListener('submit',submit);
     ['suPassword','suConfirm','suLicense'].concat(Object.keys(SCHOOL_IDS)).forEach(function(i){$(i).addEventListener('input',validate);});
@@ -30961,5 +31014,21 @@ body.dark-mode #globalActionToast.toast-success,body.dark-mode .toast.toast-succ
   document.addEventListener('mousedown',function(e){ var h=e.target.closest&&e.target.closest('.erp-hscroll'); if(h) d={h:h,x:e.pageX,l:h.scrollLeft,m:false}; });
   document.addEventListener('mousemove',function(e){ if(!d) return; var dx=e.pageX-d.x; if(Math.abs(dx)>5) d.m=true; if(d.m) d.h.scrollLeft=d.l-dx; });
   document.addEventListener('mouseup',function(){ if(d&&d.m){ var h=d.h; h.addEventListener('click',function(ev){ev.stopPropagation();ev.preventDefault();},{capture:true,once:true}); } d=null; });
+})();
+</script>
+<script id="erp-account-mirror">
+/* Keeps the login (user + password) inside the Google Drive data file, so "Already have an account?" can restore it on any device. */
+(function(){
+  try{ERP_BACKUP_SKIP_KEYS.add('bps_account_backup');}catch(e){}
+  function mirror(){
+    try{
+      var D=window.erpDrive; if(!D||!D.isLoaded()) return;
+      var u=DB.get('bps_username',''), p=DB.get('bps_password','');
+      if(!u||!p) return;
+      var c=DB.get('bps_account_backup',null);
+      if(!c||c.u!==u||c.p!==p) DB.set('bps_account_backup',{u:u,p:p});
+    }catch(e){}
+  }
+  setTimeout(mirror,1500); setInterval(mirror,4000);
 })();
 </script>
