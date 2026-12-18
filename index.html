@@ -25375,6 +25375,21 @@ html.erp-dark body #signupOverlay .su-have{color:#9db4d1;}
 html.erp-dark body #signupOverlay .su-have a{color:#7fb0ff;}
 @media(max-width:768px){html body #signupOverlay .su-have{margin-top:12px;}}
 </style>
+<style id="signup-locked-style">
+html body #signupOverlay.su-locked input:disabled{background:#eef2f7 !important;color:#7b8794 !important;-webkit-text-fill-color:#7b8794 !important;opacity:1 !important;cursor:not-allowed !important;border-color:#d9e1ea !important;}
+html body #signupOverlay.su-locked .su-eye:disabled{opacity:.4;cursor:not-allowed;}
+html body #signupOverlay.su-locked .su-btn:disabled{opacity:.55;cursor:not-allowed;}
+html.erp-dark body #signupOverlay.su-locked input:disabled{background:#1b2740 !important;color:#8a97ab !important;-webkit-text-fill-color:#8a97ab !important;border-color:#2c3a5a !important;}
+#suInfoPop{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.35);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);}
+#suInfoPop.show{display:flex;}
+#suInfoPop .su-info-card{width:100%;max-width:340px;background:#fff;color:#0f172a;border-radius:16px;padding:24px 22px;text-align:center;box-shadow:0 18px 50px rgba(15,23,42,.25);}
+#suInfoPop .su-info-ico{font-size:2.2rem;color:#16a34a;margin-bottom:6px;}
+#suInfoPop h4{margin:0 0 6px;font-size:1.1rem;font-weight:800;}
+#suInfoPop p{margin:0 0 16px;font-size:.9rem;line-height:1.5;color:#475569;overflow-wrap:anywhere;}
+#suInfoPop .su-btn{width:100%;}
+html.erp-dark #suInfoPop .su-info-card{background:#16213a;color:#e5ebf5;}
+html.erp-dark #suInfoPop p{color:#9db4d1;}
+</style>
 <style id="signup-fade-out">
 html body #signupOverlay.active.closing{animation:suFadeOut .45s ease forwards !important;pointer-events:none;}
 html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease forwards !important;}
@@ -25473,8 +25488,8 @@ html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease f
     var lic=lk?checkLicense(lk):null;
     hint('suLicenseHint', lic?(lic.error||LICENSE_TYPES[lic.key.type].name+' license key accepted.'):'', lic?(lic.error?'err':'ok'):'');
     var ok=!scErr&&!pwErr&&cf===pw&&!!lic&&!lic.error;
-    $('suSubmit').disabled=!ok||busy;
-    return ok;
+    $('suSubmit').disabled=!ok||busy||!!registered();
+    return ok&&!registered();
   }
   function setBusy(on){busy=on;$('suClose').disabled=on;['suPassword','suConfirm','suLicense'].concat(Object.keys(SCHOOL_IDS)).forEach(function(i){$(i).readOnly=on;});validate();}
   function open(){
@@ -25483,11 +25498,28 @@ html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease f
     try{var sd=DB.getSchoolDetails()||{};var df=/^(smart school management system)$/i.test(sd.name||'')?{}:sd;
       Object.keys(SCHOOL_IDS).forEach(function(id){var k=SCHOOL_IDS[id];$(id).value=(df[k]||(k==='session'?sd.session:'')||'');});}catch(e){}
     msg(registered()?'Registered account: '+registered():'');
-    setBusy(false);
+    setBusy(false);lockIfRegistered();
     clearTimeout(fadeTimer);$('signupOverlay').classList.remove('closing');
     $('signupOverlay').classList.add('active');
     window.gdPreload(); /* load Google script early so the account window is not blocked */
     setTimeout(function(){if(!$('signupOverlay').contains(document.activeElement))$('suSchoolName').focus();},50);
+  }
+  function lockIfRegistered(){
+    var on=!!registered(), o=$('signupOverlay');
+    o.classList.toggle('su-locked',on);
+    ['suPassword','suConfirm','suLicense'].concat(Object.keys(SCHOOL_IDS)).forEach(function(i){$(i).disabled=on;});
+    o.querySelectorAll('[data-eye]').forEach(function(b){b.disabled=on;});
+    if(on)$('suSubmit').disabled=true;
+  }
+  function infoPop(text){
+    var p=$('suInfoPop');
+    if(!p){
+      p=document.createElement('div');p.id='suInfoPop';p.setAttribute('role','alertdialog');
+      p.innerHTML='<div class="su-info-card"><div class="su-info-ico"><i class="fa-solid fa-circle-check"></i></div><h4>Already Registered</h4><p></p><button type="button" class="su-btn" id="suInfoOk">OK</button></div>';
+      $('signupOverlay').appendChild(p);
+      $('suInfoOk').addEventListener('click',function(){p.classList.remove('show');});
+    }
+    p.querySelector('p').textContent=text;p.classList.add('show');
   }
   function close(){if(busy||pending)return;fadeOut();}
   var fadeTimer=0;
@@ -25582,6 +25614,7 @@ html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease f
   function haveAccount(e){
     e.preventDefault();
     if(busy||haveBusy)return;
+    if(registered()){infoPop('You have already registered'+(registered()?' with '+registered():'')+'.');return;}
     var D=window.erpDrive;
     if(!D){msg('Google Drive is not available.',true);return;}
     haveBusy=true;setBusy(true);msg('Opening your Google account…');
