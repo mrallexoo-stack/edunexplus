@@ -3931,6 +3931,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
         <button class="sidebar-btn" data-tab="timetable-setup"><span class="icon-wrapper"><i class="fa-solid fa-calendar-days"></i></span><span class="nav-label">Timetable Setup</span></button>
         <button class="sidebar-btn" data-tab="holiday-setup"><span class="icon-wrapper"><i class="fa-solid fa-umbrella-beach"></i></span><span class="nav-label">Holiday Setup</span></button>
         <button class="sidebar-btn" data-tab="transport-setup"><span class="icon-wrapper"><i class="fa-solid fa-bus-simple"></i></span><span class="nav-label">Transport Setup</span></button>
+        <button class="sidebar-btn" data-tab="dress-stock"><span class="icon-wrapper"><i class="fa-solid fa-shirt"></i></span><span class="nav-label">Dresses &amp; Stock</span></button>
         <button class="sidebar-btn" data-tab="download-print"><span class="icon-wrapper"><i class="fa-solid fa-print"></i></span><span class="nav-label">Download &amp; Print</span></button>
         <div class="sidebar-section-label">System</div>
         <button class="sidebar-btn" data-tab="user-password"><span class="icon-wrapper"><i class="fa-solid fa-user-lock"></i></span><span class="nav-label">Users &amp; Password</span></button>
@@ -4823,6 +4824,22 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                 </div>
             </div>
 
+            <div id="tab-dress-stock" class="tab-content">
+                <div class="glass-card" style="padding:24px;margin-bottom:20px;">
+                    <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;"><div class="page-header-text"><h2><i class="fa-solid fa-shirt"></i> Dresses &amp; Stock</h2><p>Keep the stock of ID cards, dresses and upper track suits, number-wise.</p></div><span id="dsTotalBadge" class="student-count-badge total">Total Stock: 0</span></div>
+                </div>
+                <div class="glass-card" style="padding:20px;">
+                    <div class="exam-sub-tabs" id="dsTabs" role="tablist" aria-label="Stock sections">
+                        <button type="button" class="exam-sub-tab active" data-ds="idcard">ID Card</button>
+                        <button type="button" class="exam-sub-tab" data-ds="dress">Dress</button>
+                        <button type="button" class="exam-sub-tab" data-ds="tracksuit">Upper Track Suit</button>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;"><h3 id="dsHeading" style="margin:0;">ID Card Stock</h3><span id="dsMenu"></span></div>
+                    <table><thead><tr><th>No.</th><th id="dsNumHead">Number / Size</th><th>Quantity</th><th style="text-align:center;">Actions</th></tr></thead><tbody id="dsBody"></tbody></table>
+                    <p id="dsEmpty" style="display:none;text-align:center;color:var(--text-secondary);padding:22px 0 6px;font-size:.85rem;">No stock added yet. Use the ⋯ menu above to add stock.</p>
+                </div>
+            </div>
+
             <div id="tab-download-print" class="tab-content">
                 <div class="glass-card" style="padding:24px;margin-bottom:20px;">
                     <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
@@ -5133,6 +5150,18 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
             <button type="button" class="btn btn-success" onclick="cancelStudentAddConfirmation()" style="min-width:110px;">Edit</button>
             <button type="button" class="btn btn-primary" onclick="confirmStudentAdd()" style="min-width:110px;"><i class="fa-solid fa-check"></i> Add</button>
         </div>
+    </div>
+</div>
+
+<div id="dsStockModal" class="modal">
+    <div class="modal-content" style="max-width:460px;width:calc(100% - 28px);">
+        <div class="modal-header"><h3 id="dsModalTitle"><i class="fa-solid fa-boxes-stacked"></i> Add Stock</h3><button class="modal-close" type="button" onclick="closeModal('dsStockModal', true)">&times;</button></div>
+        <form id="dsForm" onsubmit="dsSave(event)" style="padding:18px;" autocomplete="off">
+            <input type="hidden" id="dsEditId">
+            <div class="form-group"><label class="required" id="dsNumLabel">Number / Size</label><input id="dsNum" required maxlength="20" placeholder="e.g. 26"></div>
+            <div class="form-group"><label class="required">Quantity</label><input id="dsQty" type="number" min="0" step="1" required placeholder="e.g. 25"><small id="dsQtyHint" style="color:var(--text-secondary);">Adding the same number again adds to its existing quantity.</small></div>
+            <div class="modal-footer"><button type="button" class="btn btn-gray" onclick="closeModal('dsStockModal', true)">Cancel</button><button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Stock</button></div>
+        </form>
     </div>
 </div>
 
@@ -31069,5 +31098,60 @@ body.dark-mode #globalActionToast.toast-success,body.dark-mode .toast.toast-succ
     }catch(e){}
   }
   setTimeout(mirror,1500); setInterval(mirror,4000);
+})();
+</script>
+<script id="erp-dress-stock">
+(function(){
+  var KEY='bps_dress_stock', SECS={idcard:'ID Card',dress:'Dress',tracksuit:'Upper Track Suit'}, cur='idcard';
+  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function load(){var d=DB.get(KEY,null);if(!d||typeof d!=='object')d={};Object.keys(SECS).forEach(function(k){if(!Array.isArray(d[k]))d[k]=[];});return d;}
+  function save(d){DB.set(KEY,d);}
+  function sorted(a){return a.slice().sort(function(x,y){return String(x.num).localeCompare(String(y.num),'en',{numeric:true,sensitivity:'base'});});}
+  function sum(a){return a.reduce(function(t,r){return t+(Number(r.qty)||0);},0);}
+  function render(){
+    var d=load(), rows=sorted(d[cur]);
+    document.querySelectorAll('#dsTabs .exam-sub-tab').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-ds')===cur);});
+    document.getElementById('dsHeading').textContent=SECS[cur]+' Stock';
+    document.getElementById('dsMenu').innerHTML=bpsActionMenu([{icon:'fa-solid fa-plus',label:'Add Stock',call:'dsOpen()'}]);
+    document.getElementById('dsTotalBadge').textContent='Total Stock: '+sum(d[cur]);
+    document.getElementById('dsEmpty').style.display=rows.length?'none':'';
+    document.getElementById('dsBody').innerHTML=rows.map(function(r,i){
+      var q=Number(r.qty)||0;
+      return '<tr><td>'+(i+1)+'</td><td><strong>'+esc(r.num)+'</strong></td><td>'+q+(q===0?' <span style="color:#dc2626;font-size:.74rem;font-weight:700;">Out of stock</span>':'')+'</td><td style="text-align:center;">'+bpsRowMenu("dsEdit('"+r.id+"')",null,"dsDelete('"+r.id+"')")+'</td></tr>';}).join('');
+  }
+  window.dsOpen=function(id){
+    var d=load(), r=id?d[cur].find(function(x){return x.id===id;}):null;
+    document.getElementById('dsEditId').value=r?r.id:'';
+    document.getElementById('dsNum').value=r?r.num:'';
+    document.getElementById('dsQty').value=r?r.qty:'';
+    document.getElementById('dsModalTitle').innerHTML='<i class="fa-solid fa-boxes-stacked"></i> '+(r?'Edit ':'Add ')+SECS[cur]+' Stock';
+    document.getElementById('dsQtyHint').style.display=r?'none':'';
+    document.getElementById('dsStockModal').classList.add('active');
+    setTimeout(function(){document.getElementById('dsNum').focus();},80);
+  };
+  window.dsEdit=function(id){dsOpen(id);};
+  window.dsDelete=function(id){
+    showConfirm('Delete Stock','Delete this stock entry?',function(){
+      var d=load();d[cur]=d[cur].filter(function(x){return x.id!==id;});save(d);render();showToast('Stock entry deleted.','success');});
+  };
+  window.dsSave=function(e){
+    e.preventDefault();
+    var id=document.getElementById('dsEditId').value, num=document.getElementById('dsNum').value.trim(), qty=parseInt(document.getElementById('dsQty').value,10);
+    if(!num||isNaN(qty)||qty<0){showToast('Enter a valid number and quantity.','error');return;}
+    var d=load(), list=d[cur], same=list.find(function(x){return String(x.num).toLowerCase()===num.toLowerCase()&&x.id!==id;});
+    if(id){
+      var r=list.find(function(x){return x.id===id;});if(!r)return;
+      if(same){same.qty=(Number(same.qty)||0)+qty;d[cur]=list.filter(function(x){return x.id!==id;});}
+      else{r.num=num;r.qty=qty;}
+    }else if(same){same.qty=(Number(same.qty)||0)+qty;}
+    else list.push({id:'ds'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),num:num,qty:qty});
+    save(d);closeModal('dsStockModal',true);render();showToast('Stock saved.','success');
+  };
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#dsTabs .exam-sub-tab');if(b){cur=b.getAttribute('data-ds');render();}});
+  var orig=window.switchTab;
+  if(typeof orig==='function'&&!orig.__ds){
+    var w=function(id){var r=orig.apply(this,arguments);if(id==='dress-stock'){try{render();}catch(x){console.error(x);}}return r;};
+    Object.keys(orig).forEach(function(k){w[k]=orig[k];});w.__ds=1;window.switchTab=w;
+  }
 })();
 </script>
