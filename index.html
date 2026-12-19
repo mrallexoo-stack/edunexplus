@@ -3503,7 +3503,6 @@ html body #appScreen #tab-dash .quick-action-section,
 html body #appScreen #tab-fees .fee-counter-layout > div,
 html body #appScreen #tab-fees > .glass-card,
 html body #appScreen #feeRecentSection:not(.bps-list-open){animation:none!important;transform:none!important}
-html body.bps-wait #sidebar,html body.bps-wait #appScreen #tab-dash{opacity:0!important}
 @media (prefers-reduced-motion:reduce){html body.bps-enter #sidebar{animation:none!important}}
 </style>
 <style id="bps-timetable-heads">
@@ -3703,19 +3702,6 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
     function queue(){ if(!queued){queued=true;requestAnimationFrame(scan);} }
     /* पहली बार: लोडिंग हटने के बाद साइडबार और लिस्ट साथ खुलें */
     /* पहली बार ERP खुलने पर */
-    /* लॉगिन के बाद साइडबार और होम स्क्रीन: लिस्ट वाला ही एनिमेशन (ऊपर उठकर फ़ेड-इन, अंदर के हिस्से हल्के अंतर से) */
-    function playEntry(){
-      if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-      [document.getElementById('sidebar'),document.getElementById('tab-dash')].forEach(function(el){
-        if(!el||!el.animate)return;
-        el.animate([{opacity:0,transform:'translate3d(0,22px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],
-          {duration:OPEN_MS,easing:EASE,fill:'backwards'});
-        var kids=el.id==='sidebar'?el.querySelectorAll('.sidebar-btn'):el.children;
-        Array.prototype.slice.call(kids,0,9).forEach(function(k,i){
-          k.animate([{opacity:0},{opacity:1}],{duration:OPEN_MS-300,easing:'ease-out',delay:i*30,fill:'backwards'});
-        });
-      });
-    }
     function enter(){
       var shown=!app.classList.contains('hidden'); if(shown===appShown)return; appShown=shown;
       var b=document.body, start=Date.now(); b.classList.remove('bps-wait','bps-enter'); played=new Set();
@@ -3725,7 +3711,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
         if(!appShown)return;
         var o=document.getElementById('loadingOverlay'), c=o&&getComputedStyle(o);
         if(c&&c.display!=='none'&&c.visibility!=='hidden'&&c.opacity!=='0'&&Date.now()-start<8000){setTimeout(go,100);return;}
-        b.classList.remove('bps-wait'); b.classList.add('bps-enter'); playEntry();
+        b.classList.remove('bps-wait'); b.classList.add('bps-enter');
         setTimeout(function(){b.classList.remove('bps-enter');},1400);
         waiting=false; queue();
       })();
