@@ -4830,12 +4830,12 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                 </div>
                 <div class="glass-card" style="padding:20px;">
                     <div class="exam-sub-tabs" id="dsTabs" role="tablist" aria-label="Stock sections">
-                        <button type="button" class="exam-sub-tab active" data-ds="idcard">ID Card</button>
-                        <button type="button" class="exam-sub-tab" data-ds="dress">Dress</button>
-                        <button type="button" class="exam-sub-tab" data-ds="tracksuit">Upper Track Suit</button>
+                        <button type="button" class="exam-sub-tab active" data-ds="idcard"><i class="fa-solid fa-id-card"></i> ID Card</button>
+                        <button type="button" class="exam-sub-tab" data-ds="dress"><i class="fa-solid fa-shirt"></i> Dress</button>
+                        <button type="button" class="exam-sub-tab" data-ds="tracksuit"><svg class="ds-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3 3 6l-1 6 3 1v8h14v-8l3-1-1-6-6-3"/><path d="M9 3c.4 1.7 1.5 2.5 3 2.5S14.6 4.7 15 3"/><path d="M12 5.5V21M10 9h4"/></svg> Upper Track Suit</button>
                     </div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;"><h3 id="dsHeading" style="margin:0;">ID Card Stock</h3><span id="dsMenu"></span></div>
-                    <table><thead><tr><th>No.</th><th id="dsNumHead">Number / Size</th><th>Quantity</th><th style="text-align:center;">Actions</th></tr></thead><tbody id="dsBody"></tbody></table>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;"><h3 id="dsHeading" style="margin:0;display:flex;align-items:center;gap:10px;font-weight:800;"><i class="fa-solid fa-id-card"></i> <strong>ID Card Stock</strong></h3><span style="display:inline-flex;align-items:center;gap:10px;"><button type="button" class="btn ds-log-btn" id="dsLogBtn" onclick="dsShowLog()"><i class="fa-solid fa-clipboard-list"></i> <span>Issued Students</span></button><span id="dsMenu"></span></span></div>
+                    <table><thead><tr><th>No.</th><th id="dsNumHead">Number / Size</th><th>Quantity</th><th>Available</th><th style="text-align:center;">Actions</th></tr></thead><tbody id="dsBody"></tbody></table>
                     <p id="dsEmpty" style="display:none;text-align:center;color:var(--text-secondary);padding:22px 0 6px;font-size:.85rem;">No stock added yet. Use the ⋯ menu above to add stock.</p>
                 </div>
             </div>
@@ -5162,6 +5162,31 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
             <div class="form-group"><label class="required">Quantity</label><input id="dsQty" type="number" min="0" step="1" required placeholder="e.g. 25"><small id="dsQtyHint" style="color:var(--text-secondary);">Adding the same number again adds to its existing quantity.</small></div>
             <div class="modal-footer"><button type="button" class="btn btn-gray" onclick="closeModal('dsStockModal', true)">Cancel</button><button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Stock</button></div>
         </form>
+    </div>
+</div>
+
+<div id="dsIssueModal" class="modal">
+    <div class="modal-content" style="max-width:480px;width:calc(100% - 28px);">
+        <div class="modal-header"><h3 id="dsIssueTitle"><i class="fa-solid fa-hand-holding"></i> Issue Stock</h3><button class="modal-close" type="button" onclick="closeModal('dsIssueModal', true)">&times;</button></div>
+        <form onsubmit="dsIssueSave(event)" style="padding:18px;" autocomplete="off">
+            <input type="hidden" id="dsIssueId"><input type="hidden" id="dsIssueStu">
+            <div class="form-group"><label class="required">Select Class</label><select id="dsIssueClass" onchange="dsIssueClassChange()"></select></div>
+            <div class="form-group" id="dsIssueStuWrap" style="display:none;"><label class="required">Select Student</label><div id="dsIssueStuList" class="ds-stu-list"></div></div>
+            <div class="form-group" id="dsIssueQtyWrap" style="display:none;"><label class="required">Quantity</label>
+                <div class="ds-stepper"><button type="button" id="dsMinus" aria-label="Decrease" onclick="dsStep(-1)"><i class="fa-solid fa-minus"></i></button><input id="dsIssueQty" type="text" value="1" readonly inputmode="none" tabindex="-1" aria-label="Quantity"><button type="button" id="dsPlus" aria-label="Increase" onclick="dsStep(1)"><i class="fa-solid fa-plus"></i></button></div>
+                <small id="dsIssueHint" style="color:var(--text-secondary);display:block;margin-top:6px;"></small></div>
+            <div class="modal-footer"><button type="button" class="btn btn-gray" onclick="closeModal('dsIssueModal', true)">Cancel</button><button type="submit" class="btn btn-primary" id="dsIssueBtn" disabled><i class="fa-solid fa-check"></i> Issue</button></div>
+        </form>
+    </div>
+</div>
+
+<div id="dsLogModal" class="modal">
+    <div class="modal-content" style="max-width:760px;width:calc(100% - 28px);">
+        <div class="modal-header"><h3 id="dsLogTitle"><i class="fa-solid fa-clipboard-list"></i> Issued Students</h3><button class="modal-close" type="button" onclick="closeModal('dsLogModal', true)">&times;</button></div>
+        <div style="padding:16px 18px 20px;overflow-x:auto;">
+            <table><thead><tr><th>No.</th><th>Student</th><th>Class</th><th>Number / Size</th><th>Qty</th><th>Date</th><th style="text-align:center;">Action</th></tr></thead><tbody id="dsLogBody"></tbody></table>
+            <p id="dsLogEmpty" style="display:none;text-align:center;color:var(--text-secondary);padding:20px 0 4px;font-size:.85rem;">Nothing has been issued yet.</p>
+        </div>
     </div>
 </div>
 
@@ -31100,24 +31125,50 @@ body.dark-mode #globalActionToast.toast-success,body.dark-mode .toast.toast-succ
   setTimeout(mirror,1500); setInterval(mirror,4000);
 })();
 </script>
+<style id="erp-dress-stock-style">
+#dsHeading{color:var(--text-primary);font-size:1.1rem;}
+#dsHeading>i,#dsHeading>.ds-ico{color:var(--primary);font-size:1.25rem;}
+#dsTabs .exam-sub-tab{display:inline-flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap;}
+#dsTabs .ds-ico{width:1.05em;height:1.05em;flex:0 0 auto;}
+</style>
+<style id="erp-dress-stock-style2">
+#dsIssueModal select{width:100%;}
+.ds-stu-list{max-height:210px;overflow-y:auto;border:1px solid var(--border-strong);border-radius:10px;background:var(--card-bg);}
+.ds-stu{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;padding:9px 12px;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text-primary);cursor:pointer;font:inherit;}
+.ds-stu:last-child{border-bottom:0;}
+.ds-stu:hover{background:var(--primary-light);}
+.ds-stu.on{background:var(--primary);color:#fff;}
+.ds-stu .ds-stu-n{font-weight:700;font-size:.88rem;}
+.ds-stu small{font-size:.72rem;color:var(--text-secondary);}
+.ds-stu.on small{color:rgba(255,255,255,.85);}
+.ds-stepper{width:max-content !important;max-width:100%;display:inline-flex !important;align-items:center;border:1px solid var(--border-strong);border-radius:12px;overflow:hidden;background:var(--card-bg);}
+.ds-stepper button{width:46px;height:44px;border:0;background:var(--primary-light);color:var(--primary);font-size:1rem;cursor:pointer;}
+.ds-stepper button:disabled{opacity:.35;cursor:not-allowed;}
+.ds-stepper input{width:64px;height:44px;border:0!important;text-align:center;font-size:1.1rem;font-weight:800;background:transparent!important;box-shadow:none!important;caret-color:transparent;pointer-events:none;}
+.ds-log-btn{white-space:nowrap;}
+.ds-ret{padding:6px 12px;font-size:.78rem;}
+@media(max-width:560px){.ds-log-btn span{display:none;}}
+</style>
 <script id="erp-dress-stock">
 (function(){
-  var KEY='bps_dress_stock', SECS={idcard:'ID Card',dress:'Dress',tracksuit:'Upper Track Suit'}, cur='idcard';
+  var KEY='bps_dress_stock', SECS={idcard:'ID Card',dress:'Dress',tracksuit:'Upper Track Suit'}, cur='idcard', ICONS={idcard:'<i class="fa-solid fa-id-card"></i>',dress:'<i class="fa-solid fa-shirt"></i>',tracksuit:'<svg class="ds-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3 3 6l-1 6 3 1v8h14v-8l3-1-1-6-6-3"/><path d="M9 3c.4 1.7 1.5 2.5 3 2.5S14.6 4.7 15 3"/><path d="M12 5.5V21M10 9h4"/></svg>'};
   function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function load(){var d=DB.get(KEY,null);if(!d||typeof d!=='object')d={};Object.keys(SECS).forEach(function(k){if(!Array.isArray(d[k]))d[k]=[];});return d;}
   function save(d){DB.set(KEY,d);}
   function sorted(a){return a.slice().sort(function(x,y){return String(x.num).localeCompare(String(y.num),'en',{numeric:true,sensitivity:'base'});});}
   function sum(a){return a.reduce(function(t,r){return t+(Number(r.qty)||0);},0);}
+  function avail(r){return Math.max(0,(Number(r.qty)||0)-(Number(r.issued)||0));}
+  function sumAv(a){return a.reduce(function(t,r){return t+avail(r);},0);}
   function render(){
     var d=load(), rows=sorted(d[cur]);
     document.querySelectorAll('#dsTabs .exam-sub-tab').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-ds')===cur);});
-    document.getElementById('dsHeading').textContent=SECS[cur]+' Stock';
+    document.getElementById('dsHeading').innerHTML=ICONS[cur]+' <strong>'+SECS[cur]+' Stock</strong>';
     document.getElementById('dsMenu').innerHTML=bpsActionMenu([{icon:'fa-solid fa-plus',label:'Add Stock',call:'dsOpen()'}]);
-    document.getElementById('dsTotalBadge').textContent='Total Stock: '+sum(d[cur]);
+    document.getElementById('dsTotalBadge').textContent='Total Stock: '+sum(d[cur])+'  ·  Available: '+sumAv(d[cur]);
     document.getElementById('dsEmpty').style.display=rows.length?'none':'';
     document.getElementById('dsBody').innerHTML=rows.map(function(r,i){
-      var q=Number(r.qty)||0;
-      return '<tr><td>'+(i+1)+'</td><td><strong>'+esc(r.num)+'</strong></td><td>'+q+(q===0?' <span style="color:#dc2626;font-size:.74rem;font-weight:700;">Out of stock</span>':'')+'</td><td style="text-align:center;">'+bpsRowMenu("dsEdit('"+r.id+"')",null,"dsDelete('"+r.id+"')")+'</td></tr>';}).join('');
+      var q=Number(r.qty)||0, a=avail(r);
+      return '<tr><td>'+(i+1)+'</td><td><strong>'+esc(r.num)+'</strong></td><td>'+q+'</td><td><strong style="color:'+(a===0?'#dc2626':'#16a34a')+';">'+a+'</strong>'+(a===0?' <span style="color:#dc2626;font-size:.74rem;font-weight:700;">Out of stock</span>':'')+'</td><td style="text-align:center;">'+bpsRowMenu("dsEdit('"+r.id+"')",null,"dsDelete('"+r.id+"')",[{icon:'fa-solid fa-hand-holding',label:'Issue Stock',call:"dsIssue('"+r.id+"')"}])+'</td></tr>';}).join('');
   }
   window.dsOpen=function(id){
     var d=load(), r=id?d[cur].find(function(x){return x.id===id;}):null;
@@ -31131,8 +31182,76 @@ body.dark-mode #globalActionToast.toast-success,body.dark-mode .toast.toast-succ
   };
   window.dsEdit=function(id){dsOpen(id);};
   window.dsDelete=function(id){
-    showConfirm('Delete Stock','Delete this stock entry?',function(){
-      var d=load();d[cur]=d[cur].filter(function(x){return x.id!==id;});save(d);render();showToast('Stock entry deleted.','success');});
+    showConfirm('Delete Stock','Delete this stock entry? Its issue records are removed too.',function(){
+      var d=load();d[cur]=d[cur].filter(function(x){return x.id!==id;});d.logs[cur]=logs(d,cur).filter(function(q){return q.stockId!==id;});save(d);render();showToast('Stock entry deleted.','success');});
+  };
+  function logs(d,k){if(!d.logs||typeof d.logs!=='object')d.logs={};if(!Array.isArray(d.logs[k]))d.logs[k]=[];return d.logs[k];}
+  var MAXQ=5, qtyNow=1, qtyMax=1;
+  function classList(){
+    var arr=[];try{arr=DB.getStudents()||[];}catch(e){}
+    var set={};arr.forEach(function(x){var c=String(x.class||'').trim();if(c)set[c]=1;});
+    var order=(typeof CLASS_ORDER!=='undefined')?CLASS_ORDER:[];
+    return Object.keys(set).sort(function(a,b){var i=order.indexOf(a),j=order.indexOf(b);if(i<0&&j<0)return a.localeCompare(b,'en',{numeric:true});if(i<0)return 1;if(j<0)return -1;return i-j;});
+  }
+  function syncStep(){
+    document.getElementById('dsIssueQty').value=qtyNow;
+    document.getElementById('dsMinus').disabled=qtyNow<=1;
+    document.getElementById('dsPlus').disabled=qtyNow>=qtyMax;
+  }
+  window.dsStep=function(n){var v=qtyNow+n;if(v<1||v>qtyMax)return;qtyNow=v;syncStep();};
+  window.dsIssue=function(id){
+    var d=load(), r=d[cur].find(function(x){return x.id===id;});if(!r)return;
+    if(avail(r)<1){showToast('This stock is not available.','error');return;}
+    var cl=classList();
+    if(!cl.length){showToast('No students found. Add students first.','error');return;}
+    document.getElementById('dsIssueId').value=id;document.getElementById('dsIssueStu').value='';
+    document.getElementById('dsIssueTitle').innerHTML='<i class="fa-solid fa-hand-holding"></i> Issue '+esc(SECS[cur])+' — '+esc(r.num);
+    var sel=document.getElementById('dsIssueClass');
+    sel.innerHTML='<option value="">Select class</option>'+cl.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>';}).join('');
+    document.getElementById('dsIssueStuWrap').style.display='none';document.getElementById('dsIssueQtyWrap').style.display='none';
+    document.getElementById('dsIssueBtn').disabled=true;
+    qtyMax=Math.min(MAXQ,avail(r));qtyNow=1;syncStep();
+    document.getElementById('dsIssueHint').textContent='Available: '+avail(r)+' · Maximum '+qtyMax+' at a time';
+    document.getElementById('dsIssueModal').classList.add('active');
+  };
+  window.dsIssueClassChange=function(){
+    var c=document.getElementById('dsIssueClass').value, wrap=document.getElementById('dsIssueStuWrap'), box=document.getElementById('dsIssueStuList');
+    document.getElementById('dsIssueStu').value='';document.getElementById('dsIssueQtyWrap').style.display='none';document.getElementById('dsIssueBtn').disabled=true;
+    if(!c){wrap.style.display='none';return;}
+    var arr=(DB.getStudents()||[]).filter(function(x){return String(x.class||'').trim()===c;});
+    box.innerHTML=arr.length?arr.map(function(x){return '<button type="button" class="ds-stu" data-id="'+esc(x.id)+'"><span class="ds-stu-n">'+esc(x.name||'')+'</span><small>'+esc(x.father?('S/D of '+x.father):'')+(x.section?' · Sec '+esc(x.section):'')+'</small></button>';}).join(''):'<p style="margin:10px;color:var(--text-secondary);font-size:.82rem;">No students in this class.</p>';
+    wrap.style.display='';
+  };
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('#dsIssueStuList .ds-stu');if(!b)return;
+    document.querySelectorAll('#dsIssueStuList .ds-stu').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.getElementById('dsIssueStu').value=b.getAttribute('data-id');
+    document.getElementById('dsIssueQtyWrap').style.display='';document.getElementById('dsIssueBtn').disabled=false;
+  });
+  window.dsIssueSave=function(e){
+    e.preventDefault();
+    var id=document.getElementById('dsIssueId').value, sid=document.getElementById('dsIssueStu').value, d=load(), r=d[cur].find(function(x){return x.id===id;});
+    var st=(DB.getStudents()||[]).find(function(x){return String(x.id)===String(sid);});
+    if(!r||!st){showToast('Select class and student.','error');return;}
+    var n=qtyNow;if(n<1||n>MAXQ||n>avail(r)){showToast('Only '+avail(r)+' available.','error');return;}
+    r.issued=(Number(r.issued)||0)+n;
+    logs(d,cur).push({id:'dl'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),stockId:r.id,num:r.num,sid:String(st.id),name:st.name||'',cls:st.class||'',sec:st.section||'',qty:n,date:new Date().toISOString().slice(0,10)});
+    save(d);closeModal('dsIssueModal',true);render();showToast(n+' issued to '+(st.name||'student')+'.','success');
+  };
+  window.dsShowLog=function(){
+    var d=load(), l=logs(d,cur).slice().reverse();
+    document.getElementById('dsLogTitle').innerHTML=ICONS[cur]+' <strong>'+esc(SECS[cur])+' — Issued Students</strong>';
+    document.getElementById('dsLogEmpty').style.display=l.length?'none':'';
+    document.getElementById('dsLogBody').innerHTML=l.map(function(x,i){
+      var dt=x.date?x.date.split('-').reverse().join('-'):'';
+      return '<tr><td>'+(i+1)+'</td><td><strong>'+esc(x.name)+'</strong></td><td>'+esc(x.cls)+(x.sec?' - '+esc(x.sec):'')+'</td><td>'+esc(x.num)+'</td><td>'+x.qty+'</td><td>'+esc(dt)+'</td><td style="text-align:center;"><button type="button" class="btn btn-gray ds-ret" onclick="dsReturn(\''+x.id+'\')"><i class="fa-solid fa-rotate-left"></i> Return</button></td></tr>';}).join('');
+    document.getElementById('dsLogModal').classList.add('active');
+  };
+  window.dsReturn=function(lid){
+    showConfirm('Return Stock','Take this stock back from the student?',function(){
+      var d=load(), L=logs(d,cur), x=L.find(function(q){return q.id===lid;});if(!x)return;
+      var r=d[cur].find(function(q){return q.id===x.stockId;});if(r)r.issued=Math.max(0,(Number(r.issued)||0)-x.qty);
+      d.logs[cur]=L.filter(function(q){return q.id!==lid;});save(d);render();dsShowLog();showToast('Stock returned.','success');});
   };
   window.dsSave=function(e){
     e.preventDefault();
@@ -31141,8 +31260,8 @@ body.dark-mode #globalActionToast.toast-success,body.dark-mode .toast.toast-succ
     var d=load(), list=d[cur], same=list.find(function(x){return String(x.num).toLowerCase()===num.toLowerCase()&&x.id!==id;});
     if(id){
       var r=list.find(function(x){return x.id===id;});if(!r)return;
-      if(same){same.qty=(Number(same.qty)||0)+qty;d[cur]=list.filter(function(x){return x.id!==id;});}
-      else{r.num=num;r.qty=qty;}
+      if(same){same.qty=(Number(same.qty)||0)+qty;same.issued=(Number(same.issued)||0)+(Number(r.issued)||0);logs(d,cur).forEach(function(q){if(q.stockId===id){q.stockId=same.id;}});d[cur]=list.filter(function(x){return x.id!==id;});}
+      else{if(qty<(Number(r.issued)||0)){showToast('Quantity cannot be less than the issued stock ('+(Number(r.issued)||0)+').','error');return;}r.num=num;r.qty=qty;}
     }else if(same){same.qty=(Number(same.qty)||0)+qty;}
     else list.push({id:'ds'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),num:num,qty:qty});
     save(d);closeModal('dsStockModal',true);render();showToast('Stock saved.','success');
