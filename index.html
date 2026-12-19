@@ -3497,12 +3497,13 @@ html body #appScreen .bps-list-wait{opacity:0!important;pointer-events:none!impo
 .bps-list-loader i{width:44px;height:44px;box-sizing:border-box;border-radius:50%;border:4px solid rgba(37,99,235,.18);border-top-color:var(--primary,#2563eb);animation:bpsListSpin .8s linear infinite}
 @keyframes bpsListSpin{to{transform:rotate(360deg)}}
 /* बिना लिस्ट वाली स्क्रीन पर कोई एनिमेशन नहीं */
-html body #appScreen :is(#tab-dash,#tab-fees,#tab-finance,#tab-download-print,#tab-settings,#tab-about),
-html body #appScreen :is(#tab-dash,#tab-fees,#tab-finance,#tab-download-print,#tab-settings,#tab-about).active,
+html body #appScreen .tab-content,
+html body #appScreen .tab-content.active,
 html body #appScreen #tab-dash .quick-action-section,
 html body #appScreen #tab-fees .fee-counter-layout > div,
 html body #appScreen #tab-fees > .glass-card,
 html body #appScreen #feeRecentSection:not(.bps-list-open){animation:none!important;transform:none!important}
+html body.bps-wait #sidebar,html body.bps-wait #appScreen #tab-dash{opacity:0!important}
 @media (prefers-reduced-motion:reduce){html body.bps-enter #sidebar{animation:none!important}}
 </style>
 <style id="bps-timetable-heads">
@@ -3616,14 +3617,14 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
 </script>
 <script id="list-expand-script">
 (function(){
-  var LISTS='.tab-content table,#droppedStudentsList,#issuedCertificateList,#inactiveStaffList,#routeGroupsContainer,#transportSetupRoutesContainer,.marks-class-card,#studentAttGridContainer,[id$="DateSheetList"],[id$="ReexamList"],[id$="DutyArrangementList"],#ttSubjectClassesList,#gdBackupList,#bpsTrashList,#qraLog';
+  var LISTS='.tab-content table,#droppedStudentsList,#issuedCertificateList,#inactiveStaffList,#routeGroupsContainer,#transportSetupRoutesContainer,.marks-class-card,#studentAttGridContainer,[id$="DateSheetList"],[id$="ReexamList"],[id$="DutyArrangementList"],#ttSubjectClassesList,#gdBackupList,#bpsTrashList,#qraLog,[id$="SeatingPlanList"],[id$="AdmitCardList"],[id$="MarksList"],[id$="ResultList"],[id$="AttendanceArrangementList"],[id$="LeftedExamList"],#upUserList,#teacherAttGridContainer,#teacherManagementTableWrapper,#ttAssignGrid,#dsIssueStuList,#tab-download-print .download-print-row';
   var LOAD_MS=700;   /* पहली बार लोडर कितनी देर दिखे, उसके बाद लिस्ट खुले */
   var LABELS={'qr-attendance':'Scans','student-personal':'Students','students':'Students','student-progression':'Students','dropped-students':'Students','student-attendance':'Students',
     'teacher-management':'Staff','inactive-staff':'Staff','teachers-payout':'Staff','tch-attendance':'Staff',
     'expenses':'Expenses','history':'History','transport-student':'Routes','transport-setup':'Routes','user-password':'Users','leaving-certificate':'Certificates',
     'exam-monthly':'Exam List','exam-semi':'Exam List','exam-annual':'Exam List','re-exam':'Exam List','exam-overview':'Exam List'};
   var NO_LOADER={'dash':1,'settings':1,'fees':1};
-  var OPEN_MS=550;   /* लिस्ट कितनी देर में ऊपर उठकर दिखे (हर जगह एक जैसा) */
+  var OPEN_MS=600;   /* लिस्ट कितनी देर में ऊपर उठकर दिखे (हर जगह एक जैसा) */
   function init(){
     var app=document.getElementById('appScreen'); if(!app)return;
     var played=new Set(), queued=false, waiting=false, appShown=false;
@@ -3635,28 +3636,20 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
        cover = पीछे वाला लोडर (लिस्ट आते ही फ़ेड-आउट) */
     var EASE='cubic-bezier(.2,.8,.2,1)';
     function open(el,cover){
-      function done(){
-        if(el._bpsAnims){el._bpsAnims.forEach(function(a){try{a.cancel();}catch(e){}});}
-        el._bpsAnims=null;
-        if(cover)cover.remove();
-      }
-      if(el._bpsAnims)done();
+      function done(){ el._bpsAnims=null; if(cover)cover.remove(); }
       if(window.matchMedia('(prefers-reduced-motion:reduce)').matches||!el.animate){done();return;}
-      var anims=[];
-      anims.push(el.animate(
-        [{opacity:0,transform:'translateY(28px) scale(.985)'},{opacity:1,transform:'none'}],
-        {duration:OPEN_MS,easing:EASE,delay:50,fill:'backwards'}));
+      /* ब्लॉक हल्का ऊपर उठकर फ़ेड-इन (स्केल नहीं, ताकि अंत में टेक्स्ट खिसके/झिलमिलाए नहीं);
+         पंक्तियाँ सिर्फ़ फ़ेड, और सब कुछ ब्लॉक के साथ ही खत्म होता है */
+      var anims=[el.animate(
+        [{opacity:0,transform:'translate3d(0,22px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],
+        {duration:OPEN_MS,easing:EASE,fill:'backwards'})];
       var rows=el.tagName==='TABLE'?el.querySelectorAll('tbody tr'):[];
-      Array.prototype.slice.call(rows,0,12).forEach(function(r,i){
-        anims.push(r.animate(
-          [{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],
-          {duration:500,easing:'ease',delay:120+i*40,fill:'backwards'}));
+      Array.prototype.slice.call(rows,0,9).forEach(function(r,i){
+        anims.push(r.animate([{opacity:0},{opacity:1}],{duration:OPEN_MS-300,easing:'ease-out',delay:i*30,fill:'backwards'}));
       });
       if(cover)cover.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});
       el._bpsAnims=anims;
-      Promise.all(anims.map(function(a){return a.finished;})).then(function(){
-        if(el._bpsAnims===anims)done();
-      },function(){});
+      anims[0].finished.then(done,done);
     }
     var loaded=new Set();   /* जिन फ़ंक्शन की लिस्ट लोड हो चुकी है (लॉगआउट तक) */
     var pending=new Map();  /* tab -> {box,timer} */
@@ -3710,6 +3703,19 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
     function queue(){ if(!queued){queued=true;requestAnimationFrame(scan);} }
     /* पहली बार: लोडिंग हटने के बाद साइडबार और लिस्ट साथ खुलें */
     /* पहली बार ERP खुलने पर */
+    /* लॉगिन के बाद साइडबार और होम स्क्रीन: लिस्ट वाला ही एनिमेशन (ऊपर उठकर फ़ेड-इन, अंदर के हिस्से हल्के अंतर से) */
+    function playEntry(){
+      if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+      [document.getElementById('sidebar'),document.getElementById('tab-dash')].forEach(function(el){
+        if(!el||!el.animate)return;
+        el.animate([{opacity:0,transform:'translate3d(0,22px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],
+          {duration:OPEN_MS,easing:EASE,fill:'backwards'});
+        var kids=el.id==='sidebar'?el.querySelectorAll('.sidebar-btn'):el.children;
+        Array.prototype.slice.call(kids,0,9).forEach(function(k,i){
+          k.animate([{opacity:0},{opacity:1}],{duration:OPEN_MS-300,easing:'ease-out',delay:i*30,fill:'backwards'});
+        });
+      });
+    }
     function enter(){
       var shown=!app.classList.contains('hidden'); if(shown===appShown)return; appShown=shown;
       var b=document.body, start=Date.now(); b.classList.remove('bps-wait','bps-enter'); played=new Set();
@@ -3719,7 +3725,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
         if(!appShown)return;
         var o=document.getElementById('loadingOverlay'), c=o&&getComputedStyle(o);
         if(c&&c.display!=='none'&&c.visibility!=='hidden'&&c.opacity!=='0'&&Date.now()-start<8000){setTimeout(go,100);return;}
-        b.classList.remove('bps-wait'); b.classList.add('bps-enter');
+        b.classList.remove('bps-wait'); b.classList.add('bps-enter'); playEntry();
         setTimeout(function(){b.classList.remove('bps-enter');},1400);
         waiting=false; queue();
       })();
@@ -30789,7 +30795,7 @@ html body :is(#tab-student-personal,#tab-students) .class-selector-wrapper{min-w
 <style id="sidebar-icon-hover-anim-v1">
 @media (prefers-reduced-motion:no-preference){
 html body #sidebar .sidebar-btn .icon-wrapper>*{transform-origin:50% 50%;}
-html body #sidebar .sidebar-btn:hover .icon-wrapper>*,html body #sidebar .sidebar-btn.sbi-tap .icon-wrapper>*{animation:sbi-pop .32s cubic-bezier(.2,.8,.2,1) 1;}
+html body #sidebar .sidebar-btn:hover .icon-wrapper>*,html body #sidebar .sidebar-btn.sbi-tap .icon-wrapper>*{animation:sbi-pop .6s ease-in-out 1;}
 html body.erp-locked #sidebar .sidebar-btn[data-tab]:not([data-tab="about"]):hover .icon-wrapper :is(i,svg,rect),html body.erp-locked #sidebar .sidebar-btn[data-tab]:not([data-tab="about"]).sbi-tap .icon-wrapper :is(i,svg,rect){animation:none!important;}
 @keyframes sbi-pop{0%,100%{transform:none}35%{transform:scale(1.28) rotate(-8deg)}}
 }
