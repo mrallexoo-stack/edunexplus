@@ -30,6 +30,13 @@
   var K_CID = 'bps_gdrive_client_id', K_ST = 'bps_gdrive_state', K_TOK = 'bps_gd_token';
   var DEBOUNCE_MS = 1500;
 
+  /* ===== टेस्टिंग स्विच: HTTPS / Google Drive =====
+     false = फ़ाइल को सीधे क्रोम में (file://) खोलने पर HTTPS/Google Drive की ज़रूरत नहीं; डेटा इसी ब्राउज़र की localStorage में रहेगा।
+     true  = पहले जैसा: ERP सिर्फ़ https वेब-पता से खुलेगा और Google Drive ही मुख्य स्टोरेज रहेगा।
+     (https वाली साइट पर यह स्विच कुछ नहीं बदलता; सिर्फ़ file:// पर असर है।) */
+  var REQUIRE_HTTPS_DRIVE = false;
+  var LOCAL_TEST = !REQUIRE_HTTPS_DRIVE && location.protocol === 'file:';
+
   /* Keys that always stay in the browser (session / login / small UI preferences). Everything else
      (bps_* data and bhartiTimetableSetup_v1) is ERP data -> memory + Google Drive. */
   var LOCAL_ONLY = {};
@@ -39,6 +46,7 @@
     'bps_last_admission_class', 'bps_exp_date_unknown', 'bps_financial_amounts_visible'
   ].forEach(function (k) { LOCAL_ONLY[k] = 1; });
   function isData(k) {
+    if (LOCAL_TEST) return false;   /* टेस्ट मोड: सारा डेटा सीधे localStorage में */
     k = String(k);
     if (k.indexOf('bps_') === 0) return !LOCAL_ONLY[k] && k.indexOf('bps_gdrive') !== 0 && k.indexOf('bps_gd_') !== 0;
     return k === 'bhartiTimetableSetup_v1';
@@ -66,7 +74,7 @@
 
   /* ------------------------------------------------------------------ in-memory data store */
   var mem = new Map(), keysCache = null;
-  var loaded = false, locked = true, dirty = false, saving = false, gen = 0, timer = 0, retryT = 0, savingP = null;
+  var loaded = LOCAL_TEST, locked = !LOCAL_TEST, dirty = false, saving = false, gen = 0, timer = 0, retryT = 0, savingP = null;
   var fileId = '', fileVersion = '', base = { h: {}, ids: {} };
 
   function allKeys() {
@@ -192,6 +200,7 @@
   }
   function requestToken(prompt) {
     return new Promise(function (res, rej) {
+      if (LOCAL_TEST) return res('local-test');
       if (location.protocol === 'file:') return rej(new Error('For Google login, the ERP must be opened from a web address (https).'));
       loadGis().then(function () {
         var hint = prompt === 'select_account' ? undefined : (getState().email || undefined);
@@ -223,6 +232,10 @@
   }
   /* Interactive sign-in (must be called from a click). Same account must be used every time. */
   function signIn(chooseAccount) {
+    if (LOCAL_TEST) { /* टेस्ट मोड: Google साइन-इन के बिना */
+      var rg = ''; try { rg = realLS.getItem('bps_registered_email') || ''; } catch (e) {}
+      var em = rg || getState().email || 'local-test@erp.local'; setState({ connected: true, email: em }); return Promise.resolve(em);
+    }
     return requestToken(chooseAccount ? 'select_account' : '').then(fetchEmail).then(function (email) {
       var s = getState(), reg = ''; try { reg = realLS.getItem('bps_registered_email') || ''; } catch (e) {}
       if (!email) { clearTok(); throw new Error('Could not read your Google account email.'); }
@@ -494,7 +507,8 @@
   }
 
   /* ------------------------------------------------------------------ boot */
-  if (tokOk()) { try { bootLoad(); } catch (e) { console.error('Drive load failed:', e); showGate('error', e); } }
+  if (LOCAL_TEST) { console.info('EduNex ERP: टेस्ट मोड चालू (file://) - Google Drive बंद, डेटा सिर्फ़ इस ब्राउज़र में।'); }
+  else if (tokOk()) { try { bootLoad(); } catch (e) { console.error('Drive load failed:', e); showGate('error', e); } }
   else { /* no Google popup on opening: show the login screen first, connect on Login / Sign up */
     try { realLS.removeItem('bps_loggedIn'); } catch (e) {}
     loadGis().catch(function () {});
@@ -520,6 +534,7 @@
     isLoaded: function () { return loaded; }, load: function () { if (!loaded) bootLoad(); },
     /* look for the ERP data file in this Google Drive WITHOUT creating anything */
     probe: function () {
+      if (LOCAL_TEST) return Promise.resolve(false);
       return (async function () {
         if (!tokOk()) throw authErr();
         var q = encodeURIComponent("name='" + FOLDER + "' and mimeType='application/vnd.google-apps.folder' and trashed=false");
@@ -532,7 +547,7 @@
         return false;
       })();
     }, loadAsync: loadAsync, isData: isData, flush: flush, reconnect: reconnect, signIn: signIn,
-    status: function () { return status; }, onStatus: onStatus, state: getState, clientId: clientId, preload: function () { return loadGis().catch(function () {}); },
+    status: function () { return status; }, onStatus: onStatus, state: getState, clientId: clientId, preload: function () { if (LOCAL_TEST) return Promise.resolve(); return loadGis().catch(function () {}); },
     hasToken: tokOk, fetchRecords: fetchRecords, listFiles: listFiles, friendly: friendly,
     isDirty: function () { return dirty || saving; },
     quota: function () {
@@ -546,6 +561,7 @@
       return n;
     },
     ensureAccount: function (expected) {
+      if (LOCAL_TEST) return Promise.resolve(expected || getState().email || 'local-test@erp.local');
       var go = tokOk() ? fetchEmail() : signIn(false);
       return Promise.resolve(go).then(function (email) {
         email = email || getState().email;
@@ -2769,8 +2785,7 @@ body.erp-modal-open #mainHeader.top-header{
     border:1px solid var(--border) !important;
     border-radius:18px !important;
     padding:22px !important;
-    box-shadow:0 24px 70px rgba(15,23,42,.28) !important;
-    animation:dashboardActionPopupIn .22s cubic-bezier(.2,.7,.2,1) both !important;}
+    box-shadow:0 24px 70px rgba(15,23,42,.28) !important;}
 #expenseModal .modal-content{ max-width:760px !important;}
 @keyframes dashboardActionPopupIn{
     from { opacity:0; transform:translateY(12px) scale(.985); }
@@ -3632,24 +3647,29 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
       var host=el.id?el:el.closest('[id]'); if(!host)return el;
       return host.id+'#'+(host===el?0:Array.prototype.indexOf.call(host.querySelectorAll(el.tagName),el));
     }
-    /* लिस्ट रजिस्टर-फ़ॉर्म की तरह: पूरा ब्लॉक नीचे से ऊपर उठकर फ़ेड-इन, फिर पंक्तियाँ एक-एक करके।
-       cover = पीछे वाला लोडर (लिस्ट आते ही फ़ेड-आउट) */
+    /* हर लिस्ट की हर पंक्ति (रो/कार्ड) एक के बाद एक नीचे से ऊपर उठकर फ़ेड-इन होती है;
+       पूरी लिस्ट पर एनिमेशन नहीं। cover = पीछे वाला लोडर (लिस्ट आते ही फ़ेड-आउट) */
     var EASE='cubic-bezier(.2,.8,.2,1)';
+    function rowsOf(el){
+      var r=el.querySelectorAll('tbody tr, .up-row');
+      if(r.length)return Array.prototype.slice.call(r);
+      var k=[el];
+      for(var n=0;n<3&&k.length===1;n++){
+        k=Array.prototype.filter.call(k[0].children,function(c){return !/^(STYLE|SCRIPT)$/.test(c.tagName);});
+      }
+      return k.length>1?k:[el];
+    }
     function open(el,cover){
-      function done(){ el._bpsAnims=null; if(cover)cover.remove(); }
+      function done(){ if(cover)cover.remove(); }
       if(window.matchMedia('(prefers-reduced-motion:reduce)').matches||!el.animate){done();return;}
-      /* ब्लॉक हल्का ऊपर उठकर फ़ेड-इन (स्केल नहीं, ताकि अंत में टेक्स्ट खिसके/झिलमिलाए नहीं);
-         पंक्तियाँ सिर्फ़ फ़ेड, और सब कुछ ब्लॉक के साथ ही खत्म होता है */
-      var anims=[el.animate(
-        [{opacity:0,transform:'translate3d(0,22px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],
-        {duration:OPEN_MS,easing:EASE,fill:'backwards'})];
-      var rows=el.tagName==='TABLE'?el.querySelectorAll('tbody tr'):[];
-      Array.prototype.slice.call(rows,0,9).forEach(function(r,i){
-        anims.push(r.animate([{opacity:0},{opacity:1}],{duration:OPEN_MS-300,easing:'ease-out',delay:i*30,fill:'backwards'}));
+      if(cover){var f=cover.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});f.finished.then(done,done);}
+      var vh=window.innerHeight, i=0;
+      rowsOf(el).forEach(function(r){
+        if(!r.getClientRects().length||r.getBoundingClientRect().top>vh+80)return;   /* स्क्रीन से बहुत नीचे वाली पंक्तियाँ सीधे दिखें */
+        r.animate([{opacity:0,transform:'translate3d(0,16px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],
+          {duration:450,easing:EASE,delay:Math.min(i,18)*45,fill:'backwards'});
+        i++;
       });
-      if(cover)cover.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});
-      el._bpsAnims=anims;
-      anims[0].finished.then(done,done);
     }
     var loaded=new Set();   /* जिन फ़ंक्शन की लिस्ट लोड हो चुकी है (लॉगआउट तक) */
     var pending=new Map();  /* tab -> {box,timer} */
@@ -3688,7 +3708,8 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
       var live=new Set();
       app.querySelectorAll(LISTS).forEach(function(el){
         if(el.parentElement&&el.parentElement.closest(LISTS))return;
-        if(!el.getClientRects().length||!el.textContent.trim())return;
+        if(!el.getClientRects().length){played.delete(key(el));return;}   /* छिपी हुई लिस्ट: अगली बार दिखने पर फिर एनिमेट होगी */
+        if(!el.textContent.trim())return;
         if(el.tagName==='TABLE'&&!el.querySelector('tbody tr'))return;
         if(isEmpty(el))return;
         var k=key(el), tab=tabOf(el); live.add(tab);
@@ -3696,7 +3717,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
           if(!pending.has(tab))startLoad(tab,el);
           if(!el.classList.contains('bps-list-wait'))el.classList.add('bps-list-wait');
           played.add(k);
-        }else if(!played.has(k)){played.add(k);open(el);}  /* हर लिस्ट का एनिमेशन लॉगिन के बाद सिर्फ़ एक बार */
+        }else if(!played.has(k)){played.add(k);open(el);}  /* लोडर सिर्फ़ पहली बार; एनिमेशन लिस्ट के हर बार दिखने पर */
       });
       Array.from(pending.keys()).forEach(function(t){if(!live.has(t))cancel(t);});
     }
@@ -3706,15 +3727,26 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
     /* लॉगिन के बाद साइडबार और होम स्क्रीन: लिस्ट वाला ही एनिमेशन (ऊपर उठकर फ़ेड-इन, अंदर के हिस्से हल्के अंतर से) */
     function playEntry(){
       if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-      [document.getElementById('sidebar'),document.getElementById('tab-dash')].forEach(function(el){
-        if(!el||!el.animate)return;
+      /* साइडबार: हर फ़ंक्शन (बटन/सेक्शन) लिस्ट की पंक्तियों की तरह एक के बाद एक नीचे से ऊपर उठकर फ़ेड-इन */
+      var sb=document.getElementById('sidebar');
+      if(sb&&sb.animate){
+        var vh=window.innerHeight, i=0;
+        Array.prototype.forEach.call(sb.querySelectorAll('.sidebar-header,.sidebar-section-label,.sidebar-btn'),function(it){
+          if(!it.getClientRects().length||it.getBoundingClientRect().top>vh+80)return;
+          it.animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],
+            {duration:450,easing:EASE,delay:Math.min(i,18)*45,fill:'backwards'});
+          i++;
+        });
+      }
+      /* होम स्क्रीन: वही ऊपर उठकर फ़ेड-इन, अंदर के हिस्से हल्के अंतर से */
+      var el=document.getElementById('tab-dash');
+      if(el&&el.animate){
         el.animate([{opacity:0,transform:'translate3d(0,22px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],
           {duration:OPEN_MS,easing:EASE,fill:'backwards'});
-        var kids=el.id==='sidebar'?el.querySelectorAll('.sidebar-btn'):el.children;
-        Array.prototype.slice.call(kids,0,9).forEach(function(k,i){
+        Array.prototype.slice.call(el.children,0,9).forEach(function(k,i){
           k.animate([{opacity:0},{opacity:1}],{duration:OPEN_MS-300,easing:'ease-out',delay:i*30,fill:'backwards'});
         });
-      });
+      }
     }
     function enter(){
       var shown=!app.classList.contains('hidden'); if(shown===appShown)return; appShown=shown;
@@ -3731,9 +3763,151 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
       })();
     }
     new MutationObserver(function(){enter();queue();}).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
+    /* फ़िल्टर / ड्रॉपडाउन से क्लास-कैटेगरी बदलने पर भी लिस्ट की पंक्तियाँ फ़ंक्शन खुलने वाले एनिमेशन की तरह एक-एक करके ऊपर उठकर दिखें */
+    var FILTER_ID=/(Filter|ClassSelect|CategorySelect)$|^resultClassSelect_/;
+    function isFilterSelect(sel){
+      if(!sel||sel.tagName!=='SELECT')return false;
+      if(sel.closest('table,.modal,.tt-setup-modal,form,#erpGlobalSearchOverlay'))return false;
+      var tab=sel.closest('.tab-content'); if(!tab||!app.contains(tab))return false;
+      return FILTER_ID.test(sel.id||'')||!!sel.closest('.page-header,.payroll-main-header,[id$="ExamTopActions"]');
+    }
+    function playLists(tab){
+      if(!tab.getClientRects().length)return;
+      var tid=tab.id.slice(4);
+      if(!NO_LOADER[tid]&&!loaded.has(tid))return;   /* पहली बार वाला लोडर अपना काम खुद करेगा */
+      Array.prototype.forEach.call(tab.querySelectorAll(LISTS),function(el){
+        if(el.parentElement&&el.parentElement.closest(LISTS))return;
+        if(!el.getClientRects().length||!el.textContent.trim())return;
+        if(el.tagName==='TABLE'&&!el.querySelector('tbody tr'))return;
+        if(isEmpty(el))return;
+        played.add(key(el)); open(el);
+      });
+    }
+    /* फ़िल्टर बदलने पर पेज अपनी लिस्ट की पंक्तियाँ नई क्लास/कैटेगरी की पंक्तियों से बदल देता है (यह पहले से होता है)।
+       जैसे ही नई पंक्तियाँ बनती हैं (ब्राउज़र के स्क्रीन पर कुछ दिखाने से पहले) उन्हीं पर एनिमेशन शुरू हो जाता है,
+       इसलिए कुछ छिपाना नहीं पड़ता और पूरी लिस्ट पहले दिखकर फिर एनिमेट नहीं होती */
+    var animatedRows=new WeakSet();
+    function animateFresh(tab){
+      if(!tab.getClientRects().length)return;
+      var vh=window.innerHeight, i=0;
+      Array.prototype.forEach.call(tab.querySelectorAll(LISTS),function(el){
+        if(el.parentElement&&el.parentElement.closest(LISTS))return;
+        if(!el.getClientRects().length||!el.textContent.trim())return;
+        if(el.tagName==='TABLE'&&!el.querySelector('tbody tr'))return;
+        if(isEmpty(el))return;
+        played.add(key(el));
+        rowsOf(el).forEach(function(r){
+          if(r===el||animatedRows.has(r))return;      /* पुरानी पंक्तियाँ दोबारा नहीं, सिर्फ़ नई */
+          animatedRows.add(r);
+          if(!r.getClientRects().length||r.getBoundingClientRect().top>vh+80)return;
+          r.animate([{opacity:0,transform:'translate3d(0,16px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],
+            {duration:450,easing:EASE,delay:Math.min(i,18)*45,fill:'backwards'});
+          i++;
+        });
+      });
+    }
+    var filterRun=new WeakMap();
+    document.addEventListener('change',function(e){
+      var sel=e.target; if(!isFilterSelect(sel))return;
+      var tab=sel.closest('.tab-content'), tid=tab.id.slice(4);
+      if(!NO_LOADER[tid]&&!loaded.has(tid))return;            /* पहली बार वाला लोडर अपना काम खुद करेगा */
+      if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+      var old=filterRun.get(tab); if(old)old();
+      /* अभी जो पंक्तियाँ दिख रही हैं उन्हें "हो चुकी" मान लें, ताकि सिर्फ़ फ़िल्टर के बाद बनी नई पंक्तियाँ एनिमेट हों */
+      Array.prototype.forEach.call(tab.querySelectorAll(LISTS),function(el){rowsOf(el).forEach(function(r){animatedRows.add(r);});});
+      var mo=new MutationObserver(function(){animateFresh(tab);}), stop;
+      function cancel(){mo.disconnect();clearTimeout(stop);}
+      filterRun.set(tab,cancel);
+      mo.observe(tab,{childList:true,subtree:true});
+      stop=setTimeout(cancel,800);
+    },true);
     enter(); queue();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<script id="list-end-stretch">
+/* हर लिस्ट/पेज के नीचे पहुँचने पर और खींचने पर लिस्ट थोड़ी खिंचती है, छोड़ते ही स्प्रिंग की तरह अपनी जगह लौट आती है */
+(function(){
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  var MAX=35, timer=0, pull=0, target=null, base=null;
+  var root=function(){return document.scrollingElement||document.documentElement;};
+  function pageAtBottom(){var r=root();return Math.ceil(r.scrollTop+window.innerHeight)>=r.scrollHeight-1;}
+  function canScrollDown(e){
+    for(;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){
+      var o=getComputedStyle(e).overflowY;
+      if((o==='auto'||o==='scroll')&&e.scrollHeight>e.clientHeight+1){
+        if(Math.ceil(e.scrollTop+e.clientHeight)<e.scrollHeight-1)return true;
+        var ob=getComputedStyle(e).overscrollBehaviorY; if(ob==='contain'||ob==='none')return false;   /* साइडबार जैसे बॉक्स: अंत पर पेज नहीं हिलता */
+      }
+    }
+    return !pageAtBottom();
+  }
+  function innerScroller(e){
+    for(;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){
+      var o=getComputedStyle(e).overflowY;
+      if((o==='auto'||o==='scroll')&&e.scrollHeight>e.clientHeight+1)return e;
+    }
+    return null;
+  }
+  function pageTarget(){return document.querySelector('#appScreen .tab-content.active')||document.getElementById('mainContent');}
+  function ok(t){
+    var app=document.getElementById('appScreen');
+    if(!app||app.classList.contains('hidden')||!t||!t.closest||!t.closest('#appScreen,#sidebar'))return false;
+    if(t.closest('[role="dialog"],.modal,.modal-overlay,.popup-overlay,input,textarea,select'))return false;
+    return true;
+  }
+  function parts(el){return el.id==='sidebarNav'?Array.prototype.slice.call(el.children):[el];}
+  /* हर फ़्रेम पर खुद चलाया जाता है (CSS transition नहीं): सारे हिस्से (बटन, "SYSTEM" जैसे सेक्शन-नाम) एक साथ, एक ही मान से हिलते हैं;
+     खिंचाव और वापसी दोनों एक्सपोनेंशियल-स्मूथ हैं (शुरू में तेज़, अंत में धीमे) */
+  var cur=0, goal=0, rate=.22, raf=0, last=0, els=[];
+  function write(v){var t=v>0.01?'0 '+(-v).toFixed(2)+'px':'';els.forEach(function(x){x.style.translate=t;});}
+  function clean(){els.forEach(function(x){x.style.translate='';x.style.transition='';x.style.willChange='';});els=[];target=null;pull=0;cur=0;goal=0;raf=0;}
+  function frame(now){
+    var dt=Math.min(40,now-(last||now-16.7)); last=now;
+    cur+=(goal-cur)*(1-Math.pow(1-rate,dt/16.7));
+    write(cur);
+    if(goal===0&&cur<0.4){clean();return;}
+    raf=requestAnimationFrame(frame);
+  }
+  function run(){if(!raf){last=0;raf=requestAnimationFrame(frame);}}
+  function apply(el,p){
+    if(target&&target!==el){els.forEach(function(x){x.style.translate='';x.style.transition='';x.style.willChange='';});cur=0;}
+    if(target!==el){els=parts(el);els.forEach(function(x){x.style.transition='none';x.style.willChange='translate';});}
+    target=el; pull=p;
+    goal=MAX*(1-Math.exp(-p/(MAX*2.2))); rate=.4; run();
+  }
+  function release(){
+    clearTimeout(timer); base=null; if(!target)return;
+    pull=0; goal=0; rate=.24; run();   /* तेज़ पर नरम वापसी */
+  }
+  function reset(now){ if(raf){cancelAnimationFrame(raf);} clean(); }
+  function pickTarget(t){var sc=innerScroller(t); return sc||(t.closest&&t.closest('#sidebar')?null:pageTarget());}
+  window.addEventListener('wheel',function(e){
+    if(target&&target.contains(e.target)){   /* खिंचाव चालू है: दोबारा जाँच नहीं, सीधे आगे बढ़ाओ */
+      if(e.deltaY<0){release();return;}
+      if(e.deltaY>0){e.preventDefault();apply(target,pull+e.deltaY*0.6);clearTimeout(timer);timer=setTimeout(release,120);}
+      return;
+    }
+    if(!ok(e.target))return;
+    if(e.deltaY<0){if(target)release();return;}
+    if(e.deltaY<=0||canScrollDown(e.target))return;
+    var el=target||pickTarget(e.target); if(!el)return;
+    e.preventDefault();
+    apply(el,pull+e.deltaY*0.6);
+    clearTimeout(timer); timer=setTimeout(release,120);
+  },{passive:false});
+  window.addEventListener('touchmove',function(e){
+    if(!ok(e.target)||e.touches.length!==1)return;
+    var y=e.touches[0].clientY;
+    if(!(target&&target.contains(e.target))&&canScrollDown(e.target)){base=null;return;}
+    if(base===null)base=y;
+    var p=base-y; if(p<=0){if(target)release();return;}
+    var el=target||pickTarget(e.target); if(!el)return;
+    if(e.cancelable)e.preventDefault();
+    apply(el,p);
+  },{passive:false});
+  ['touchend','touchcancel'].forEach(function(n){window.addEventListener(n,function(){base=null;release();},{passive:true});});
 })();
 </script>
 <style id="reset-system-toggle-style">#securityManageSection .bps-reset-system-control .bps-toggle-title{color:var(--danger)}</style>
@@ -4315,7 +4489,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                     <div id="feeRecentEntries" style="overflow-x:auto;"></div>
                 </div>
                 <div class="fee-popup-card">
-                <div class="fee-popup-bar" id="feePopupBar"><button type="button" class="fee-popup-close" onclick="closeFeeStudentPopup()" aria-label="Close" title="Close"><i class="fa-solid fa-xmark"></i></button></div>
+                <div class="fee-popup-bar" id="feePopupBar"><span class="fee-popup-title">Fee Deposit</span><button type="button" class="fee-popup-close" onclick="closeFeeStudentPopup()" aria-label="Close" title="Close"><i class="fa-solid fa-xmark"></i></button></div>
                 <div class="fee-counter-layout" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:24px;">
                     <div style="display:flex;flex-direction:column;gap:20px;min-width:0;">
                         <div class="glass-card" style="padding:20px;min-height:250px;">
@@ -4378,13 +4552,16 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                         <div class="glass-card fee-collection-card" style="padding:20px;display:flex;flex-direction:column;height:100%;position:relative;">
                             <h3 style="font-size:0.72rem;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.5px;margin:0 0 12px 0;padding-bottom:10px;border-bottom:1px solid var(--border);"><i class="fa-solid fa-calculator" style="color:var(--success);margin-right:6px;"></i> Collection Entry</h3>
                             <div id="feePaidWatermark" class="hidden" style="display:none !important;position:absolute;z-index:5;inset:58px 12px 12px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--success);font-weight:900;font-size:clamp(1rem,2vw,1.4rem);letter-spacing:1px;line-height:1.4;pointer-events:none;background:rgba(255,255,255,.58);border:2px dashed var(--success);border-radius:12px;text-transform:uppercase;">Already Paid All Fees</div>
-                            <div style="flex:1;display:flex;flex-direction:column;gap:2px;">
+                            <div style="flex:1;display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px;min-width:0;">
+                            <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;">
                                 <div class="fee-option-line" style="display:flex;align-items:center;gap:8px;"><input type="checkbox" class="fee-head" value="Registration Fee" id="feeReg" onchange="updateFeeAmount()"><label for="feeReg">Registration Fee</label><span id="feeLockTimer" style="display:none;margin-left:auto;font-size:.78rem;font-weight:800;color:var(--danger);background:var(--danger-light);border:1px solid #FECACA;border-radius:999px;padding:2px 10px;white-space:nowrap;"></span></div>
                                 <div class="fee-option-line"><input type="checkbox" class="fee-head" value="Exam Fee" id="feeExam" onchange="updateFeeAmount()"><label for="feeExam">Exam Fee (One-Time)</label></div>
                                 <div class="fee-option-line"><input type="checkbox" class="fee-head" value="School Fee" id="feeSchool" onchange="updateFeeAmount()"><label for="feeSchool">School Fee</label></div>
                                 <div class="fee-option-line"><input type="checkbox" class="fee-head" value="Transport Fee" id="feeTransport" onchange="updateFeeAmount()"><label for="feeTransport">Transport Fee</label></div>
                                 <div class="fee-option-line"><input type="checkbox" class="fee-head" value="Previous Due" id="feePrevDue" onchange="updateFeeAmount()"><label for="feePrevDue">Previous Due Fee</label></div>
                                 <div class="fee-option-line"><input type="checkbox" id="settlementCheck" onchange="handleSettlement()"><label for="settlementCheck" style="font-weight:700;color:var(--text-primary);">Settlement (Pay All)</label></div>
+                            </div>
+                            <div id="feeUpiQrBox" style="display:none;flex:0 0 190px;width:190px;margin:6px 32px 0 0;"></div>
                             </div>
                             <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
                                 <div><label>Amount (₹) *</label><input type="number" id="feeAmount" oninput="updateReceiptLive();updateWaiveAmount()" placeholder="0.00" style="font-weight:700;"></div>
@@ -4994,6 +5171,8 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
                                 <div class="settings-input-row"><label>Principal Name</label><input type="text" id="settingsSchoolPrincipal" disabled></div>
                                 <div class="settings-input-row"><label>Principal Contact</label><input type="text" id="settingsPrincipalContact" disabled></div>
                                 <div class="settings-input-row"><label>Principal Email</label><input type="text" id="settingsPrincipalEmail" disabled></div>
+                                <div class="settings-input-row"><label>UPI ID (for fee QR code)</label><input type="text" id="settingsSchoolUpi" placeholder="Add UPI ID  e.g. school@upi" autocomplete="off" disabled></div>
+                                <div class="settings-input-row"><label>Bank Details</label><input type="text" id="settingsSchoolBank" placeholder="Add Bank Details  e.g. A/C Name, A/C No, IFSC, Bank" autocomplete="off" disabled></div>
                             </div>
                         </div>
                         <div class="settings-section settings-brand-information" id="schoolLogoInformationSection">
@@ -5063,7 +5242,7 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
                         <div class="settings-section" id="securityManageSection">
                             <h3>Security Manage</h3>
                             <p class="security-manage-note">Applies to every Edit and Delete button in the ERP: Edit Protection ON hides Edit buttons, Delete Protection ON hides Delete buttons, and both ON hides the whole Action column.</p>
-                            <div class="bps-settings-toggles"><label class="bps-password-protection-control" for="gdAutoToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Auto Save to Google Drive</span><small class="bps-toggle-tagline">Every change is saved straight to your Google Drive data file (always on).</small></span><input type="checkbox" id="gdAutoToggle" checked onchange="gdSetAuto(this.checked)"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control" for="bpsPasswordProtectionToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Password Protection</span><small class="bps-toggle-tagline">Asks for the password before any sensitive action can be done.</small></span><input type="checkbox" id="bpsPasswordProtectionToggle" checked onchange="setPasswordProtection(this.checked)"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control" for="bpsMandatoryFieldsToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Mandatory Field</span><small class="bps-toggle-tagline">Makes the required fields compulsory, so forms cannot be saved incomplete.</small></span><input type="checkbox" id="bpsMandatoryFieldsToggle" checked onchange="setMandatoryFields(this.checked)"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control" for="bpsDarkModeToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Dark Mode</span><small class="bps-toggle-tagline">Switches the whole ERP between light and dark appearance.</small></span><input type="checkbox" id="bpsDarkModeToggle" checked onchange="setThemeMode(this.checked?'dark':'light')"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control bps-reset-system-control" for="bpsResetSystemToggle" tabindex="0"><span class="bps-toggle-text"><span class="bps-toggle-title">Reset System</span><small class="bps-toggle-tagline">Erases all students, fees, attendance, exam and other records from this ERP and Google Drive. Login, school details and licence are kept.</small></span><input type="checkbox" id="bpsResetSystemToggle" onclick="return false" tabindex="-1"><span class="bps-toggle-track" aria-hidden="true"></span></label></div>
+                            <div class="bps-settings-toggles"><label class="bps-password-protection-control" for="gdAutoToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Auto Save to Google Drive</span><small class="bps-toggle-tagline">Every change is saved straight to your Google Drive data file (always on).</small></span><input type="checkbox" id="gdAutoToggle" checked onchange="gdSetAuto(this.checked)"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control" for="bpsPasswordProtectionToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Password Protection</span><small class="bps-toggle-tagline">Asks for the password before any sensitive action can be done.</small></span><input type="checkbox" id="bpsPasswordProtectionToggle" checked onchange="setPasswordProtection(this.checked)"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control" for="bpsMandatoryFieldsToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Mandatory Field</span><small class="bps-toggle-tagline">Makes the required fields compulsory, so forms cannot be saved incomplete.</small></span><input type="checkbox" id="bpsMandatoryFieldsToggle" checked onchange="setMandatoryFields(this.checked)"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control bps-reset-system-control" for="bpsResetSystemToggle" tabindex="0"><span class="bps-toggle-text"><span class="bps-toggle-title">Reset System</span><small class="bps-toggle-tagline">Erases all students, fees, attendance, exam and other records from this ERP and Google Drive. Login, school details and licence are kept.</small></span><input type="checkbox" id="bpsResetSystemToggle" onclick="return false" tabindex="-1"><span class="bps-toggle-track" aria-hidden="true"></span></label></div>
                         </div>
                     </div>
                 </div>
@@ -12779,6 +12958,7 @@ function populateSettingsPage() {
     document.getElementById('settingsSchoolEmail').value = school.email || '';
     document.getElementById('settingsPrincipalContact').value = school.principalContact || '';
     document.getElementById('settingsPrincipalEmail').value = school.principalEmail || '';
+    { const _u = document.getElementById('settingsSchoolUpi'); if (_u) _u.value = school.upiId || ''; const _b = document.getElementById('settingsSchoolBank'); if (_b) _b.value = school.bankDetails || ''; }
     const sel = document.getElementById('sessionSelector');
     if (sel) {
         const sessions = getAvailableSessions();
@@ -19330,18 +19510,173 @@ function openAttendanceMonthPicker(inputId){
 </style>
 
 <style id="edunex-student-live-summary-white-outline-only-v1">
+/* Tiles restored (white background + outline) */
 #tab-fees #feeProfileContent > div:first-child > div:first-child{
-  background:#fff !important;
-  border:1px solid var(--border) !important;
-  box-shadow:none !important;}
+  background:#fff !important; border:1px solid var(--border) !important; box-shadow:none !important;}
+/* Photo: circle */
 #tab-fees #feeProfileContent #feeStudentPhoto{
-  background:#fff !important;}
+  width:96px !important; height:96px !important; aspect-ratio:1/1 !important;
+  border-radius:50% !important; background:#fff !important; overflow:hidden !important;}
+#tab-fees #feeProfileContent #feeStudentPhoto img{
+  width:100% !important; height:100% !important; object-fit:cover !important; border-radius:50% !important;}
 #tab-fees #feeProfileContent > div:first-child > div:nth-child(2) > div:nth-child(4) > div{
-  background:#fff !important;
-  box-shadow:none !important;}
+  background:#fff !important; box-shadow:none !important;}
 #tab-fees #feeProfileContent > div:nth-child(2) > div{
-  background:#fff !important;
-  box-shadow:none !important;}
+  background:#fff !important; box-shadow:none !important;}
+/* Charge Applied / Last Payment row: long line removed, moved up */
+#tab-fees #feeProfileContent > div:nth-child(2){
+  border-top:none !important; padding-top:0 !important; margin-top:-10px !important;}
+/* Amount box and Payment Mode box: same height */
+html body #tab-fees .fee-popup-card #feeAmount{height:42px !important; min-height:42px !important; box-sizing:border-box !important;}
+html body #tab-fees .fee-popup-card #feeMode + .bps-dd > button.exam-overview-picker-btn{height:42px !important; min-height:42px !important; box-sizing:border-box !important;}
+html body #tab-fees .fee-popup-card #feeMode{height:42px !important; min-height:42px !important; box-sizing:border-box !important;}
+</style>
+<style id="theme-sq-btn-style-v1">
+/* Single icon-only theme button (no tile / outline) */
+.theme-icon-btn{width:38px;height:38px;min-width:38px;padding:0;margin-right:10px;border:0;background:transparent;box-shadow:none;border-radius:0;color:#334155;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;flex:0 0 auto}
+.theme-icon-btn:focus,.theme-icon-btn:focus-visible{outline:none!important}
+.theme-icon-btn svg{width:24px;height:24px;display:block;transition:transform .22s ease,filter .22s ease}
+.theme-icon-btn:hover svg,.theme-icon-btn:focus-visible svg{transform:scale(1.22)}
+html body #mainHeader .theme-icon-btn:not(#_a):not(#_b):hover{color:var(--primary,#2563eb)!important}
+html.erp-dark body #mainHeader .theme-icon-btn:not(#_a):not(#_b):hover{color:#fde047!important}
+.theme-icon-btn:active svg{transform:scale(1.02)}
+.theme-icon-btn .ti-sun{display:none}
+html.erp-dark .theme-icon-btn .ti-moon{display:none}
+html.erp-dark .theme-icon-btn .ti-sun{display:block}
+html.erp-dark .theme-icon-btn{color:#fbbf24!important}
+html.erp-theme-vt::view-transition-old(root),html.erp-theme-vt::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.erp-theme-vt::view-transition-old(root){z-index:1}
+html.erp-theme-vt::view-transition-new(root){z-index:2}
+@media(max-width:600px){.theme-icon-btn{width:34px;height:34px;min-width:34px;margin-right:4px}.theme-icon-btn svg{width:22px;height:22px}}
+html body #mainHeader .theme-icon-btn:not(#_a):not(#_b),
+html body #mainHeader .theme-icon-btn:not(#_a):not(#_b):hover,
+html body #mainHeader .theme-icon-btn:not(#_a):not(#_b):focus,
+html body #mainHeader .theme-icon-btn:not(#_a):not(#_b):focus-visible,
+html body #mainHeader .theme-icon-btn:not(#_a):not(#_b):active{background:transparent!important;background-color:transparent!important;border:0!important;box-shadow:none!important;outline:none!important;border-radius:0!important;backdrop-filter:none!important;filter:none!important;transform:none!important}
+@media print{.theme-icon-btn{display:none!important}}
+</style>
+<style id="bps-pill-tooltip-style-v1">
+#bpsPillTip{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;max-width:min(320px,calc(100vw - 16px));width:max-content;box-sizing:border-box;
+  padding:7px 16px;border-radius:999px;font:650 .76rem/1.3 inherit;font-family:inherit;letter-spacing:.01em;text-align:center;white-space:nowrap;
+  background:linear-gradient(125deg,#ffffff 0%,#f0f6ff 52%,#e5eaff 100%);color:#214c9a;border:1px solid #cbdcff;box-shadow:0 10px 26px rgba(28,48,78,.16);
+  opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s}
+#bpsPillTip.multi{white-space:normal;border-radius:16px;text-align:left}
+#bpsPillTip.show{opacity:1;visibility:visible;transform:translateY(0);transition-delay:0s}
+html.erp-dark #bpsPillTip{background:linear-gradient(125deg,#17243a 0%,#1d2b4a 55%,#25294d 100%);color:#c9d9ff;border-color:#344b70;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+@media print{#bpsPillTip{display:none!important}}
+</style>
+<script id="bps-pill-tooltip-script-v1">
+(function(){
+  /* Replaces the browser's plain hover tooltip (title="...") everywhere with the toast-style pill. */
+  var tip=null,timer=0,cur=null,DELAY=450;
+  function ensure(){if(tip&&tip.isConnected)return tip;tip=document.createElement('div');tip.id='bpsPillTip';tip.setAttribute('role','tooltip');(document.body||document.documentElement).appendChild(tip);return tip;}
+  function restore(el){if(el&&el.__bpsTitle!=null){if(!el.hasAttribute('title'))el.setAttribute('title',el.__bpsTitle);el.__bpsTitle=null;}}
+  function hide(){clearTimeout(timer);if(tip)tip.classList.remove('show');if(cur){restore(cur);cur=null;}}
+  function place(el){
+    var t=ensure(),r=el.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=window.innerHeight;
+    t.classList.remove('multi');t.style.left='0px';t.style.top='0px';
+    var w=t.offsetWidth,h=t.offsetHeight;
+    if(h>40){t.classList.add('multi');w=t.offsetWidth;h=t.offsetHeight;}
+    var x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(x,vw-w-8));
+    var y=r.bottom+8;if(y+h>vh-8&&r.top-h-8>8)y=r.top-h-8;
+    t.style.left=Math.round(x)+'px';t.style.top=Math.round(y)+'px';
+  }
+  function findTitled(n){
+    while(n&&n!==document&&n.nodeType===1){
+      if(n.id==='bpsPillTip')return null;
+      if(n.hasAttribute('title')&&n.getAttribute('title').trim()!=='')return n;
+      if(n.__bpsTitle!=null)return n;
+      n=n.parentNode;
+    }
+    return null;
+  }
+  document.addEventListener('mouseover',function(e){
+    if(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents)return;
+    var el=findTitled(e.target);
+    if(el===cur)return;
+    hide();
+    if(!el)return;
+    var txt=el.__bpsTitle!=null?el.__bpsTitle:el.getAttribute('title');
+    if(!txt||!String(txt).trim())return;
+    el.__bpsTitle=txt;el.removeAttribute('title');   /* stops the native tooltip */
+    cur=el;
+    timer=setTimeout(function(){
+      if(cur!==el||!el.isConnected)return;
+      var t=ensure();t.textContent=String(txt).trim();place(el);
+      requestAnimationFrame(function(){if(cur===el)t.classList.add('show');});
+    },DELAY);
+  },true);
+  document.addEventListener('mouseout',function(e){
+    if(!cur)return;
+    var to=e.relatedTarget;
+    if(to&&cur.contains&&cur.contains(to))return;
+    hide();
+  },true);
+  ['mousedown','keydown','wheel','touchstart'].forEach(function(ev){document.addEventListener(ev,hide,true);});
+  window.addEventListener('scroll',hide,true);window.addEventListener('blur',hide);
+})();
+</script>
+<style id="fee-upi-qr-style-v1">
+#feeUpiQrBox .fqr-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:0;border:none;border-radius:0;background:transparent;}
+#feeUpiQrBox .fqr-img{flex:0 0 auto;width:150px;height:150px;border-radius:0;overflow:hidden;background:transparent;border:none;line-height:0;}
+#feeUpiQrBox .fqr-img svg rect{fill:transparent !important;}
+#feeUpiQrBox .fqr-img svg{width:100%;height:100%;display:block;}
+#feeUpiQrBox .fqr-info{min-width:0;display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--text-secondary);}
+#feeUpiQrBox .fqr-title{font-size:.66rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--primary);}
+#feeUpiQrBox .fqr-amt{font-size:1.25rem;font-weight:800;color:var(--text-primary);}
+#feeUpiQrBox .fqr-id{font-weight:700;color:var(--text-primary);overflow-wrap:anywhere;}
+#feeUpiQrBox .fqr-note{font-size:.68rem;}
+#feeUpiQrBox .fqr-warn{padding:10px 12px;border:1px dashed #F59E0B;background:#FFFBEB;color:#92400E;border-radius:10px;font-size:.76rem;font-weight:600;}
+#feeUpiQrBox .fqr-bank{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600;color:var(--text-primary);line-height:1.5;}
+@media(max-width:480px){#feeUpiQrBox{flex-basis:100%!important;width:100%!important}}
+</style>
+<script id="fee-upi-qr-script-v1">
+(function(){
+  /* Payment Mode = UPI -> amount-locked UPI QR above the Amount / Payment Mode row.
+     Payment Mode = Bank Transfer -> school bank details. UPI ID / bank details come from Settings > School Details. */
+  var lastSig='', warnedMode='';
+  function warn(mode,msg){ if(warnedMode===mode)return; warnedMode=mode; try{showToast(msg,'error');}catch(e){} }
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function school(){try{return DB.getSchoolDetails()||{};}catch(e){return {};}}
+  function student(){try{return (typeof currentFeeStudent!=='undefined'&&currentFeeStudent)||null;}catch(e){return null;}}
+  function render(){
+    var box=document.getElementById('feeUpiQrBox'), modeEl=document.getElementById('feeMode'), amtEl=document.getElementById('feeAmount');
+    if(!box||!modeEl)return;
+    var mode=modeEl.value, st=student(), sc=school();
+    var amt=Math.round((parseFloat(amtEl&&amtEl.value)||0)*100)/100;
+    var upi=String(sc.upiId||'').trim(), bank=String(sc.bankDetails||'').trim();
+    var sig=[mode,amt,upi,bank,sc.name||'',st?st.id:'',st?st.name:''].join('|');
+    if(sig===lastSig)return; lastSig=sig;
+    if(mode==='UPI'){
+      if(!upi){box.style.display='none';box.innerHTML='';warn('UPI','UPI ID is not added. Go to Settings \u2192 School Details to add it.');return;}
+      warnedMode='';
+      box.style.display='block';
+      if(typeof bpsQrSvg!=='function'){box.innerHTML='';box.style.display='none';return;}
+      var note='Fee'+(st&&st.name?' - '+st.name:'')+(st&&st.id?' ('+st.id+')':'');
+      var uri='upi://pay?pa='+encodeURIComponent(upi)+'&pn='+encodeURIComponent(sc.name||'School')+(amt>0?'&am='+amt.toFixed(2):'')+'&cu=INR&tn='+encodeURIComponent(note.slice(0,60));
+      box.innerHTML='<div class="fqr-card"><div class="fqr-img">'+bpsQrSvg(uri,150)+'</div><div class="fqr-info"><span class="fqr-title">Scan &amp; Pay (UPI)</span>'
+        +(amt>0?'<span class="fqr-note">Amount locked: \u20B9'+amt.toLocaleString('en-IN')+'</span>':'<span class="fqr-note">Enter amount to lock it in the QR code.</span>')+'</div></div>';
+    }else if(mode==='Bank Transfer'){
+      if(!bank){box.style.display='none';box.innerHTML='';warn('Bank Transfer','Bank details are not added. Go to Settings \u2192 School Details to add them.');return;}
+      warnedMode='';
+      box.style.display='block';
+      box.innerHTML=bank?'<div class="fqr-card"><div class="fqr-info"><span class="fqr-title"><i class="fa-solid fa-building-columns"></i> Bank Details</span><span class="fqr-bank">'+esc(bank)+'</span></div></div>'
+        :'<div class="fqr-warn"><i class="fa-solid fa-triangle-exclamation"></i> Bank details are not added. Go to Settings &rarr; School Details &rarr; Bank Details to add them.</div>';
+    }else{box.style.display='none';box.innerHTML='';warnedMode='';}
+  }
+  /* amount is also set by code (checkbox ticks), so a light poll keeps the QR in sync with no extra wiring */
+  setInterval(function(){if(document.hidden)return;var b=document.getElementById('feeUpiQrBox');if(b&&b.offsetParent!==null||(document.getElementById('feeMode')||{}).value!==undefined)render();},300);
+  document.addEventListener('change',function(e){if(e.target&&e.target.id==='feeMode')render();},true);
+  document.addEventListener('input',function(e){if(e.target&&e.target.id==='feeAmount')render();},true);
+})();
+</script>
+<style id="fee-mode-dropdown-up-v2">
+/* Payment Mode: button fills its column (right edge = Deposit Fee button edge); list opens UPWARD, no JS positioning (no glitch) */
+html body #tab-fees .fee-popup-card #feeMode + .bps-dd{display:block !important; width:100% !important; min-width:0 !important; max-width:none !important;}
+html body #tab-fees .fee-popup-card #feeMode + .bps-dd > .exam-overview-picker-menu{
+  position:absolute !important; left:0 !important; right:auto !important; top:auto !important;
+  bottom:calc(100% + 6px) !important; width:100% !important; min-width:100% !important; max-width:none !important;
+  z-index:20000 !important; transform:none !important;}
 </style>
 
 
@@ -20144,7 +20479,7 @@ html body #appScreen #tab-dash .quick-action-heading{ margin-bottom: 33px !impor
   // Never leave the popup open when the user navigates to another tab.
   var _switch=window.switchTab;
   if(typeof _switch==='function'){
-    window.switchTab=function(){ if(holder)closeFeeStudentPopup(); return _switch.apply(this,arguments); };
+    window.switchTab=function(){ if(holder)closeFeeStudentPopup('now'); return _switch.apply(this,arguments); };
   }
 })();
 </script>
@@ -21852,7 +22187,7 @@ body.dark-mode .tt-notice-overlay .tt-notice-message{color:#bdcbe2 !important}
   box-shadow: none !important;
   box-sizing: border-box !important;
   overflow: auto !important;
-  transform: none !important;}
+  /* transform removed so the open/close slide animation works */}
 #expenseModal .modal-content{ width: 100% !important; max-width: none !important;}
 @media (max-width: 900px){#studentPersonalModal, #teacherManagementModal, #expenseModal{ padding: 0 !important;}}
 @media (max-width: 600px){#studentPersonalModal, #teacherManagementModal, #expenseModal{ padding: 0 !important; align-items: stretch !important;}
@@ -24139,20 +24474,20 @@ input[type="month"]::-webkit-datetime-edit-month-field,input[type="month"]::-web
 input[type="date"]::-webkit-datetime-edit-text,input[type="month"]::-webkit-datetime-edit-text{text-transform:uppercase}
 </style>
 <style id="quick-action-popups-true-fullscreen-v48">
-/* Dashboard Quick Action popups (Add Student / Add Staff / Add Transport / Add Expense): true full screen */
+/* Dashboard Quick Action popups (Add Student / Add Staff / Add Transport / Add Expense): open as a centered tile inside the content area, like the Student Details card */
 html body #studentPersonalModal,
 html body #teacherManagementModal,
 html body #transportStudentModal,
 html body #expenseModal{
   position:fixed !important;
-  inset:0 !important; top:0 !important; right:0 !important; bottom:0 !important; left:0 !important;
-  width:100vw !important; height:100vh !important; height:100dvh !important;
+  top:var(--header-height,76px) !important; right:0 !important; bottom:0 !important; left:var(--sidebar-width,272px) !important;
+  width:auto !important; height:auto !important;
   min-width:0 !important; min-height:0 !important; max-width:none !important; max-height:none !important;
-  margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important;
-  align-items:stretch !important; justify-content:stretch !important;
-  overflow:hidden !important;
-  background:var(--card-bg,#fff) !important;
-  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  margin:0 !important; padding:14px !important; border:0 !important; border-radius:0 !important;
+  align-items:center !important; justify-content:center !important;
+  overflow:auto !important;
+  background:rgba(255,255,255,.10) !important;
+  -webkit-backdrop-filter:blur(3px) !important; backdrop-filter:blur(3px) !important;
   z-index:100300 !important;}
 html body #studentPersonalModal.active,
 html body #teacherManagementModal.active,
@@ -24162,11 +24497,13 @@ html body #studentPersonalModal > .modal-content,
 html body #teacherManagementModal > .modal-content,
 html body #transportStudentModal > .modal-content,
 html body #expenseModal > .modal-content{
-  width:100% !important; height:100% !important;
-  min-width:0 !important; min-height:0 !important; max-width:none !important; max-height:none !important;
-  margin:0 !important; padding:16px 20px !important;
-  border:0 !important; border-radius:0 !important; box-shadow:none !important;
-  box-sizing:border-box !important; transform:none !important;}
+  width:min(950px,100%) !important; height:auto !important;
+  min-width:0 !important; min-height:0 !important; max-width:950px !important; max-height:calc(100% - 8px) !important;
+  margin:auto !important; padding:20px 22px !important;
+  border:1px solid var(--border,#e2e8f0) !important; border-radius:0 !important; box-shadow:0 18px 50px rgba(15,23,42,.22) !important;
+  box-sizing:border-box !important;}
+html body #transportStudentModal > .modal-content{ width:min(760px,100%) !important; max-width:760px !important;}
+html body #expenseModal > .modal-content{ width:min(620px,100%) !important; max-width:620px !important;}
 html body #studentPersonalModal > .modal-content > .modal-header,
 html body #studentPersonalModal > .modal-content > form,
 html body #teacherManagementModal > .modal-content > .modal-header,
@@ -24181,7 +24518,7 @@ html body #expenseModal > .modal-content > form{
   html body #studentPersonalModal > .modal-content,
   html body #teacherManagementModal > .modal-content,
   html body #transportStudentModal > .modal-content,
-  html body #expenseModal > .modal-content{ padding:10px !important;}
+  html body #expenseModal > .modal-content{ padding:14px !important;}
 }
 
 
@@ -24208,10 +24545,6 @@ html body #transportStudentModal#transportStudentModal > .modal-content > form >
 html body #expenseModal#expenseModal > .modal-content > form > .modal-footer{ flex:0 0 auto !important; position:static !important; bottom:auto !important; margin:12px 0 0 !important; padding:12px 0 0 !important; display:flex !important; align-items:center !important; justify-content:flex-end !important; gap:10px !important; border-top:1px solid var(--border) !important; background:var(--card-bg,#fff) !important; z-index:2 !important;}
 
 /* v48d: gradient using the same palette as the sidebar header / top header / main screen (#fff -> #f3f8ff -> #eef4fb) */
-html body #studentPersonalModal#studentPersonalModal,
-html body #teacherManagementModal#teacherManagementModal,
-html body #transportStudentModal#transportStudentModal,
-html body #expenseModal#expenseModal,
 html body #studentPersonalModal#studentPersonalModal > .modal-content,
 html body #teacherManagementModal#teacherManagementModal > .modal-content,
 html body #transportStudentModal#transportStudentModal > .modal-content,
@@ -24219,7 +24552,7 @@ html body #expenseModal#expenseModal > .modal-content{ background:linear-gradien
 html body #studentPersonalModal#studentPersonalModal .admission-form-section,
 html body #teacherManagementModal#teacherManagementModal .admission-form-section,
 html body #transportStudentModal#transportStudentModal .admission-form-section,
-html body #expenseModal#expenseModal .admission-form-section{ background:rgba(255,255,255,.72) !important; border-color:var(--border,#e2e8f0) !important;}
+html body #expenseModal#expenseModal .admission-form-section{ background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important;}
 html body #studentPersonalModal#studentPersonalModal > .modal-content > form > .modal-footer,
 html body #teacherManagementModal#teacherManagementModal > .modal-content > form > .modal-footer,
 html body #transportStudentModal#transportStudentModal > .modal-content > form > .modal-footer,
@@ -24281,37 +24614,30 @@ html body #mainHeader #schoolAddressHeader#schoolAddressHeader i{color:#f88800 !
 </style>
 
 <style id="mark-holiday-content-fullscreen-v2">
-/* Mark Holiday uses the same edge-to-edge workspace treatment as Add Student / Add Staff,
-   while keeping the fixed ERP header and desktop sidebar visible. */
+/* Mark Holiday opens as a centered tile inside the content area, like the other Quick Actions. */
 html body #holidayModal#holidayModal {
   position:fixed !important;
-  top:var(--header-height,76px) !important;
-  right:0 !important;
-  bottom:0 !important;
-  left:var(--sidebar-width,272px) !important;
-  width:auto !important;
-  height:auto !important;
-  min-width:0 !important; min-height:0 !important;
-  max-width:none !important; max-height:none !important;
-  margin:0 !important; padding:0 !important;
-  border:0 !important; border-radius:0 !important;
-  align-items:stretch !important; justify-content:stretch !important;
-  overflow:hidden !important;
-  background:linear-gradient(135deg,#ffffff 0%,#f3f8ff 45%,#eef4fb 100%) !important;
-  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  top:var(--header-height,76px) !important; right:0 !important; bottom:0 !important; left:var(--sidebar-width,272px) !important;
+  width:auto !important; height:auto !important;
+  min-width:0 !important; min-height:0 !important; max-width:none !important; max-height:none !important;
+  margin:0 !important; padding:14px !important; border:0 !important; border-radius:0 !important;
+  align-items:center !important; justify-content:center !important;
+  overflow:auto !important;
+  background:rgba(255,255,255,.10) !important;
+  -webkit-backdrop-filter:blur(3px) !important; backdrop-filter:blur(3px) !important;
   z-index:100300 !important;
 }
 html body #holidayModal#holidayModal.active { display:flex !important; }
 html body #holidayModal#holidayModal > .modal-content {
   display:flex !important; flex-direction:column !important;
-  flex:1 1 auto !important;
-  width:100% !important; height:100% !important;
+  flex:0 1 auto !important;
+  width:min(480px,100%) !important; height:auto !important;
   min-width:0 !important; min-height:0 !important;
-  max-width:none !important; max-height:none !important;
-  margin:0 !important; padding:16px 20px !important;
+  max-width:480px !important; max-height:calc(100% - 8px) !important;
+  margin:auto !important; padding:20px 22px !important;
   box-sizing:border-box !important;
-  border:0 !important; border-radius:0 !important; box-shadow:none !important;
-  transform:none !important; overflow:hidden !important;
+  border:1px solid var(--border,#e2e8f0) !important; border-radius:0 !important; box-shadow:0 18px 50px rgba(15,23,42,.22) !important;
+  overflow:hidden !important;
   background:linear-gradient(135deg,#ffffff 0%,#f3f8ff 45%,#eef4fb 100%) !important;
 }
 html body #holidayModal#holidayModal > .modal-content > .modal-header {
@@ -24333,8 +24659,15 @@ html body #holidayModal#holidayModal > .modal-content > .modal-footer {
 }
 @media (max-width:768px) {
   html body #holidayModal#holidayModal { left:0 !important; top:var(--header-height,70px) !important; }
-  html body #holidayModal#holidayModal > .modal-content { padding:10px !important; }
+  html body #holidayModal#holidayModal > .modal-content { padding:14px !important; }
 }
+html body #holidayModal#holidayModal > .modal-content{ padding:0 !important; }
+html body #holidayModal#holidayModal > .modal-content > .modal-header{ display:flex !important; align-items:center !important; gap:10px !important; flex:0 0 auto !important; min-height:50px !important; margin:0 !important; padding:0 18px !important; background:#fff !important; border-bottom:1px solid #dde1ea !important;}
+html body #holidayModal#holidayModal > .modal-content > .modal-header h3{ display:flex !important; align-items:center !important; gap:10px !important; margin:0 !important; padding:0 !important; border:0 !important; font-size:16px !important; font-weight:700 !important; color:#0f1b3d !important;}
+html body #holidayModal#holidayModal > .modal-content > .modal-header h3::before{ content:"" !important; display:block !important; flex:none !important; width:18px; height:18px; background:#1e40af; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%225%22 width=%2218%22 height=%2216%22 rx=%222%22/%3E%3Cpath d=%22M3 10h18M8 3v4M16 3v4%22/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%225%22 width=%2218%22 height=%2216%22 rx=%222%22/%3E%3Cpath d=%22M3 10h18M8 3v4M16 3v4%22/%3E%3C/svg%3E") center/contain no-repeat;}
+html body #holidayModal#holidayModal > .modal-content > .modal-header .modal-close{ margin:0 0 0 auto !important; width:24px !important; height:24px !important; min-width:0 !important; flex:0 0 24px !important; padding:0 !important; border:0 !important; border-radius:6px !important; background:transparent !important; color:#334155 !important; font-size:20px !important;}
+html body #holidayModal#holidayModal > .modal-content > div:not(.modal-header):not(.modal-footer){ padding:16px 20px 0 !important;}
+html body #holidayModal#holidayModal > .modal-content > .modal-footer{ margin:0 !important; padding:12px 20px 16px !important;}
 </style>
 
 <style id="quick-action-four-forms-match-holiday-spacing-v1">
@@ -24344,33 +24677,55 @@ html body #teacherManagementModal#teacherManagementModal,
 html body #transportStudentModal#transportStudentModal,
 html body #expenseModal#expenseModal {
   position:fixed !important;
-  top:var(--header-height,76px) !important;
-  right:0 !important;
-  bottom:0 !important;
-  left:var(--sidebar-width,272px) !important;
+  top:var(--header-height,76px) !important; right:0 !important; bottom:0 !important; left:var(--sidebar-width,272px) !important;
   width:auto !important; height:auto !important;
-  min-width:0 !important; min-height:0 !important;
-  max-width:none !important; max-height:none !important;
-  margin:0 !important; padding:0 !important;
-  border:0 !important; border-radius:0 !important;
-  align-items:stretch !important; justify-content:stretch !important;
-  overflow:hidden !important;
-  background:linear-gradient(135deg,#ffffff 0%,#f3f8ff 45%,#eef4fb 100%) !important;
-  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  min-width:0 !important; min-height:0 !important; max-width:none !important; max-height:none !important;
+  margin:0 !important; padding:14px !important; border:0 !important; border-radius:0 !important;
+  align-items:center !important; justify-content:center !important;
+  overflow:auto !important;
+  background:rgba(255,255,255,.10) !important;
+  -webkit-backdrop-filter:blur(3px) !important; backdrop-filter:blur(3px) !important;
+  z-index:100300 !important;
 }
 html body #studentPersonalModal#studentPersonalModal > .modal-content,
 html body #teacherManagementModal#teacherManagementModal > .modal-content,
 html body #transportStudentModal#transportStudentModal > .modal-content,
 html body #expenseModal#expenseModal > .modal-content {
-  width:100% !important; height:100% !important;
+  width:min(950px,100%) !important; height:auto !important;
   min-width:0 !important; min-height:0 !important;
-  max-width:none !important; max-height:none !important;
-  margin:0 !important; padding:16px 20px !important;
+  max-width:950px !important; max-height:calc(100% - 8px) !important;
+  margin:auto !important; padding:20px 22px !important;
   box-sizing:border-box !important;
-  border:0 !important; border-radius:0 !important; box-shadow:none !important;
-  transform:none !important;
+  border:1px solid var(--border,#e2e8f0) !important; border-radius:0 !important; box-shadow:0 18px 50px rgba(15,23,42,.22) !important;
+  /* transform removed so the open/close slide animation works */
   background:linear-gradient(135deg,#ffffff 0%,#f3f8ff 45%,#eef4fb 100%) !important;
 }
+html body #transportStudentModal#transportStudentModal > .modal-content { width:min(760px,100%) !important; max-width:760px !important; }
+html body #expenseModal#expenseModal > .modal-content { width:min(620px,100%) !important; max-width:620px !important; }
+html body #studentPersonalModal#studentPersonalModal > .modal-content{ padding:0 !important; }
+html body #studentPersonalModal#studentPersonalModal > .modal-content > .modal-header{ display:flex !important; align-items:center !important; gap:10px !important; flex:0 0 auto !important; min-height:50px !important; margin:0 !important; padding:0 18px !important; background:#fff !important; border-bottom:1px solid #dde1ea !important;}
+html body #studentPersonalModal#studentPersonalModal > .modal-content > .modal-header h3{ display:flex !important; align-items:center !important; gap:10px !important; margin:0 !important; padding:0 !important; border:0 !important; font-size:16px !important; font-weight:700 !important; color:#0f1b3d !important;}
+html body #studentPersonalModal#studentPersonalModal > .modal-content > .modal-header h3::before{ content:"" !important; display:block !important; flex:none !important; width:18px; height:18px; background:#1e40af; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%222%22 y=%224%22 width=%2220%22 height=%2216%22 rx=%222%22/%3E%3Ccircle cx=%228.5%22 cy=%2210%22 r=%222%22/%3E%3Cpath d=%22M5.5 16c.5-2 1.7-3 3-3s2.5 1 3 3M14 9h5M14 12.5h5M14 16h3%22/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%222%22 y=%224%22 width=%2220%22 height=%2216%22 rx=%222%22/%3E%3Ccircle cx=%228.5%22 cy=%2210%22 r=%222%22/%3E%3Cpath d=%22M5.5 16c.5-2 1.7-3 3-3s2.5 1 3 3M14 9h5M14 12.5h5M14 16h3%22/%3E%3C/svg%3E") center/contain no-repeat;}
+html body #studentPersonalModal#studentPersonalModal > .modal-content > .modal-header .modal-close{ margin:0 0 0 auto !important; width:24px !important; height:24px !important; min-width:0 !important; flex:0 0 24px !important; padding:0 !important; border:0 !important; border-radius:6px !important; background:transparent !important; color:#334155 !important; font-size:20px !important;}
+html body #teacherManagementModal#teacherManagementModal > .modal-content{ padding:0 !important; }
+html body #teacherManagementModal#teacherManagementModal > .modal-content > .modal-header{ display:flex !important; align-items:center !important; gap:10px !important; flex:0 0 auto !important; min-height:50px !important; margin:0 !important; padding:0 18px !important; background:#fff !important; border-bottom:1px solid #dde1ea !important;}
+html body #teacherManagementModal#teacherManagementModal > .modal-content > .modal-header h3{ display:flex !important; align-items:center !important; gap:10px !important; margin:0 !important; padding:0 !important; border:0 !important; font-size:16px !important; font-weight:700 !important; color:#0f1b3d !important;}
+html body #teacherManagementModal#teacherManagementModal > .modal-content > .modal-header h3::before{ content:"" !important; display:block !important; flex:none !important; width:18px; height:18px; background:#1e40af; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%224%22/%3E%3Cpath d=%22M4 21c0-4 3.5-7 8-7s8 3 8 7%22/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%224%22/%3E%3Cpath d=%22M4 21c0-4 3.5-7 8-7s8 3 8 7%22/%3E%3C/svg%3E") center/contain no-repeat;}
+html body #teacherManagementModal#teacherManagementModal > .modal-content > .modal-header .modal-close{ margin:0 0 0 auto !important; width:24px !important; height:24px !important; min-width:0 !important; flex:0 0 24px !important; padding:0 !important; border:0 !important; border-radius:6px !important; background:transparent !important; color:#334155 !important; font-size:20px !important;}
+html body #transportStudentModal#transportStudentModal > .modal-content{ padding:0 !important; }
+html body #transportStudentModal#transportStudentModal > .modal-content > .modal-header{ display:flex !important; align-items:center !important; gap:10px !important; flex:0 0 auto !important; min-height:50px !important; margin:0 !important; padding:0 18px !important; background:#fff !important; border-bottom:1px solid #dde1ea !important;}
+html body #transportStudentModal#transportStudentModal > .modal-content > .modal-header h3{ display:flex !important; align-items:center !important; gap:10px !important; margin:0 !important; padding:0 !important; border:0 !important; font-size:16px !important; font-weight:700 !important; color:#0f1b3d !important;}
+html body #transportStudentModal#transportStudentModal > .modal-content > .modal-header h3::before{ content:"" !important; display:block !important; flex:none !important; width:18px; height:18px; background:#1e40af; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%224%22 width=%2218%22 height=%2213%22 rx=%222%22/%3E%3Cpath d=%22M3 11h18M7 17v3M17 17v3M7 14h.01M17 14h.01%22/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%224%22 width=%2218%22 height=%2213%22 rx=%222%22/%3E%3Cpath d=%22M3 11h18M7 17v3M17 17v3M7 14h.01M17 14h.01%22/%3E%3C/svg%3E") center/contain no-repeat;}
+html body #transportStudentModal#transportStudentModal > .modal-content > .modal-header .modal-close{ margin:0 0 0 auto !important; width:24px !important; height:24px !important; min-width:0 !important; flex:0 0 24px !important; padding:0 !important; border:0 !important; border-radius:6px !important; background:transparent !important; color:#334155 !important; font-size:20px !important;}
+html body #expenseModal#expenseModal > .modal-content{ padding:0 !important; }
+html body #expenseModal#expenseModal > .modal-content > .modal-header{ display:flex !important; align-items:center !important; gap:10px !important; flex:0 0 auto !important; min-height:50px !important; margin:0 !important; padding:0 18px !important; background:#fff !important; border-bottom:1px solid #dde1ea !important;}
+html body #expenseModal#expenseModal > .modal-content > .modal-header h3{ display:flex !important; align-items:center !important; gap:10px !important; margin:0 !important; padding:0 !important; border:0 !important; font-size:16px !important; font-weight:700 !important; color:#0f1b3d !important;}
+html body #expenseModal#expenseModal > .modal-content > .modal-header h3::before{ content:"" !important; display:block !important; flex:none !important; width:18px; height:18px; background:#1e40af; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 3h12v18l-3-2-3 2-3-2-3 2z%22/%3E%3Cpath d=%22M9 8h6M9 12h6%22/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 3h12v18l-3-2-3 2-3-2-3 2z%22/%3E%3Cpath d=%22M9 8h6M9 12h6%22/%3E%3C/svg%3E") center/contain no-repeat;}
+html body #expenseModal#expenseModal > .modal-content > .modal-header .modal-close{ margin:0 0 0 auto !important; width:24px !important; height:24px !important; min-width:0 !important; flex:0 0 24px !important; padding:0 !important; border:0 !important; border-radius:6px !important; background:transparent !important; color:#334155 !important; font-size:20px !important;}
+html body #studentPersonalModal#studentPersonalModal > .modal-content > form,
+html body #teacherManagementModal#teacherManagementModal > .modal-content > form,
+html body #transportStudentModal#transportStudentModal > .modal-content > form,
+html body #expenseModal#expenseModal > .modal-content > form{ padding:16px 20px !important;}
 @media (max-width:768px) {
   html body #studentPersonalModal#studentPersonalModal,
   html body #teacherManagementModal#teacherManagementModal,
@@ -24381,7 +24736,7 @@ html body #expenseModal#expenseModal > .modal-content {
   html body #studentPersonalModal#studentPersonalModal > .modal-content,
   html body #teacherManagementModal#teacherManagementModal > .modal-content,
   html body #transportStudentModal#transportStudentModal > .modal-content,
-  html body #expenseModal#expenseModal > .modal-content { padding:10px !important; }
+  html body #expenseModal#expenseModal > .modal-content { padding:14px !important; }
 }
 </style>
 
@@ -24937,11 +25292,8 @@ body.dark-mode #feeRecentSection{--fee-wr-card:#1f2937;--fee-wr-col-top:#273244;
   /* ---------- switch ---------- */
   function updateToggle() {
     var dm = document.getElementById('bpsDarkModeToggle'); if (dm) dm.checked = !!active;
-    var btn = document.getElementById('themeToggleBtn');
-    if (!btn) return;
-    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    var label = active ? 'Switch to light mode' : 'Switch to dark mode';
-    btn.title = label; btn.setAttribute('aria-label', label);
+    var b = document.getElementById('themeSingleBtn');
+    if (b) { var label = active ? 'Switch to light mode' : 'Switch to dark mode'; b.title = label; b.setAttribute('aria-label', label); b.setAttribute('aria-pressed', active ? 'true' : 'false'); }
   }
   function enable() {
     if (active) return;
@@ -24964,12 +25316,29 @@ body.dark-mode #feeRecentSection{--fee-wr-card:#1f2937;--fee-wr-col-top:#273244;
   function save(mode) { try { localStorage.setItem(KEY, mode); } catch (e) {} }
   function saved() { try { return localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light'; } catch (e) { return 'light'; } }
 
-  window.setThemeMode = function (mode) {
-    mode = mode === 'dark' ? 'dark' : 'light';
+  function applyMode(mode) {
     root.classList.add('erp-theme-switching');
     if (mode === 'dark') enable(); else disable();
     save(mode);
     setTimeout(function () { root.classList.remove('erp-theme-switching'); }, 260);
+  }
+  /* origin = element (button) the circular reveal grows from */
+  window.setThemeMode = function (mode, origin) {
+    mode = mode === 'dark' ? 'dark' : 'light';
+    if ((mode === 'dark') === active) { updateToggle(); return; }
+    var canVT = typeof document.startViewTransition === 'function' && origin && origin.getBoundingClientRect &&
+                !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (!canVT) { applyMode(mode); return; }
+    var r = origin.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add('erp-theme-vt');
+    var t;
+    try { t = document.startViewTransition(function () { applyMode(mode); }); } catch (e) { applyMode(mode); root.classList.remove('erp-theme-vt'); return; }
+    t.ready.then(function () {
+      root.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)'] },
+                   { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+    }).catch(function () {});
+    t.finished.then(function () { root.classList.remove('erp-theme-vt'); }, function () { root.classList.remove('erp-theme-vt'); });
   };
   window.toggleThemeMode = function () { window.setThemeMode(active ? 'light' : 'dark'); };
   window.isDarkMode = function () { return active; };
@@ -24998,24 +25367,25 @@ body.dark-mode #feeRecentSection{--fee-wr-card:#1f2937;--fee-wr-col-top:#273244;
   }
   if (!wrapHtml2canvas()) window.addEventListener('load', wrapHtml2canvas);
 
-  /* Header button next to "Principal (Admin)". */
+  /* One header icon button left of "Principal (Admin)": moon in light mode (click -> dark), sun in dark mode (click -> light). */
   function mountToggle() {
-    if (document.getElementById('themeToggleBtn')) return;
+    if (document.getElementById('themeSingleBtn')) return;
     var info = document.querySelector('#mainHeader .header-role-info') || document.querySelector('.header-role-info');
     if (!info || !info.parentNode) return;
-    var btn = document.createElement('button');
-    btn.type = 'button'; btn.id = 'themeToggleBtn'; btn.className = 'theme-toggle-btn';
-    btn.innerHTML =
-      '<svg class="tt-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg>' +
-      '<svg class="tt-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
-    btn.addEventListener('click', function (e) { e.stopPropagation(); window.toggleThemeMode(); });
-    info.parentNode.insertBefore(btn, info);
+    var b = document.createElement('button');
+    b.type = 'button'; b.id = 'themeSingleBtn'; b.className = 'theme-icon-btn';
+    b.innerHTML = '<svg class="ti-moon" viewBox="0 0 512 512" aria-hidden="true"><path d="M256.2 79.0A178 178 0 1 0 432.5 269.9A130 130 0 0 1 256.2 79.0Z" fill="currentColor" stroke="currentColor" stroke-width="16" stroke-linejoin="round"/></svg>'
+      + '<svg class="ti-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"/></svg>';
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      window.setThemeMode(active ? 'light' : 'dark', b);
+    });
+    info.parentNode.insertBefore(b, info);
     updateToggle();
   }
 
   function init() {
-    /* Dark mode switch now lives in Settings (Security Manage toggles); header button removed. */
-    var old = document.getElementById('themeToggleBtn'); if (old) old.remove();
+    mountToggle();
     updateToggle();
     if (saved() === 'dark') { active = false; enable(); }
     else root.classList.remove(ROOT_CLASS);
@@ -29797,6 +30167,10 @@ html body.erp-gs-open .header-user-badge > button.erp-global-search-trigger:not(
 html body .bps-tab-search button.bps-tab-search-btn:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i){display:none !important;}
 html body .bps-tab-search input.bps-tab-search-input:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i){width:260px !important;padding:0 2px !important;opacity:1 !important;pointer-events:auto !important;border:0 !important;border-bottom:1.5px solid var(--text-muted,#64748b) !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;outline:0 !important;height:34px !important;font-size:.95rem !important;}
 html body .bps-tab-search input.bps-tab-search-input::placeholder{color:var(--text-muted,#64748b) !important;opacity:1 !important;}
+/* Typed text uses the same soft colour as the placeholder ("Search Student" etc.) */
+html body .bps-tab-search input.bps-tab-search-input,html body .bps-tab-search input.bps-tab-search-input:focus{color:var(--text-muted,#64748b) !important;-webkit-text-fill-color:var(--text-muted,#64748b) !important;caret-color:var(--text-muted,#64748b);}
+/* Clear (cross) button that appears after typing: same soft colour as the text */
+html body .bps-tab-search input.bps-tab-search-input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:14px;height:14px;margin:0 0 0 6px;cursor:pointer;background:var(--text-muted,#64748b);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") center/contain no-repeat;}
 @media(max-width:600px){html body .bps-tab-search input.bps-tab-search-input:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i){width:150px !important;}}
 
 /* Fee Structure row buttons: blue "Deposit" (same look as the Deposit Fee button) and green WhatsApp "Share" */
@@ -30226,7 +30600,7 @@ html body :is(#dateSheetModal,#seatingPlanModal,#admitIssueModal,#marksModal) .m
 <style id="sidebar-tagline-left-align-line">
 html body :is(#sidebar,#loginScreen) .ex-brand .ex-tag:not(#_){display:flex !important;align-items:center;gap:6px;align-self:stretch !important;text-align:left !important;padding:0;margin-left:0;}
 /* Sidebar logo: graduation-cap icon in front of the EduNex Plus lockup, keeps its own shape (no box). */
-html body #sidebar .ex-brand .ex-cap{display:block;flex:0 0 auto;height:38px;width:auto;margin:0;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,40,110,.18));}
+html body #sidebar .ex-brand .ex-cap{display:block;flex:0 0 auto;height:46px;width:auto;margin:0;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,40,110,.18));}
 </style>
 
 <style id="school-info-three-dot-v1">
@@ -30246,7 +30620,7 @@ html body #schoolDetailsContainer.school-details-plain-list .settings-input-row 
 </style>
 <script id="school-info-three-dot-v1-script">
 (function(){
-  var FIELDS={settingsSchoolName:'name',settingsSchoolAddress:'address',settingsSchoolUdise:'udise',settingsSchoolSession:'session',settingsSchoolContact:'contact',settingsSchoolEmail:'email',settingsSchoolPrincipal:'principal',settingsPrincipalContact:'principalContact',settingsPrincipalEmail:'principalEmail'};
+  var FIELDS={settingsSchoolName:'name',settingsSchoolAddress:'address',settingsSchoolUdise:'udise',settingsSchoolSession:'session',settingsSchoolContact:'contact',settingsSchoolEmail:'email',settingsSchoolPrincipal:'principal',settingsPrincipalContact:'principalContact',settingsPrincipalEmail:'principalEmail',settingsSchoolUpi:'upiId',settingsSchoolBank:'bankDetails'};
   var editing=false;
   function tab(){return document.getElementById('tab-settings');}
   function buildMenu(){
@@ -30281,7 +30655,7 @@ html body #schoolDetailsContainer.school-details-plain-list .settings-input-row 
   window.printSchoolInfo=function(){
     var s=DB.getSchoolDetails()||{};
     var e=function(v){return escapeHtml(String(v==null?'':v));};
-    var rows=[['School Name',s.name],['Address',s.address],['UDISE Code',s.udise],['Session',s.session],['School Contact',s.contact],['School Email',s.email],['Principal Name',s.principal],['Principal Contact',s.principalContact],['Principal Email',s.principalEmail]];
+    var rows=[['School Name',s.name],['Address',s.address],['UDISE Code',s.udise],['Session',s.session],['School Contact',s.contact],['School Email',s.email],['Principal Name',s.principal],['Principal Contact',s.principalContact],['Principal Email',s.principalEmail],['UPI ID',s.upiId],['Bank Details',s.bankDetails]];
     var img=function(src,alt,style){return src?'<img src="'+e(src)+'" alt="'+alt+'" style="'+style+'">':'<div style="color:#94a3b8;font-size:13px;">Not uploaded</div>';};
     var html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>School Information</title><style>@page{size:A4;margin:16mm}body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;margin:0}.head{text-align:center;border-bottom:2px solid #0f172a;padding-bottom:12px;margin-bottom:18px}.head h1{font-size:22px;margin:8px 0 2px}.head p{margin:0;font-size:13px;color:#475569}.row{display:flex;gap:16px;padding:9px 0;border-bottom:1px solid #e2e8f0;font-size:14px}.row b{flex:0 0 170px;color:#334155}.row span{flex:1}.media{display:flex;justify-content:space-around;gap:20px;margin-top:30px;text-align:center}.media div{flex:1}.media small{display:block;margin-top:8px;font-size:12px;color:#475569}</style></head><body>'
       +bpsPrintHead('School Information'+(s.session?' · Session '+s.session:''))
@@ -31086,10 +31460,12 @@ body.dark-mode #globalActionToast.toast-success,body.dark-mode .toast.toast-succ
 .erp-hscroll > *{ flex:0 0 auto !important; white-space:nowrap; }
 .erp-hscroll::-webkit-scrollbar{ height:5px; }
 .erp-hscroll::-webkit-scrollbar-thumb{ background:rgba(100,116,139,.35); border-radius:4px; }
+/* Class filter dropdown (Student Enrollment / Fee Structure): its list opens below the box, so this wrapper must not clip it */
+html body .class-selector-wrapper,html body .class-selector-wrapper.erp-hscroll{ overflow:visible !important; padding-bottom:0 !important; }
 </style>
 <script id="erp-scroll-tiles-js">
 (function(){
-  var SEL=['.exam-sub-tabs','.class-tiles-wrapper','.fee-wr-tabs','#ttSubjectClassTabs','#dateSheetClassSelector','#payrollCategoryTiles','.class-selector-wrapper'];
+  var SEL=['.exam-sub-tabs','.class-tiles-wrapper','.fee-wr-tabs','#ttSubjectClassTabs','#dateSheetClassSelector','#payrollCategoryTiles'];
   var TILE=/(tile|tab|chip|pill)/i;
   function looksTiles(el){
     if(el.closest('.modal-footer,table,.sidebar')) return false;
@@ -31278,5 +31654,149 @@ body.dark-mode #globalActionToast.toast-success,body.dark-mode .toast.toast-succ
     var w=function(id){var r=orig.apply(this,arguments);if(id==='dress-stock'){try{render();}catch(x){console.error(x);}}return r;};
     Object.keys(orig).forEach(function(k){w[k]=orig[k];});w.__ds=1;window.switchTab=w;
   }
+})();
+</script>
+
+<style id="quick-popup-header-icons-gradient-v1">
+/* Quick-action popups: header bar blends with the tile gradient, covers the strip where scrolled content is clipped, uses the sidebar icons; input boxes get a soft gradient instead of plain white. */
+html body #studentPersonalModal#studentPersonalModal#studentPersonalModal > .modal-content > .modal-header{background:transparent !important;min-height:66px !important;width:calc(100% + 2px) !important;max-width:none !important;margin:0 -1px !important;padding:0 19px 16px !important;box-sizing:border-box !important;border-bottom:1px solid #d5dfee !important;}
+html body #studentPersonalModal#studentPersonalModal#studentPersonalModal > .modal-content > .modal-header h3::before{content:"\f2bb" !important;font-family:"Font Awesome 6 Free","Font Awesome 5 Free" !important;font-weight:900 !important;font-style:normal !important;width:auto !important;height:auto !important;background:none !important;-webkit-mask:none !important;mask:none !important;color:#1e40af !important;font-size:16px !important;line-height:1 !important;}
+html body #studentPersonalModal#studentPersonalModal#studentPersonalModal > .modal-content > form{padding-top:0 !important;}
+html body #teacherManagementModal#teacherManagementModal#teacherManagementModal > .modal-content > .modal-header{background:transparent !important;min-height:66px !important;width:calc(100% + 2px) !important;max-width:none !important;margin:0 -1px !important;padding:0 19px 16px !important;box-sizing:border-box !important;border-bottom:1px solid #d5dfee !important;}
+html body #teacherManagementModal#teacherManagementModal#teacherManagementModal > .modal-content > .modal-header h3::before{content:"\f508" !important;font-family:"Font Awesome 6 Free","Font Awesome 5 Free" !important;font-weight:900 !important;font-style:normal !important;width:auto !important;height:auto !important;background:none !important;-webkit-mask:none !important;mask:none !important;color:#1e40af !important;font-size:16px !important;line-height:1 !important;}
+html body #teacherManagementModal#teacherManagementModal#teacherManagementModal > .modal-content > form{padding-top:0 !important;}
+html body #transportStudentModal#transportStudentModal#transportStudentModal > .modal-content > .modal-header{background:transparent !important;min-height:66px !important;width:calc(100% + 2px) !important;max-width:none !important;margin:0 -1px !important;padding:0 19px 16px !important;box-sizing:border-box !important;border-bottom:1px solid #d5dfee !important;}
+html body #transportStudentModal#transportStudentModal#transportStudentModal > .modal-content > .modal-header h3::before{content:"\f207" !important;font-family:"Font Awesome 6 Free","Font Awesome 5 Free" !important;font-weight:900 !important;font-style:normal !important;width:auto !important;height:auto !important;background:none !important;-webkit-mask:none !important;mask:none !important;color:#1e40af !important;font-size:16px !important;line-height:1 !important;}
+html body #transportStudentModal#transportStudentModal#transportStudentModal > .modal-content > form{padding-top:12px !important;}
+html body #holidayModal#holidayModal#holidayModal > .modal-content > .modal-header{background:transparent !important;min-height:66px !important;width:calc(100% + 2px) !important;max-width:none !important;margin:0 -1px !important;padding:0 19px 16px !important;box-sizing:border-box !important;border-bottom:1px solid #d5dfee !important;}
+html body #holidayModal#holidayModal#holidayModal > .modal-content > .modal-header h3::before{content:"\f5ca" !important;font-family:"Font Awesome 6 Free","Font Awesome 5 Free" !important;font-weight:900 !important;font-style:normal !important;width:auto !important;height:auto !important;background:none !important;-webkit-mask:none !important;mask:none !important;color:#1e40af !important;font-size:16px !important;line-height:1 !important;}
+html body #holidayModal#holidayModal#holidayModal > .modal-content > form{padding-top:0 !important;}
+html body #expenseModal#expenseModal#expenseModal > .modal-content > .modal-header{background:transparent !important;min-height:66px !important;width:calc(100% + 2px) !important;max-width:none !important;margin:0 -1px !important;padding:0 19px 16px !important;box-sizing:border-box !important;border-bottom:1px solid #d5dfee !important;}
+html body #expenseModal#expenseModal#expenseModal > .modal-content > .modal-header h3::before{content:"\f571" !important;font-family:"Font Awesome 6 Free","Font Awesome 5 Free" !important;font-weight:900 !important;font-style:normal !important;width:auto !important;height:auto !important;background:none !important;-webkit-mask:none !important;mask:none !important;color:#1e40af !important;font-size:16px !important;line-height:1 !important;}
+html body #expenseModal#expenseModal#expenseModal > .modal-content > form{padding-top:12px !important;}
+html body #holidayModal#holidayModal#holidayModal > .modal-content > div:not(.modal-header):not(.modal-footer){padding-top:12px !important;}
+html body #studentPersonalModal#studentPersonalModal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="button"]):not([type="submit"]),
+html body #studentPersonalModal#studentPersonalModal select,
+html body #studentPersonalModal#studentPersonalModal textarea,
+html body #teacherManagementModal#teacherManagementModal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="button"]):not([type="submit"]),
+html body #teacherManagementModal#teacherManagementModal select,
+html body #teacherManagementModal#teacherManagementModal textarea,
+html body #transportStudentModal#transportStudentModal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="button"]):not([type="submit"]),
+html body #transportStudentModal#transportStudentModal select,
+html body #transportStudentModal#transportStudentModal textarea,
+html body #holidayModal#holidayModal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="button"]):not([type="submit"]),
+html body #holidayModal#holidayModal select,
+html body #holidayModal#holidayModal textarea,
+html body #expenseModal#expenseModal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="button"]):not([type="submit"]),
+html body #expenseModal#expenseModal select,
+html body #expenseModal#expenseModal textarea{background:#f7faff !important;border:1px solid #c6d4ea !important;box-shadow:none !important;}
+html body #studentPersonalModal#studentPersonalModal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="button"]):not([type="submit"]):focus,
+html body #studentPersonalModal#studentPersonalModal select:focus,
+html body #studentPersonalModal#studentPersonalModal textarea:focus,
+html body #teacherManagementModal#teacherManagementModal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="button"]):not([type="submit"]):focus,
+html body #teacherManagementModal#teacherManagementModal select:focus,
+html body #teacherManagementModal#teacherManagementModal textarea:focus,
+html body #transportStudentModal#transportStudentModal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="button"]):not([type="submit"]):focus,
+html body #transportStudentModal#transportStudentModal select:focus,
+html body #transportStudentModal#transportStudentModal textarea:focus,
+html body #holidayModal#holidayModal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="button"]):not([type="submit"]):focus,
+html body #holidayModal#holidayModal select:focus,
+html body #holidayModal#holidayModal textarea:focus,
+html body #expenseModal#expenseModal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="button"]):not([type="submit"]):focus,
+html body #expenseModal#expenseModal select:focus,
+html body #expenseModal#expenseModal textarea:focus{background:#f7faff !important;border-color:#2563eb !important;box-shadow:0 0 0 3px rgba(37,99,235,.14) !important;}
+html body #studentPersonalModal#studentPersonalModal .bps-dd > button.exam-overview-picker-btn,
+html body #teacherManagementModal#teacherManagementModal .bps-dd > button.exam-overview-picker-btn,
+html body #transportStudentModal#transportStudentModal .bps-dd > button.exam-overview-picker-btn,
+html body #holidayModal#holidayModal .bps-dd > button.exam-overview-picker-btn,
+html body #expenseModal#expenseModal .bps-dd > button.exam-overview-picker-btn{background:#f7faff !important;border:1px solid #c6d4ea !important;box-shadow:none !important;}
+html body #studentPersonalModal#studentPersonalModal .bps-dd > button.exam-overview-picker-btn:hover,
+html body #teacherManagementModal#teacherManagementModal .bps-dd > button.exam-overview-picker-btn:hover,
+html body #transportStudentModal#transportStudentModal .bps-dd > button.exam-overview-picker-btn:hover,
+html body #holidayModal#holidayModal .bps-dd > button.exam-overview-picker-btn:hover,
+html body #expenseModal#expenseModal .bps-dd > button.exam-overview-picker-btn:hover{background:#f7faff !important;border-color:#9db6dd !important;}
+</style>
+
+<style id="quick-popup-bar-tune-v2">
+/* Slimmer header bar, title centred & aligned with section heading, content runs right up to bar edges (top and bottom footer line). */
+html body #studentPersonalModal#studentPersonalModal#studentPersonalModal > .modal-content > .modal-header{min-height:52px !important;height:52px !important;padding:0 22px !important;align-items:center !important;}
+html body #studentPersonalModal#studentPersonalModal#studentPersonalModal > .modal-content > .modal-header h3{line-height:1 !important;}
+html body #studentPersonalModal#studentPersonalModal#studentPersonalModal > .modal-content > form{padding-top:0px !important;}
+html body #studentPersonalModal#studentPersonalModal#studentPersonalModal > .modal-content > .modal-footer, html body #studentPersonalModal#studentPersonalModal#studentPersonalModal > .modal-content > form > .modal-footer{margin-top:0 !important;}
+html body #teacherManagementModal#teacherManagementModal#teacherManagementModal > .modal-content > .modal-header{min-height:52px !important;height:52px !important;padding:0 22px !important;align-items:center !important;}
+html body #teacherManagementModal#teacherManagementModal#teacherManagementModal > .modal-content > .modal-header h3{line-height:1 !important;}
+html body #teacherManagementModal#teacherManagementModal#teacherManagementModal > .modal-content > form{padding-top:0px !important;}
+html body #teacherManagementModal#teacherManagementModal#teacherManagementModal > .modal-content > .modal-footer, html body #teacherManagementModal#teacherManagementModal#teacherManagementModal > .modal-content > form > .modal-footer{margin-top:0 !important;}
+html body #transportStudentModal#transportStudentModal#transportStudentModal > .modal-content > .modal-header{min-height:52px !important;height:52px !important;padding:0 22px !important;align-items:center !important;}
+html body #transportStudentModal#transportStudentModal#transportStudentModal > .modal-content > .modal-header h3{line-height:1 !important;}
+html body #transportStudentModal#transportStudentModal#transportStudentModal > .modal-content > form{padding-top:6px !important;}
+html body #transportStudentModal#transportStudentModal#transportStudentModal > .modal-content > .modal-footer, html body #transportStudentModal#transportStudentModal#transportStudentModal > .modal-content > form > .modal-footer{margin-top:0 !important;}
+html body #holidayModal#holidayModal#holidayModal > .modal-content > .modal-header{min-height:52px !important;height:52px !important;padding:0 22px !important;align-items:center !important;}
+html body #holidayModal#holidayModal#holidayModal > .modal-content > .modal-header h3{line-height:1 !important;}
+html body #holidayModal#holidayModal#holidayModal > .modal-content > form{padding-top:6px !important;}
+html body #holidayModal#holidayModal#holidayModal > .modal-content > .modal-footer, html body #holidayModal#holidayModal#holidayModal > .modal-content > form > .modal-footer{margin-top:0 !important;}
+html body #expenseModal#expenseModal#expenseModal > .modal-content > .modal-header{min-height:52px !important;height:52px !important;padding:0 22px !important;align-items:center !important;}
+html body #expenseModal#expenseModal#expenseModal > .modal-content > .modal-header h3{line-height:1 !important;}
+html body #expenseModal#expenseModal#expenseModal > .modal-content > form{padding-top:6px !important;}
+html body #expenseModal#expenseModal#expenseModal > .modal-content > .modal-footer, html body #expenseModal#expenseModal#expenseModal > .modal-content > form > .modal-footer{margin-top:0 !important;}
+html body #holidayModal#holidayModal#holidayModal > .modal-content > div:not(.modal-header):not(.modal-footer){padding-top:6px !important;}
+</style>
+
+<style id="fee-deposit-popup-as-tile-v1">
+/* Fee Structure > Deposit popup: same centred tile, header bar, blur backdrop and open animation as the Quick Action popups. */
+html body #tab-fees.fee-popup-open.fee-popup-open{position:fixed !important;top:var(--header-height,76px) !important;right:0 !important;bottom:0 !important;left:var(--sidebar-width,272px) !important;width:auto !important;height:auto !important;margin:0 !important;padding:14px !important;box-sizing:border-box !important;display:flex !important;align-items:center !important;justify-content:center !important;overflow:auto !important;background:rgba(255,255,255,.10) !important;background-color:rgba(255,255,255,.10) !important;-webkit-backdrop-filter:blur(3px) !important;backdrop-filter:blur(3px) !important;z-index:1000 !important;animation:modalFadeIn .2s ease !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open .fee-popup-card{display:flex !important;flex-direction:column !important;flex:0 1 auto !important;width:min(950px,100%) !important;max-width:950px !important;height:auto !important;max-height:calc(100% - 8px) !important;min-height:0 !important;margin:auto !important;padding:0 !important;box-sizing:border-box !important;overflow:hidden !important;border:1px solid var(--border,#e2e8f0) !important;box-shadow:0 18px 50px rgba(15,23,42,.22) !important;background:linear-gradient(135deg,#ffffff 0%,#f3f8ff 45%,#eef4fb 100%) !important;background-color:#f3f8ff !important;animation:modalSlideUp .22s ease !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open #feePopupBar{display:flex !important;position:static !important;align-items:center !important;gap:10px !important;flex:0 0 auto !important;height:52px !important;min-height:52px !important;margin:0 !important;padding:0 22px !important;box-sizing:border-box !important;background:transparent !important;border-bottom:1px solid #d5dfee !important;z-index:3;}
+html body #tab-fees.fee-popup-open.fee-popup-open .fee-popup-title{display:flex;align-items:center;gap:10px;margin:0;padding:0;font-size:16px;font-weight:700;line-height:1;color:#0f1b3d;}
+html body #tab-fees.fee-popup-open.fee-popup-open .fee-popup-title::before{content:"\f555";font-family:"Font Awesome 6 Free","Font Awesome 5 Free";font-weight:900;font-style:normal;font-size:16px;line-height:1;color:#1e40af;}
+html body #tab-fees.fee-popup-open.fee-popup-open .fee-popup-close{margin:0 0 0 auto !important;width:24px !important;height:24px !important;min-width:0 !important;flex:0 0 24px !important;padding:0 !important;display:inline-flex !important;align-items:center;justify-content:center;font-size:16px !important;color:#334155 !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open .fee-popup-card > .fee-counter-layout{flex:1 1 auto !important;min-height:0 !important;overflow:auto !important;margin:0 !important;padding:16px 20px 20px !important;box-sizing:border-box !important;grid-template-rows:auto !important;align-items:start !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open .fee-counter-layout > div{min-height:0 !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open .fee-counter-layout > div > .glass-card{flex:0 1 auto !important;height:auto !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open .fee-counter-layout .fee-collection-card{height:auto !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open .fee-popup-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="button"]):not([type="submit"]),
+html body #tab-fees.fee-popup-open.fee-popup-open .fee-popup-card select,html body #tab-fees.fee-popup-open.fee-popup-open .fee-popup-card textarea,html body #tab-fees.fee-popup-open.fee-popup-open .fee-popup-card .bps-dd > button.exam-overview-picker-btn{background:#f7faff !important;border:1px solid #c6d4ea !important;box-shadow:none !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open .fee-popup-card input:focus,html body #tab-fees.fee-popup-open.fee-popup-open .fee-popup-card select:focus,html body #tab-fees.fee-popup-open.fee-popup-open .fee-popup-card textarea:focus{border-color:#2563eb !important;box-shadow:0 0 0 3px rgba(37,99,235,.14) !important;}
+@media (max-width:900px){html body #tab-fees.fee-popup-open.fee-popup-open{left:0 !important;top:70px !important;}}
+@media (max-width:600px){html body #tab-fees.fee-popup-open.fee-popup-open{top:64px !important;padding:8px !important;}html body #tab-fees.fee-popup-open.fee-popup-open .fee-popup-card > .fee-counter-layout{padding:12px 14px 16px !important;}}
+</style>
+
+<style id="fee-deposit-popup-tweaks-v2">
+/* remove the "Student Live Summary" / "Collection Entry" heading rows */
+html body #tab-fees.fee-popup-open.fee-popup-open .fee-counter-layout > div > .glass-card > h3:first-child{display:none !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open #feePaidWatermark{inset:12px !important;}
+/* Deposit Fee button stays at the bottom of the card as before: both columns stretch to the same height */
+html body #tab-fees.fee-popup-open.fee-popup-open .fee-popup-card > .fee-counter-layout{align-items:stretch !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open .fee-counter-layout > div{display:flex !important;flex-direction:column !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open .fee-counter-layout > div > .glass-card{flex:1 1 auto !important;height:auto !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open .fee-counter-layout .fee-collection-card{height:100% !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open #depositFeeBtn{margin-top:auto !important;flex:0 0 auto;}
+html body #tab-fees.fee-popup-open.fee-popup-open .fee-collection-card > div:has(> #discountInputRow){margin-bottom:14px !important;}
+/* Waived amount: no label, no box - just the amount in the box's place, visible only when "Waive the Pending Fee" is ticked */
+html body #tab-fees.fee-popup-open.fee-popup-open #discountInputRow label{display:none !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open #discountInputRow{display:flex !important;align-items:center !important;gap:4px !important;opacity:0 !important;pointer-events:none !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open .fee-collection-card:has(#discountEnableCheck:checked) #discountInputRow{opacity:1 !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open #discountInputRow::before{content:"\20B9";font-weight:800;font-size:.95rem;color:var(--text-primary,#0f1b3d);}
+html body #tab-fees.fee-popup-open.fee-popup-open #discountInputRow #feeDiscount{width:auto !important;min-width:0 !important;flex:0 1 auto !important;height:auto !important;padding:0 !important;margin:0 !important;border:0 !important;background:transparent !important;box-shadow:none !important;text-align:left !important;font-size:.95rem !important;font-weight:800 !important;color:var(--text-primary,#0f1b3d) !important;-moz-appearance:textfield;appearance:textfield;field-sizing:content;}
+html body #tab-fees.fee-popup-open.fee-popup-open #discountInputRow #feeDiscount::-webkit-outer-spin-button,html body #tab-fees.fee-popup-open.fee-popup-open #discountInputRow #feeDiscount::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+/* closing animation = reverse of the opening one */
+html body #tab-fees.fee-popup-open.fee-popup-open.fee-popup-closing{animation:globalModalFadeOut .2s ease-in forwards !important;pointer-events:none !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open.fee-popup-closing .fee-popup-card{animation:globalModalSlideDown .2s ease-in forwards !important;}
+</style>
+<script id="fee-popup-close-animation-v1">
+(function(){
+  var orig=window.closeFeeStudentPopup, closing=false;
+  if(typeof orig!=='function')return;
+  window.closeFeeStudentPopup=function(mode){
+    var tab=document.getElementById('tab-fees');
+    var reduce=false; try{reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+    if(mode==='now'||!tab||!tab.classList.contains('fee-popup-open')||reduce){
+      closing=false; if(tab)tab.classList.remove('fee-popup-closing');
+      return orig.apply(this,arguments);
+    }
+    if(closing)return;
+    closing=true; tab.classList.add('fee-popup-closing');
+    setTimeout(function(){ closing=false; tab.classList.remove('fee-popup-closing'); orig(); },200);
+  };
 })();
 </script>
