@@ -2714,7 +2714,7 @@ body.erp-modal-open #mainHeader.top-header{
 #studentPersonalModal #studentPersonalForm .form-group textarea:valid{
   background-color: var(--input-bg, var(--card-bg, #fff)) !important;
   background-image: none !important;}
-#studentPersonalModal .student-photo-upload-row{display:flex;align-items:center;justify-content:space-between;gap:18px;}
+#studentPersonalModal .student-photo-upload-row{display:grid;grid-template-columns:inherit;column-gap:inherit;align-items:center;}
 #studentPersonalModal .student-photo-file{flex:1;min-width:0;}
 #studentPersonalModal .student-photo-preview{width:104px;height:116px;flex:0 0 104px;border:1px dashed var(--border-strong,#cbd5e1);border-radius:12px;background:var(--sidebar-hover,#f8fafc);display:flex;align-items:center;justify-content:center;overflow:hidden;}
 #studentPersonalModal .student-photo-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--text-muted,#94a3b8);font-size:38px;}
@@ -2726,7 +2726,7 @@ body.erp-modal-open #mainHeader.top-header{
 #studentPersonalModal .student-photo-pick-text{font-size:.88rem;font-weight:600;color:var(--text-primary,#0f172a);display:inline-flex;align-items:center;gap:8px;pointer-events:none;}
 #studentPersonalModal .student-photo-pick:hover{border-color:var(--primary,#2563eb);}
 #studentPersonalModal .student-photo-pick #spPhoto{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;}
-#studentPersonalModal #photoPreviewContainer.student-photo-preview{display:flex !important;margin-left:auto;}
+#studentPersonalModal #photoPreviewContainer.student-photo-preview{display:flex !important;margin:0;justify-self:center;}
 @media(max-width:600px){#studentPersonalModal .student-photo-upload-row{gap:10px;}
 #studentPersonalModal .student-photo-preview{width:88px;height:100px;flex-basis:88px;}}
 </style>
@@ -3450,20 +3450,20 @@ html body #quickProfilePopup button.qpx-x{margin:0 0 0 auto!important;padding:4p
 html body #quickProfilePopup .qpx-x svg{width:20px;height:20px}
 html body #quickProfilePopup .qpx-body{position:relative;flex:0 1 auto;min-height:0;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:22px;background:#f8f9fb}
 html body #quickProfilePopup .qpx-inner{flex:none;display:flex;flex-direction:column;gap:22px}
-html body #quickProfilePopup .qpx-card{flex:none;background:#fff;border:1px solid #d9dde7;border-radius:10px;box-shadow:0 1px 4px rgba(15,23,42,.07)}
-html body #quickProfilePopup .qpx-top{display:flex;align-items:center;gap:18px;padding:17px}
-html body #quickProfilePopup .qpx-photo{flex:none;width:98px;height:98px;border-radius:50%;border:3px solid #e1e6f0;background:#e3effa;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#64748b}
-html body #quickProfilePopup .qpx-photo img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
-html body #quickProfilePopup .qpx-photo svg{width:52px;height:52px}
-html body #quickProfilePopup .qpx-info{min-width:0;flex:1}
-html body #quickProfilePopup .qpx-name{font-size:20px;font-weight:700;color:#0f1b3d;text-transform:uppercase;line-height:1.3;overflow-wrap:anywhere}
-html body #quickProfilePopup .qpx-line{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0 12px}
-html body #quickProfilePopup .qpx-chip{padding:3px 8px;border-radius:5px;background:#eceef4;color:#0f172a;font-size:14px;font-weight:500}
-html body #quickProfilePopup .qpx-sub{padding-left:10px;border-left:1px solid #d3d8e4;color:#475569;font-size:14px;white-space:pre-wrap}
-html body #quickProfilePopup .qpx-parents{display:flex;flex-wrap:wrap;gap:8px 42px}
-html body #quickProfilePopup .qpx-plabel{position:relative;padding-left:13px;font-size:14px;color:#475569}
-html body #quickProfilePopup .qpx-plabel::before{content:"";position:absolute;left:1px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:#64748b}
-html body #quickProfilePopup .qpx-pvalue{padding-left:13px;margin-top:3px;font-size:14px;color:#0f172a;text-transform:uppercase;overflow-wrap:anywhere}
+html body :is(#quickProfilePopup,#transportStudentModal) .qpx-card{flex:none;background:#fff;border:1px solid #d9dde7;border-radius:10px;box-shadow:0 1px 4px rgba(15,23,42,.07)}
+html body :is(#quickProfilePopup,#transportStudentModal) .qpx-top{display:flex;align-items:center;gap:18px;padding:17px}
+html body :is(#quickProfilePopup,#transportStudentModal) .qpx-photo{flex:none;width:98px;height:98px;border-radius:50%;border:3px solid #e1e6f0;background:#e3effa;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#64748b}
+html body :is(#quickProfilePopup,#transportStudentModal) .qpx-photo img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+html body :is(#quickProfilePopup,#transportStudentModal) .qpx-photo svg{width:52px;height:52px}
+html body :is(#quickProfilePopup,#transportStudentModal) .qpx-info{min-width:0;flex:1}
+html body :is(#quickProfilePopup,#transportStudentModal) .qpx-name{font-size:20px;font-weight:700;color:#0f1b3d;text-transform:uppercase;line-height:1.3;overflow-wrap:anywhere}
+html body :is(#quickProfilePopup,#transportStudentModal) .qpx-line{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0 12px}
+html body :is(#quickProfilePopup,#transportStudentModal) .qpx-chip{padding:3px 8px;border-radius:5px;background:#eceef4;color:#0f172a;font-size:14px;font-weight:500}
+html body :is(#quickProfilePopup,#transportStudentModal) .qpx-sub{padding-left:10px;border-left:1px solid #d3d8e4;color:#475569;font-size:14px;white-space:pre-wrap}
+html body :is(#quickProfilePopup,#transportStudentModal) .qpx-parents{display:flex;flex-wrap:wrap;gap:8px 42px}
+html body :is(#quickProfilePopup,#transportStudentModal) .qpx-plabel{position:relative;padding-left:13px;font-size:14px;color:#475569}
+html body :is(#quickProfilePopup,#transportStudentModal) .qpx-plabel::before{content:"";position:absolute;left:1px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:#64748b}
+html body :is(#quickProfilePopup,#transportStudentModal) .qpx-pvalue{padding-left:13px;margin-top:3px;font-size:14px;color:#0f172a;text-transform:uppercase;overflow-wrap:anywhere}
 html body #quickProfilePopup .qpx-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:18px;padding:19px 17px 17px}
 html body #quickProfilePopup .qpx-label{margin-bottom:4px;font-size:13px;font-weight:500;color:#64748b}
 html body #quickProfilePopup .qpx-box{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:#0f172a;overflow-wrap:anywhere}
@@ -3485,9 +3485,9 @@ html body #quickProfilePopup .qpx-btn svg{width:16px;height:16px}
 html body #quickProfilePopup .qpx-body{padding:12px;gap:12px}
 html body #quickProfilePopup .qpx-inner{gap:12px}
 html body #quickProfilePopup .qpx-grid{grid-template-columns:minmax(0,1fr);gap:12px}
-html body #quickProfilePopup .qpx-top{gap:12px;padding:13px}
-html body #quickProfilePopup .qpx-photo{width:72px;height:72px}
-html body #quickProfilePopup .qpx-parents{gap:8px 14px}
+html body :is(#quickProfilePopup,#transportStudentModal) .qpx-top{gap:12px;padding:13px}
+html body :is(#quickProfilePopup,#transportStudentModal) .qpx-photo{width:72px;height:72px}
+html body :is(#quickProfilePopup,#transportStudentModal) .qpx-parents{gap:8px 14px}
 }
 </style>
 <style id="header-list-icon">
@@ -3632,11 +3632,11 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
 </script>
 <script id="list-expand-script">
 (function(){
-  var LISTS='.tab-content table,#droppedStudentsList,#issuedCertificateList,#inactiveStaffList,#routeGroupsContainer,#transportSetupRoutesContainer,.marks-class-card,#studentAttGridContainer,[id$="DateSheetList"],[id$="ReexamList"],[id$="DutyArrangementList"],#ttSubjectClassesList,#gdBackupList,#bpsTrashList,#qraLog,[id$="SeatingPlanList"],[id$="AdmitCardList"],[id$="MarksList"],[id$="ResultList"],[id$="AttendanceArrangementList"],[id$="LeftedExamList"],#upUserList,#teacherAttGridContainer,#teacherManagementTableWrapper,#ttAssignGrid,#dsIssueStuList,#tab-download-print .download-print-row';
+  var LISTS='.tab-content table,#droppedStudentsList,#issuedCertificateList,#inactiveStaffList,#routeGroupsContainer,#transportSetupRoutesContainer,.marks-class-card,#studentAttGridContainer,[id$="DateSheetList"],[id$="ReexamList"],[id$="DutyArrangementList"],#ttSubjectClassesList,#gdBackupList,#bpsTrashList,#qraLog,[id$="SeatingPlanList"],[id$="AdmitCardList"],[id$="MarksList"],[id$="ResultList"],[id$="AttendanceArrangementList"],[id$="LeftedExamList"],#upUserList,#teacherAttGridContainer,#teacherManagementTableWrapper,#ttAssignGrid,#dsIssueStuList,#tab-download-print .download-print-row,#tab-finance > .glass-card,#tab-settings > .glass-card > div:not(.page-header)';
   var LOAD_MS=700;   /* पहली बार लोडर कितनी देर दिखे, उसके बाद लिस्ट खुले */
   var LABELS={'qr-attendance':'Scans','student-personal':'Students','students':'Students','student-progression':'Students','dropped-students':'Students','student-attendance':'Students',
     'teacher-management':'Staff','inactive-staff':'Staff','teachers-payout':'Staff','tch-attendance':'Staff',
-    'expenses':'Expenses','history':'History','transport-student':'Routes','transport-setup':'Routes','user-password':'Users','leaving-certificate':'Certificates',
+    'finance':'Accounts','expenses':'Expenses','history':'History','transport-student':'Routes','transport-setup':'Routes','user-password':'Users','leaving-certificate':'Certificates',
     'exam-monthly':'Exam List','exam-semi':'Exam List','exam-annual':'Exam List','re-exam':'Exam List','exam-overview':'Exam List'};
   var NO_LOADER={'dash':1,'settings':1,'fees':1};
   var OPEN_MS=600;   /* लिस्ट कितनी देर में ऊपर उठकर दिखे (हर जगह एक जैसा) */
@@ -3703,8 +3703,12 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
       if(el.tagName==='TABLE'&&rows.length===1&&rows[0].cells.length===1&&rows[0].cells[0].colSpan>1)return true;
       return /^(No |Select a class|Create the |Please generate)/.test(el.textContent.trim());
     }
+    var afterEntry=false;
     function scan(){
       queued=false; if(waiting)return;
+      /* एंट्री एनिमेशन (≈1.4 सेकंड) के दौरान भारी स्कैन नहीं: वह एनिमेशन को अटकाता था; खत्म होने पर एक बार स्कैन */
+      if(document.body.classList.contains('bps-enter')){ afterEntry=true; clearTimeout(scan.t); scan.t=setTimeout(queue,1450); return; }
+      var skipDash=afterEntry; afterEntry=false;
       var live=new Set();
       app.querySelectorAll(LISTS).forEach(function(el){
         if(el.parentElement&&el.parentElement.closest(LISTS))return;
@@ -3717,7 +3721,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
           if(!pending.has(tab))startLoad(tab,el);
           if(!el.classList.contains('bps-list-wait'))el.classList.add('bps-list-wait');
           played.add(k);
-        }else if(!played.has(k)){played.add(k);open(el);}  /* लोडर सिर्फ़ पहली बार; एनिमेशन लिस्ट के हर बार दिखने पर */
+        }else if(!played.has(k)){played.add(k);if(skipDash&&tab==='dash')return;open(el);}  /* लोडर सिर्फ़ पहली बार; एनिमेशन लिस्ट के हर बार दिखने पर */
       });
       Array.from(pending.keys()).forEach(function(t){if(!live.has(t))cancel(t);});
     }
@@ -3738,13 +3742,23 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
           i++;
         });
       }
-      /* होम स्क्रीन: वही ऊपर उठकर फ़ेड-इन, अंदर के हिस्से हल्के अंतर से */
+      /* होम स्क्रीन (डैशबोर्ड): साइडबार की तरह ही पूरी स्क्रीन के हर हिस्से (ग्रीटिंग, ट्रैकर कार्ड, क्विक एक्शन, स्टैट कार्ड...)
+         एक के बाद एक नीचे से ऊपर उठकर फ़ेड-इन; पीछे के कार्ड का बैकग्राउंड बस फ़ेड-इन होता है */
       var el=document.getElementById('tab-dash');
       if(el&&el.animate){
-        el.animate([{opacity:0,transform:'translate3d(0,22px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],
-          {duration:OPEN_MS,easing:EASE,fill:'backwards'});
-        Array.prototype.slice.call(el.children,0,9).forEach(function(k,i){
-          k.animate([{opacity:0},{opacity:1}],{duration:OPEN_MS-300,easing:'ease-out',delay:i*30,fill:'backwards'});
+        var vh2=window.innerHeight, j=0;
+        var cards=el.querySelectorAll(':scope > .glass-card');
+        Array.prototype.forEach.call(cards,function(c){
+          if(!c.getClientRects().length)return;
+          c.animate([{opacity:0},{opacity:1}],{duration:450,easing:EASE,fill:'backwards'});
+        });
+        var DASH_ITEMS='.glass-card > div:first-child,.sliding-message-container,.warning-marquee,.dashboard-tracker-card,'+
+          '.quick-action-heading,.quick-action-card,.student-config-heading,.stat-card';
+        Array.prototype.forEach.call(el.querySelectorAll(DASH_ITEMS),function(it){
+          if(!it.getClientRects().length||it.getBoundingClientRect().top>vh2+80)return;
+          it.animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],
+            {duration:450,easing:EASE,delay:Math.min(j,18)*45,fill:'backwards'});
+          j++;
         });
       }
     }
@@ -3807,20 +3821,71 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
       });
     }
     var filterRun=new WeakMap();
-    document.addEventListener('change',function(e){
-      var sel=e.target; if(!isFilterSelect(sel))return;
-      var tab=sel.closest('.tab-content'), tid=tab.id.slice(4);
-      if(!NO_LOADER[tid]&&!loaded.has(tid))return;            /* पहली बार वाला लोडर अपना काम खुद करेगा */
-      if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    /* tab की लिस्टों की मौजूदा पंक्तियों को "हो चुकी" मानकर, अगले कुछ पल में बनने वाली नई पंक्तियों को बनते ही एनिमेट करता है */
+    function watchFresh(tab,ms){
       var old=filterRun.get(tab); if(old)old();
-      /* अभी जो पंक्तियाँ दिख रही हैं उन्हें "हो चुकी" मान लें, ताकि सिर्फ़ फ़िल्टर के बाद बनी नई पंक्तियाँ एनिमेट हों */
       Array.prototype.forEach.call(tab.querySelectorAll(LISTS),function(el){rowsOf(el).forEach(function(r){animatedRows.add(r);});});
       var mo=new MutationObserver(function(){animateFresh(tab);}), stop;
       function cancel(){mo.disconnect();clearTimeout(stop);}
       filterRun.set(tab,cancel);
       mo.observe(tab,{childList:true,subtree:true});
-      stop=setTimeout(cancel,800);
+      stop=setTimeout(cancel,ms||800);
+    }
+    document.addEventListener('change',function(e){
+      var sel=e.target; if(!isFilterSelect(sel))return;
+      var tab=sel.closest('.tab-content'), tid=tab.id.slice(4);
+      if(!NO_LOADER[tid]&&!loaded.has(tid))return;            /* पहली बार वाला लोडर अपना काम खुद करेगा */
+      if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+      watchFresh(tab,800);
     },true);
+    /* फ़ंक्शन बदलने पर ऊपर का हिस्सा (शीर्षक, गिनती, सर्च, फ़िल्टर...) ऊपर से हल्का उतरता हुआ, एक-एक करके फ़ेड-इन होता है;
+       उसके नीचे लिस्ट की पंक्तियाँ अपने एनिमेशन से उठकर आती हैं। पुराने और नए हिस्से एक-दूसरे के ऊपर नहीं आते */
+    function headerBlocks(tab){
+      var out=[];
+      (function walk(node,depth){
+        Array.prototype.forEach.call(node.children,function(ch){
+          if(!ch.getClientRects().length)return;
+          if(ch.matches(LISTS)||ch.classList.contains('bps-empty'))return;
+          if(ch.classList.contains('page-header')){
+            Array.prototype.forEach.call(ch.children,function(c){ if(c.getClientRects().length)out.push(c); });
+            return;
+          }
+          /* हेडर वाला कार्ड (2-4 हिस्से) टुकड़ों में, ताकि एक-एक करके आए; बड़े फ़ॉर्म-कार्ड पूरे एक साथ */
+          if(depth<3&&ch.children.length&&((ch.classList.contains('glass-card')&&ch.children.length<=4)||ch.querySelector(LISTS)))walk(ch,depth+1); else out.push(ch);
+        });
+      })(tab,0);
+      return out.slice(0,10);
+    }
+    function revealHeader(tab){
+      if(!tab.animate||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+      headerBlocks(tab).forEach(function(el,i){
+        /* `translate` अलग प्रॉपर्टी है, इसलिए एलिमेंट के अपने transform में दखल नहीं होता */
+        el.animate([{opacity:0,translate:'0 -14px'},{opacity:1,translate:'0 0'}],{duration:420,delay:i*50,easing:EASE,fill:'backwards'});
+      });
+    }
+    var wasActive=new Map();
+    var tabMO=new MutationObserver(function(records){
+      if(app.classList.contains('hidden')||waiting||document.body.classList.contains('bps-enter')||document.body.classList.contains('bps-wait')){wasActive.clear();return;}
+      var seen=[];
+      records.forEach(function(r){ if(!wasActive.has(r.target)){wasActive.set(r.target,/(^|\s)active(\s|$)/.test(r.oldValue||''));seen.push(r.target);} });
+      var lost=[],gained=[];
+      seen.forEach(function(t){ var was=wasActive.get(t), now=t.classList.contains('active'); if(was&&!now)lost.push(t); else if(!was&&now)gained.push(t); });
+      wasActive.clear();
+      if(gained.length===1)for(var sc=gained[0].parentElement;sc&&sc!==document.documentElement;sc=sc.parentElement){ if(sc.scrollTop)sc.scrollTop=0; }   /* नया फ़ंक्शन हमेशा ऊपर से शुरू हो */
+      if(gained.length===1&&lost.length<=1)revealHeader(gained[0]);
+      /* फ़ंक्शन खुलते ही लिस्ट की पंक्तियों का एनिमेशन भी उसी पल शुरू (हेडर के साथ), ताकि पंक्तियाँ एक-दो फ़्रेम पूरी दिखकर फिर गायब होकर
+         दोबारा न उभरें (यही हल्का ग्लिच था). पहली बार वाला लोडर अपना काम खुद करता है */
+      if(gained.length===1&&!window.matchMedia('(prefers-reduced-motion:reduce)').matches){
+        var gt=gained[0], gid=gt.id.slice(4);
+        if(NO_LOADER[gid]||loaded.has(gid)){ try{ playLists(gt); watchFresh(gt,600); }catch(err){} }
+      }
+      if(gained.length===1&&gained[0].id==='tab-fees'&&typeof window.replayFeeChart==='function')window.replayFeeChart();   /* Fee Desk खुलते ही ग्राफ़ एनिमेट हो */
+    });
+    Array.prototype.forEach.call(app.querySelectorAll('.tab-content'),function(t){
+      tabMO.observe(t,{attributes:true,attributeFilter:['class'],attributeOldValue:true});
+    });
+    /* Settings / School Info / Security ek hi page ke views hain: unke beech badalne par bhi header + sections dobara animate hon */
+    window.__bpsReplayTab=function(tab){ try{ if(!tab||!tab.getClientRects().length)return; revealHeader(tab); playLists(tab); }catch(e){} };
     enter(); queue();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
@@ -4481,7 +4546,6 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                     
                 </div>
                 <div class="glass-card" id="feeRecentSection" style="padding:24px;margin-bottom:20px;">
-                    <h3 class="fee-rc-title"><i class="fa-solid fa-chart-column"></i> Fee Collection Overview</h3>
                     <div class="fee-rc-charts">
                         <div class="fee-rc-chartbox fee-wr-card"><div class="fee-wr-head"><div class="fee-wr-titles"><div class="fee-wr-title">Fee Collection Report</div><div class="fee-wr-range" id="feeMonthLabel"></div></div><div class="fee-wr-actions"><div class="fee-wr-tabs" id="feeChartTabs" role="tablist" aria-label="Graph period"></div></div></div><div id="feeLineChart"></div></div>
                     </div>
@@ -5427,7 +5491,7 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
 <div id="passwordModal" class="modal password-modal">
     <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
         <div class="password-shield"><i class="fa-solid fa-shield-halved"></i></div>
-        <div class="modal-header"><h3 id="passwordModalTitle">Admin Password Required</h3></div>
+        <div class="modal-header"><h3 id="passwordModalTitle">Password Required</h3></div>
         <div>
             <p id="passwordModalMessage">Enter the administrator password to continue.</p>
             <input type="password" id="passwordModalInput" autocomplete="current-password" placeholder="Enter admin password">
@@ -5701,21 +5765,27 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
         <form id="transportStudentForm" onsubmit="saveTransportStudent(event)">
             <input type="hidden" id="editTransportStudentId">
             <div style="display:flex;flex-direction:column;gap:16px;">
-                <div class="form-group"><label class="required">Select Route</label><select id="tsRoute" required><option value="">-- Select Route --</option></select></div>
-                <div class="form-group"><label class="required">Select Class</label><select id="tsClassSelect" required onchange="populateStudentDropdown(this.value)"><option value="">-- Select Class --</option></select></div>
-                <div class="form-group"><label class="required">Select Student</label><select id="tsStudentSelect" required onchange="autoFillTransportStudent()" disabled><option value="">-- Select Class First --</option></select></div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-                    <div class="form-group"><label>Student Name</label><input type="text" id="tsName" readonly style="background:var(--sidebar-hover);"></div>
-                    <div class="form-group"><label>Father Name</label><input type="text" id="tsFather" readonly style="background:var(--sidebar-hover);"></div>
-                    <div class="form-group"><label>Class</label><input type="text" id="tsClass" readonly style="background:var(--sidebar-hover);"></div>
+                    <div class="form-group"><label class="required">Select Route</label><select id="tsRoute" required><option value="">-- Select Route --</option></select></div>
+                    <div class="form-group"><label class="required">Select Class</label><select id="tsClassSelect" required onchange="populateStudentDropdown(this.value)"><option value="">-- Select Class --</option></select></div>
+                    <div class="form-group"><label class="required">Select Student</label><select id="tsStudentSelect" required onchange="autoFillTransportStudent()" disabled><option value="">-- Select Class First --</option></select></div>
                     <div class="form-group"><label class="required">Joining Date</label><input type="date" id="tsJoiningDate" required></div>
                 </div>
+                <div class="qpx-card qpx-top" id="tsStudentCard">
+                    <div class="qpx-photo" id="tsCardPhoto"></div>
+                    <div class="qpx-info">
+                        <div class="qpx-name" id="tsCardName">-</div>
+                        <div class="qpx-line"><span class="qpx-chip" id="tsCardId">-</span><span class="qpx-sub" id="tsCardClass">Class: -</span><span class="qpx-sub" id="tsCardPen">PEN: -</span></div>
+                        <div class="qpx-parents"><div><div class="qpx-plabel">Father's Name</div><div class="qpx-pvalue" id="tsCardFather">-</div></div><div><div class="qpx-plabel">Mother's Name</div><div class="qpx-pvalue" id="tsCardMother">-</div></div></div>
+                    </div>
+                </div>
+                <input type="hidden" id="tsName"><input type="hidden" id="tsFather"><input type="hidden" id="tsClass">
                 <input type="hidden" id="tsStatus" value="Active">
                 <div id="tsStatusDates" style="display:none;"><div class="form-group"><label>Status Changed On</label><input type="text" id="tsStatusDate" readonly style="background:var(--sidebar-hover);"></div></div>
             </div>
             <div class="modal-footer">
                 <button type="button" onclick="closeModal('transportStudentModal', true)" class="btn btn-gray">Cancel</button>
-                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="submit" class="btn btn-primary">Submit</button>
             </div>
         </form>
     </div>
@@ -5734,7 +5804,7 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
             </div>
             <div class="modal-footer">
                 <button type="button" onclick="closeModal('expenseModal', true)" class="btn btn-gray">Cancel</button>
-                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="submit" class="btn btn-primary">Submit</button>
             </div>
         </form>
     </div>
@@ -5786,10 +5856,11 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
             <input type="date" id="holidayDatePicker">
             <div style="margin-top:8px;font-size:0.78rem;color:var(--text-secondary);">Selected date: <span id="holidaySelectedDate">-</span></div>
             <div style="margin-top:14px;"><label>Holiday Name</label><input type="text" id="holidayNameInput" placeholder="Enter holiday name"></div>
+            <div style="margin-top:14px;"><label>Holiday Type</label><select id="holidayTypeInput"><option>Festival</option><option>National Holiday</option><option>Religious Holiday</option><option>School Holiday</option><option>Emergency Holiday</option><option>Rainy Day</option><option>Winter Holiday</option><option>Winter Vacation</option><option>Other</option></select></div>
         </div>
         <div class="modal-footer">
             <button onclick="closeModal('holidayModal', true)" class="btn btn-gray">Cancel</button>
-            <button onclick="confirmHoliday()" class="btn btn-warning">Confirm</button>
+            <button onclick="confirmHoliday()" class="btn btn-primary">Submit</button>
         </div>
     </div>
 </div>
@@ -6941,7 +7012,7 @@ function showPasswordModal(title, message, callback) {
         if (typeof callback === 'function') callback();
         return;
     }
-    document.getElementById('passwordModalTitle').innerText = 'Admin Password Required';
+    document.getElementById('passwordModalTitle').innerText = 'Password Required';
     document.getElementById('passwordModalMessage').innerText = '';
     document.getElementById('passwordModalInput').value = '';
     passwordModalCallback = callback;
@@ -6949,6 +7020,11 @@ function showPasswordModal(title, message, callback) {
     setTimeout(() => document.getElementById('passwordModalInput').focus(), 100);
 }
 function confirmPasswordModal() {
+    const vb = document.querySelector('#passwordModal .btn-primary');
+    if (vb) { if (vb.dataset.busy) return; vb.dataset.busy = '1'; vb.classList.add('bps-btn-spin'); }
+    setTimeout(() => { if (vb) { delete vb.dataset.busy; vb.classList.remove('bps-btn-spin'); } confirmPasswordModalCore(); }, 600);
+}
+function confirmPasswordModalCore() {
     const entered = document.getElementById('passwordModalInput').value;
     const storedPass = DB.get('bps_password', 'admin123');
     if (entered === storedPass) { closeModal('passwordModal'); if (passwordModalCallback) { passwordModalCallback(); passwordModalCallback = null; } }
@@ -7861,6 +7937,11 @@ function switchTab(tabId) {
         if (mainContent) { mainContent.scrollTop = 0; mainContent.scrollLeft = 0; }
         const targetTab = document.getElementById('tab-' + tabId);
         if (targetTab) { targetTab.scrollTop = 0; targetTab.scrollLeft = 0; }
+        // The scrolling box is .page-content (it holds every tab) - reset it too, so the next module never inherits the previous module's scroll
+        for (let sc = targetTab ? targetTab.parentElement : null; sc && sc !== document.documentElement; sc = sc.parentElement) {
+            if (sc.scrollTop) sc.scrollTop = 0;
+            if (sc.scrollLeft) sc.scrollLeft = 0;
+        }
     } catch (e) { /* Keep navigation working even if a scroll container is unavailable. */ }
     if (!window.__erpNavigatingBack && (tabHistory.length === 0 || tabHistory[tabHistory.length-1] !== tabId)) { tabHistory.push(tabId); }
     const stableDataTabs = ['students', 'student-personal', 'teacher-management', 'fees'];
@@ -7899,7 +7980,7 @@ function switchTab(tabId) {
     if (tabId === 'tch-attendance') { loadTeacherAttendanceGrid(); }
     try { if (tabId === 'qr-attendance') { if (window.qrAttOpen) qrAttOpen(); } else if (window.qrAttStop) { qrAttStop(); } } catch (e) {}
     if (tabId === 'student-attendance') { populateStudentAttendanceClasses(); loadStudentAttendanceGrid(); }
-    if (tabId === 'dash') renderDashboardTrackers();
+    if (tabId === 'dash') { window.__dashFeeAnimateNext = true; renderDashboardTrackers(); }
     if (tabId === 'expenses') renderExpenses();
     if (tabId === 'history') renderHistory();
     if (tabId === 'class-fee-setup') { renderClassFeeSetup(); populateAdmissionClassOptions(); }
@@ -8259,15 +8340,16 @@ function animateDashboardFeeDonut(box, fee, collectedPct, play) {
         if (total > 0) segs.forEach(([c, st, en]) => { const e = Math.min(en, limit), b = Math.min(st, limit); if (e > b) stops.push(`${c[0]} ${b}%`, `${c[1]} ${e}%`); });
         if (limit < 100 || !stops.length) stops.push(`#e5eaf3 ${Math.min(limit, 100)}% 100%`);
         donut.style.background = `conic-gradient(${stops.join(',')})`;
-        const pctEl = box.querySelector('[data-fee-pct]'); if (pctEl) pctEl.textContent = Math.round(collectedPct * p) + '%';
-        box.querySelectorAll('[data-fee-amt]').forEach(el => { el.textContent = inr(Number(el.dataset.feeAmt) * p); });
+        const q = 0.75 + 0.25 * p; /* numbers move only a little, circle sweeps fully */
+        const pctEl = box.querySelector('[data-fee-pct]'); if (pctEl) pctEl.textContent = Math.round(collectedPct * q) + '%';
+        box.querySelectorAll('[data-fee-amt]').forEach(el => { el.textContent = inr(Number(el.dataset.feeAmt) * q); });
     };
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!play || reduce) { draw(1); return; }
-    const start = performance.now(), dur = 1300;
+    const start = performance.now(), dur = 1800;
     draw(0);
     const tick = now => {
-        const t = Math.min(1, (now - start) / dur), eased = 1 - Math.pow(1 - t, 3);
+        const t = Math.min(1, (now - start) / dur), eased = 1 - Math.pow(1 - t, 4);
         draw(eased);
         if (t < 1) box.__feeAnim = requestAnimationFrame(tick); else draw(1);
     };
@@ -9657,7 +9739,7 @@ function deleteStudentByRow(id) {
     showPasswordModal('Delete Student', 'Enter password to delete student.', () => {
         const student = DB.getStudents().find(st => String(st.id || '').toUpperCase() === key);
         if (!student) { showToast('Student not found.', 'error'); return; }
-        showConfirm('Delete Student', `Delete ${student.name} (${student.id})? You can restore it from Trash Bin within 24 hours.`, () => {
+        showConfirm('Delete Student', `Delete ${student.name}?`, () => {
             DB.setStudents(DB.getStudents().filter(st => String(st.id || '').toUpperCase() !== key));
             const routes = DB.getTransportAssignments();
             const keptRoutes = routes.filter(a => String(a.studentId || '').toUpperCase() !== key);
@@ -9676,8 +9758,8 @@ function deleteStaffByRow(id, kind) {
         const person = (isDriver ? DB.getDrivers() : DB.getTeachers()).find(p => String(p.id).toUpperCase() === key);
         if (!person) { showToast('Staff member not found', 'error'); return; }
         const pending = staffPendingSalary(person, kind);
-        if (pending > 0.009) { showConfirm('Salary Still Pending', `Pay pending ₹${pending.toLocaleString('en-IN')} before deleting.`, () => {}); return; }
-        showConfirm('Delete Staff', `Delete ${person.name} (${person.id})? You can restore it from Trash Bin within 24 hours.`, () => {
+        if (pending > 0.009) { showConfirm('Salary Still Pending', `Pay pending ₹${pending.toLocaleString('en-IN')} first.`, () => {}); return; }
+        showConfirm('Delete Staff', `Delete ${person.name}?`, () => {
             const current = isDriver ? DB.getDrivers() : DB.getTeachers();
             const kept = current.filter(p => String(p.id).toUpperCase() !== key);
             if (isDriver) DB.setDrivers(kept); else DB.setTeachers(kept);
@@ -9796,7 +9878,7 @@ function importDroppedStudent(studentId, passwordVerified = false) {
     const dropped = DB.getDroppedStudents();
     const droppedStudent = dropped.find(d => d.studentId === studentId);
     if (!droppedStudent) { showToast('Student not found.', 'error'); return; }
-    showConfirm('Import Student', `Import ${droppedStudent.name} to Class ${droppedStudent.class}?`, () => {
+    showConfirm('Import Student', `Import ${droppedStudent.name}?`, () => {
         const students = DB.getStudents();
         const existing = students.find(s => s.id === studentId);
         if (existing) { showToast('Student already exists in active list.', 'info'); return; }
@@ -10142,12 +10224,21 @@ function confirmDeposit() {
     const fmtMoney = n => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
     const splitHtml = splitRows.map(r => `<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:.84rem;"><span style="color:var(--text-secondary);">${r[0]}</span><strong style="color:var(--text-primary);">${fmtMoney(r[1])}</strong></div>`).join('');
     const splitLine = splitRows.map(r => `${r[0]} ${fmtMoney(r[1])}`).join(' · ');
-    content.innerHTML = `<div style="text-align:center;padding:0;">
-        <div class="fee-deposit-rupee-pulse" style="width:40px;height:40px;border-radius:50%;background:#dbeafe;color:#1d4ed8;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-size:18px;"><i class="fa-solid fa-indian-rupee-sign"></i></div>
-        <h3 class="bps-line" style="font-size:1rem;margin:0 0 6px;color:var(--text-primary);">${amount > 0 ? 'Deposit this fee?' : 'Waive the pending fee?'}</h3>
-        <div class="bps-line" style="font-size:.9rem;">Deposit: <strong style="color:#16a34a;">${fmtMoney(amount)}</strong>${discount > 0 ? ` · Waived: <strong style="color:#92400e;">${fmtMoney(discount)}</strong>` : ''}</div>
-        ${splitLine ? `<div class="bps-line" style="font-size:.78rem;color:var(--text-secondary);margin-top:4px;">${splitLine}</div>` : ''}
+    const bigAmt = amount > 0 ? amount : discount;
+    content.innerHTML = `<div class="bps-deposit-confirm" style="text-align:center;padding:0;">
+        <div class="bps-deposit-amount">${fmtMoney(bigAmt)}</div>
+        <h3 class="bps-line">${amount > 0 ? 'Deposit this fee?' : 'Waive the pending fee?'}</h3>
+        <div class="bps-line bps-deposit-msg">${amount > 0 ? 'Are you sure you want to deposit this amount?' : 'Are you sure you want to waive this amount?'}</div>
     </div>`;
+    /* Deposit Fee button: spinner + "Processing Payment" before the confirmation popup appears */
+    const dBtn = document.getElementById('depositFeeBtn');
+    if (dBtn) {
+        if (dBtn.dataset.busy) return;
+        dBtn.dataset.busy = '1'; const origHtml = dBtn.innerHTML;
+        dBtn.classList.add('bps-btn-spin'); dBtn.innerHTML = 'Processing Payment...';
+        setTimeout(() => { dBtn.classList.remove('bps-btn-spin'); dBtn.innerHTML = origHtml; delete dBtn.dataset.busy; document.getElementById('confirmationPopup').classList.add('active'); }, 900);
+        return;
+    }
     document.getElementById('confirmationPopup').classList.add('active');
 }
 function confirmDepositDone() {
@@ -10366,7 +10457,7 @@ function leftOutStaffByRow(id, kind='staff') {
         if (!person) { showToast('Staff member not found', 'error'); return; }
         if (person.status === 'Left Out') { showToast('This staff member is already inactive.', 'error'); return; }
         const salary = isDriver ? calculateDriverSalary(person) : calculateTeacherSalary(person);
-        showConfirm('Confirm Left Out', `Move ${person.name} to Inactive Staff?`, () => {
+        showConfirm('Confirm Left Out', `Move ${person.name} to Inactive?`, () => {
             const fresh = isDriver ? DB.getDrivers() : DB.getTeachers();
             const idx = fresh.findIndex(p => String(p.id).toUpperCase() === String(id).toUpperCase());
             if (idx < 0) return;
@@ -10401,7 +10492,7 @@ function deleteInactiveStaff(id, kind) {
         const person = list.find(p => String(p.id).toUpperCase() === String(id).toUpperCase() && p.status === 'Left Out');
         if (!person) { showToast('Inactive staff record not found.', 'error'); renderInactiveStaff(); return; }
         const pending = staffPendingSalary(person, kind);
-        if (pending > 0.009) { showConfirm('Salary Still Pending', `Pay pending ₹${pending.toLocaleString('en-IN')} before deleting.`, () => {}); renderInactiveStaff(); return; }
+        if (pending > 0.009) { showConfirm('Salary Still Pending', `Pay pending ₹${pending.toLocaleString('en-IN')} first.`, () => {}); renderInactiveStaff(); return; }
         showConfirm('Delete Inactive Staff', `Permanently delete ${person.name}?`, () => {
             const current = isDriver ? DB.getDrivers() : DB.getTeachers();
             if (isDriver) DB.setDrivers(current.filter(p => String(p.id).toUpperCase() !== String(id).toUpperCase()));
@@ -11309,9 +11400,16 @@ function populateStudentDropdown(classFilter = '', allowStudentId = '') {
 }
 function autoFillTransportStudent() {
     const studentId = document.getElementById('tsStudentSelect').value;
-    if (!studentId) { document.getElementById('tsName').value=''; document.getElementById('tsFather').value=''; document.getElementById('tsClass').value=''; return; }
-    const student = DB.getStudents().find(s => s.id === studentId);
+    if (!studentId) { document.getElementById('tsName').value=''; document.getElementById('tsFather').value=''; document.getElementById('tsClass').value=''; }
+    const student = studentId ? DB.getStudents().find(s => s.id === studentId) : null;
     if (student) { document.getElementById('tsName').value = student.name; document.getElementById('tsFather').value = student.father; document.getElementById('tsClass').value = student.class; }
+    /* Student Details style card: photo, name, ID, father / mother */
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = (v == null || String(v).trim() === '') ? '-' : v; };
+    setTxt('tsCardName', student && student.name); setTxt('tsCardId', student && student.id);
+    setTxt('tsCardFather', student && student.father); setTxt('tsCardMother', student && student.mother);
+    { const cl = student ? ([student.class || student.className, student.section].filter(Boolean).join(' / ') || '-') : '-'; const pen = student ? (student.penNumber || student.pen || '-') : '-'; const c1 = document.getElementById('tsCardClass'), c2 = document.getElementById('tsCardPen'); if (c1) c1.textContent = 'Class: ' + cl; if (c2) c2.textContent = 'PEN: ' + pen; }
+    const ph = document.getElementById('tsCardPhoto');
+    if (ph) { ph.textContent = ''; if (student && student.photo) { const im = document.createElement('img'); im.alt = 'Photo'; im.src = student.photo; ph.appendChild(im); } else { ph.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>'; } }
 }
 function openTransportStudentModal() {
     document.getElementById('transportStudentModalTitle').innerText = 'Add Transport Student';
@@ -11324,6 +11422,7 @@ function openTransportStudentModal() {
     document.getElementById('tsJoiningDate').value = new Date().toISOString().slice(0,10);
     document.getElementById('tsStatus').value = 'Active';
     document.getElementById('tsStatusDates').style.display = 'none';
+    autoFillTransportStudent();
     document.getElementById('transportStudentModal').classList.add('active');
 }
 
@@ -11476,9 +11575,11 @@ function confirmHoliday() {
     if (selected.getMonth() !== currentMonth || selected.getFullYear() !== currentYear) { showToast('Only dates within the current month are allowed.', 'error'); return; }
     if (DB.getHolidays().find(h => h.date === dateStr)) { showToast('This date is already a holiday.', 'info'); closeModal('holidayModal'); return; }
     let allHolidays = DB.getHolidays();
-    allHolidays.push({ date: dateStr, name });
+    const typeEl = document.getElementById('holidayTypeInput');
+    allHolidays.push({ id: 'hol_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6), date: dateStr, from: dateStr, to: dateStr, name, type: (typeEl && typeEl.value) || 'Festival' });
     DB.setHolidays(allHolidays);
     closeModal('holidayModal'); loadTeacherAttendanceGrid();
+    try { if (typeof ttRenderHolidays === 'function') ttRenderHolidays(); else if (typeof window.ttRefresh === 'function') window.ttRefresh(); } catch(e) {}
     showSuccessPopup('Holiday Added', `Holiday marked on ${dateStr}.`);
 }
 function confirmEditHoliday() {
@@ -11488,6 +11589,7 @@ function confirmEditHoliday() {
     holidays = holidays.filter(h => h.date !== dateToRemove);
     DB.setHolidays(holidays);
     closeModal('editHolidayModal'); loadTeacherAttendanceGrid();
+    try { if (typeof ttRenderHolidays === 'function') ttRenderHolidays(); } catch(e) {}
     showSuccessPopup('Holiday Removed', `Holiday on ${dateToRemove} has been removed.`);
 }
 function openEditAttendanceModal(context) {
@@ -11648,7 +11750,7 @@ function fillStudentPreviousAttendance() {
     const cls = data.cls, students = data.students;
     const missing = studentAttMissingDates(cls, students);
     if (!missing.length) { document.getElementById('studentAttPrevFillBtn')?.remove(); showToast('No pending previous attendance.', 'info'); return; }
-    showConfirm('Mark Previous Attendance', `Class ${cls}: ${missing.length} previous day(s) have no attendance. Fill them with about 90% Present and 10% Absent?`, () => {
+    showConfirm('Mark Previous Attendance', `Fill missing attendance days?`, () => {
         const all = DB.getAttendance() || [];
         const absentCount = Math.round(students.length * 0.1);
         missing.forEach(date => {
@@ -11736,7 +11838,7 @@ function saveExpense(e) {
 
 function deleteExpense(id) {
     showPasswordModal('Delete Expense', 'Enter admin password to delete.', () => {
-        showConfirm('Delete Expense', 'Are you sure you want to delete this expense?', () => {
+        showConfirm('Delete Expense', 'Delete this expense?', () => {
             let expenses = DB.getExpenses();
             expenses = expenses.filter(e => e.id !== id);
             DB.setExpenses(expenses);
@@ -11927,11 +12029,11 @@ function animateFinanceNumbers() {
     const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce || !items.length || !financialVisible) return;
-    const start = performance.now(), dur = 1100;
-    items.forEach(it => { it.el.innerText = fmt(0); });
+    const start = performance.now(), dur = 1800, from = 0.75;   /* slower; numbers only travel the last 25% */
+    items.forEach(it => { it.el.innerText = fmt(it.target * from); });
     const tick = now => {
-        const t = Math.min(1, (now - start) / dur), p = 1 - Math.pow(1 - t, 3);
-        items.forEach(it => { it.el.innerText = t < 1 ? fmt(it.target * p) : it.final; });
+        const t = Math.min(1, (now - start) / dur), p = 1 - Math.pow(1 - t, 4);
+        items.forEach(it => { it.el.innerText = t < 1 ? fmt(it.target * (from + (1 - from) * p)) : it.final; });
         window.__finAnimRaf = t < 1 ? requestAnimationFrame(tick) : 0;
     };
     window.__finAnimRaf = requestAnimationFrame(tick);
@@ -13016,7 +13118,7 @@ function startTransferProgress() {
     window.__etpRaf = requestAnimationFrame(step);
 }
 function confirmExportErpDataJSON() {
-    showConfirm('Export Data', 'Export all ERP data as a JSON backup file?', () => {
+    showConfirm('Export Data', 'Export all data as backup?', () => {
         if (window.__erpTransferBusy) return;
         window.__erpTransferBusy = true;
         showLoading('Exporting data...');
@@ -13103,7 +13205,7 @@ function importErpDataJSON(event) {
                 updates.push([key, serialized]);
             });
             if (!updates.length) throw new Error('The JSON file contains no ERP records.');
-            showConfirm('Import Data', 'Import ' + updates.length + ' ERP data entries from this JSON file? Matching saved data in this browser will be replaced.', () => {
+            showConfirm('Import Data', 'Import ' + updates.length + ' entries from file?', () => {
               if (window.__erpTransferBusy) return;
               window.__erpTransferBusy = true;
               showLoading('Importing data...');
@@ -13465,7 +13567,7 @@ function issueDroppedStudentTC(studentId, passwordVerified = false) {
         showToast('TC has already been issued for this student in this session.', 'info');
         return;
     }
-    showConfirm('Confirm Issue TC', `Issue a Transfer Certificate for ${student.name} (${student.studentId})?`, () => {
+    showConfirm('Confirm Issue TC', `Issue TC for ${student.name}?`, () => {
         const freshIssued = DB.getLeavingCertificates();
         if (freshIssued.some(c => String(c.studentId) === String(studentId) && c.session === currentSession)) {
             showToast('TC has already been issued for this student in this session.', 'info'); return;
@@ -13923,7 +14025,7 @@ function deleteDateSheetBatch(examType, batchId) {
     if(dateSheetHasIssuedAdmitCards(examType)){showToast('Admit cards have already been issued, so the Date Sheet for this exam cannot be deleted.','error');return;}
     showPasswordModal('Delete Date Sheet','Enter admin password to delete group.',()=>{
         if(dateSheetHasIssuedAdmitCards(examType)){showToast('Admit Cards have already been issued, so the Date Sheet cannot be deleted.','error');return;}
-        showConfirm('Delete Date Sheet', 'Permanently delete all in this group?', () => {
+        showConfirm('Delete Date Sheet', 'Delete all in this group?', () => {
             if(dateSheetHasIssuedAdmitCards(examType)){showToast('Admit Cards have already been issued, so the Date Sheet cannot be deleted.','error');return;}
             const data=DB.getDateSheets(), arr=data[examType]||[];
             data[examType]=arr.filter((sh,i)=>(sh.batchId||('legacy-'+i))!==batchId);
@@ -13936,7 +14038,7 @@ function deleteDateSheetItem(examType, idx) {
     if(dateSheetHasIssuedAdmitCards(examType)){showToast('Admit cards have already been issued, so the Date Sheet for this exam cannot be deleted.','error');return;}
     showPasswordModal('Delete Date Sheet','Enter admin password to delete.',()=>{
         if(dateSheetHasIssuedAdmitCards(examType)){showToast('Admit Cards have already been issued, so the Date Sheet cannot be deleted.','error');return;}
-        showConfirm('Delete Date Sheet', 'Permanently delete this Date Sheet?', () => {
+        showConfirm('Delete Date Sheet', 'Delete this Date Sheet?', () => {
             if(dateSheetHasIssuedAdmitCards(examType)){showToast('Admit Cards have already been issued, so the Date Sheet cannot be deleted.','error');return;}
             const data=DB.getDateSheets(), arr=data[examType]||[];
             data[examType]=arr.filter((sh,i)=>i!==idx);
@@ -17384,7 +17486,7 @@ function showStyledUnsavedConfirm(message, onDecision) {
     if (!overlay) {
         overlay = document.createElement('div');
         overlay.id = 'bpsUnsavedConfirmOverlay';
-        overlay.innerHTML = `<div class="bps-unsaved-confirm-card" role="dialog" aria-modal="true" aria-labelledby="bpsUnsavedConfirmTitle" aria-describedby="bpsUnsavedConfirmMessage"><div class="bps-unsaved-confirm-header"><div class="bps-unsaved-warning-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 2.6 17.2A1.9 1.9 0 0 0 4.2 20h15.6a1.9 1.9 0 0 0 1.6-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 16.5h.01"/></svg></div><div class="bps-unsaved-confirm-title" id="bpsUnsavedConfirmTitle">Please Confirm</div></div><div class="bps-unsaved-confirm-message" id="bpsUnsavedConfirmMessage">Do you want to close without saving the information?</div><div class="bps-unsaved-confirm-actions"><button type="button" class="bps-unsaved-no" id="bpsUnsavedConfirmNo">No</button><button type="button" class="bps-unsaved-yes" id="bpsUnsavedConfirmYes">Yes</button></div></div>`;
+        overlay.innerHTML = `<div class="bps-unsaved-confirm-card" role="dialog" aria-modal="true" aria-labelledby="bpsUnsavedConfirmTitle" aria-describedby="bpsUnsavedConfirmMessage"><div class="bps-unsaved-confirm-header"><div class="bps-unsaved-warning-icon" aria-hidden="true"><i class="fa-solid fa-triangle-exclamation"></i></div><div class="bps-unsaved-confirm-title" id="bpsUnsavedConfirmTitle">Please Confirm</div></div><div class="bps-unsaved-confirm-message" id="bpsUnsavedConfirmMessage">Close without saving?</div><div class="bps-unsaved-confirm-actions"><button type="button" class="bps-unsaved-no" id="bpsUnsavedConfirmNo">No</button><button type="button" class="bps-unsaved-yes" id="bpsUnsavedConfirmYes">Yes</button></div></div>`;
         document.body.appendChild(overlay);
         const style = document.createElement('style');
         style.id = 'bpsUnsavedConfirmStyles';
@@ -17396,7 +17498,7 @@ function showStyledUnsavedConfirm(message, onDecision) {
         document.getElementById('bpsUnsavedConfirmNo').addEventListener('click', () => { overlay.classList.remove('bps-show'); setTimeout(()=>{overlay.style.display='none';},180); if (overlay._decision) { const cb=overlay._decision; overlay._decision=null; cb(false); } });
         document.getElementById('bpsUnsavedConfirmYes').addEventListener('click', () => { overlay.classList.remove('bps-show'); setTimeout(()=>{overlay.style.display='none';},180); if (overlay._decision) { const cb=overlay._decision; overlay._decision=null; cb(true); } });
     }
-    document.getElementById('bpsUnsavedConfirmMessage').textContent = 'Do you want to close without saving the information?';
+    document.getElementById('bpsUnsavedConfirmMessage').textContent = 'Close without saving?';
     overlay._decision = onDecision;
     overlay.style.display = 'flex';
     requestAnimationFrame(() => overlay.classList.add('bps-show'));
@@ -17927,8 +18029,16 @@ body:not(:has(#loginScreen:not(.hidden))) #mainContent.main-content{min-height:1
 (function(){
   const KEY='bhartiTimetableSetup_v1';
   const blank=()=>({periods:[],holidays:[],assignments:[],subjects:[],schoolOpen:'',schoolClose:'',lunchAfter:0,lunchDuration:30});
-  function read(){try{return Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){return blank();}}
-  function write(d){localStorage.setItem(KEY,JSON.stringify(d));render();}
+  /* Holiday sync: the ERP holiday list (DB bps_holidays, used by Quick Action > Mark Holiday) is the single source of truth, so Mark Holiday and Holiday Setup always show the same holidays. */
+  function holNorm(h){const dt=String(h.date||h.from||'').slice(0,10);return {id:h.id||('hol_'+dt),name:h.name||h.title||'',type:h.type||'Festival',date:dt,from:dt,to:dt};}
+  function holSyncDB(){return typeof DB!=='undefined'&&DB&&typeof DB.getHolidays==='function'&&typeof DB.setHolidays==='function';}
+  function read(){let o;try{o=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){o=blank();}
+    try{if(holSyncDB()){let list=DB.getHolidays()||[];
+      if(!o.holidaysSynced){const have=new Set(list.map(h=>String(h.date||h.from||'').slice(0,10)));(o.holidays||[]).forEach(h=>{const n=holNorm(h);if(n.date&&!have.has(n.date)){list.push(n);have.add(n.date);}});DB.setHolidays(list);o.holidaysSynced=true;try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+      o.holidays=list.filter(h=>h&&(h.date||h.from)).map(holNorm).sort((a,b)=>a.date.localeCompare(b.date));}}catch(e){}
+    return o;}
+  function write(d){try{if(holSyncDB()&&Array.isArray(d.holidays)){d.holidaysSynced=true;DB.setHolidays(d.holidays.map(holNorm));}}catch(e){}localStorage.setItem(KEY,JSON.stringify(d));render();}
+  window.ttRenderHolidays=function(){try{render();}catch(e){}};
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function ttNoticeConfirm(message,onYes){let box=document.getElementById('ttNoticeConfirmModal');if(!box){box=document.createElement('div');box.id='ttNoticeConfirmModal';box.className='tt-notice-overlay';box.innerHTML='<div class="tt-notice-card" role="dialog" aria-modal="true"><div class="tt-notice-icon error"><i class="fa-solid fa-triangle-exclamation"></i></div><h3 class="tt-notice-title">Please Confirm</h3><div class="tt-notice-message"></div><div style="display:flex;justify-content:center;gap:10px"><button type="button" class="btn tt-confirm-no" style="background:#eef2f7;color:#334155">Cancel</button><button type="button" class="btn btn-primary tt-confirm-yes">Confirm</button></div></div>';document.body.appendChild(box);box.querySelector('.tt-confirm-no').addEventListener('click',()=>box.classList.remove('active'));box.querySelector('.tt-confirm-yes').addEventListener('click',()=>{box.classList.remove('active');const cb=box._onYes;box._onYes=null;if(typeof cb==='function')cb();});}box._onYes=onYes;box.querySelector('.tt-notice-message').textContent=message;box.classList.add('active');}
   function ttNotice(title,message,type){let box=document.getElementById('ttNoticeModal');if(!box){box=document.createElement('div');box.id='ttNoticeModal';box.innerHTML='<div class="tt-notice-card" role="dialog" aria-modal="true"><div class="tt-notice-icon"><i></i></div><h3 class="tt-notice-title"></h3><div class="tt-notice-message"></div><button type="button" class="btn btn-primary tt-notice-ok">OK</button></div>';document.body.appendChild(box);box.addEventListener('click',e=>{if(e.target===box||e.target.closest('.tt-notice-ok'))box.classList.remove('active');});}box.className='tt-notice-overlay active';box.querySelector('.tt-notice-title').textContent=title;box.querySelector('.tt-notice-message').textContent=message;const ic=box.querySelector('.tt-notice-icon');ic.className='tt-notice-icon '+(type||'info');ic.innerHTML='<i class="fa-solid '+(type==='success'?'fa-circle-check':type==='error'?'fa-circle-exclamation':'fa-circle-info')+'"></i>';box.querySelector('.tt-notice-ok').focus();}
@@ -18004,7 +18114,7 @@ body:not(:has(#loginScreen:not(.hidden))) #mainContent.main-content{min-height:1
   function subjectIcon(name){const n=String(name||'').toLowerCase();if(n.includes('oral hindi')||n==='hindi')return 'fa-language';if(n.includes('oral english')||n==='english'||n.includes('grammar'))return 'fa-book-open';if(n.includes('oral mathematics')||n.includes('mathematics')||n.includes('math'))return 'fa-calculator';if(n.includes('science')||n.includes('chemistry')||n.includes('biology')||n.includes('physics'))return 'fa-flask';if(n.includes('social'))return 'fa-earth-asia';if(n.includes('sanskrit'))return 'fa-om';if(n.includes('computer'))return 'fa-computer';if(n.includes('drawing')||n.includes('art'))return 'fa-palette';if(n.includes('moral'))return 'fa-heart';if(n.includes('agricultural'))return 'fa-seedling';if(n.includes('home science'))return 'fa-house';return 'fa-book';}
   function assignedTeachers(d,cls,subject){const found=d.assignments.filter(a=>(a.classKey||a.className)===cls&&((a.subjectId&&a.subjectId===subject.id)||(a.subject2Id&&a.subject2Id===subject.id)||String(a.subject||'').toLowerCase()===String(subject.name||'').toLowerCase())).map(a=>a.teacher||staffName(staffRows().find(t=>String(t.id)===String(a.teacherId))||{})).filter(Boolean);return [...new Set(found)].join(', ');}
   let ttSubjectSaveCallback=null;
-  function ttAdminPasswordModal(actionLabel,onSuccess){if(!isPasswordProtectionEnabled()){if(typeof onSuccess==='function')onSuccess();return;}let box=document.getElementById('ttAdminPasswordModal');if(!box){box=document.createElement('div');box.id='ttAdminPasswordModal';box.className='tt-notice-overlay';box.innerHTML='<div class="tt-notice-card" role="dialog" aria-modal="true"><div class="tt-notice-icon"><i class="fa-solid fa-shield-halved"></i></div><h3 class="tt-notice-title">Admin Password Required</h3><div class="tt-notice-message"></div><input type="password" autocomplete="current-password" class="tt-admin-password-input" placeholder="Enter admin password" style="box-sizing:border-box;width:100%;padding:12px 13px;border:1px solid var(--border-color,#d1d5db);border-radius:10px;margin:5px 0 18px;font-size:16px;"><div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><button type="button" class="btn tt-admin-password-cancel" style="background:#eef2f7;color:#334155">Cancel</button><button type="button" class="btn btn-primary tt-admin-password-confirm">Verify</button></div></div>';document.body.appendChild(box);box.addEventListener('click',e=>{if(e.target.closest('.tt-admin-password-cancel'))box.classList.remove('active');});box.querySelector('.tt-admin-password-confirm').addEventListener('click',()=>{const inp=box.querySelector('.tt-admin-password-input'),expected=DB.get('bps_password','admin123');if(String(inp.value)!==String(expected)){ttNotice('Access denied','Incorrect admin password. No changes were made.','error');inp.value='';inp.focus();return;}box.classList.remove('active');inp.value='';const cb=box._onSuccess;box._onSuccess=null;if(typeof cb==='function')cb();});box.querySelector('.tt-admin-password-input').addEventListener('keydown',e=>{if(e.key==='Enter')box.querySelector('.tt-admin-password-confirm').click();if(e.key==='Escape')box.classList.remove('active');});}box._onSuccess=onSuccess;box.querySelector('.tt-notice-message').textContent='';box.classList.add('active');setTimeout(()=>box.querySelector('.tt-admin-password-input').focus(),40);}
+  function ttAdminPasswordModal(actionLabel,onSuccess){if(!isPasswordProtectionEnabled()){if(typeof onSuccess==='function')onSuccess();return;}let box=document.getElementById('ttAdminPasswordModal');if(!box){box=document.createElement('div');box.id='ttAdminPasswordModal';box.className='tt-notice-overlay';box.innerHTML='<div class="tt-notice-card" role="dialog" aria-modal="true"><div class="tt-notice-icon"><i class="fa-solid fa-shield-halved"></i></div><h3 class="tt-notice-title">Password Required</h3><div class="tt-notice-message"></div><input type="password" autocomplete="current-password" class="tt-admin-password-input" placeholder="Enter admin password" style="box-sizing:border-box;width:100%;padding:12px 13px;border:1px solid var(--border-color,#d1d5db);border-radius:10px;margin:5px 0 18px;font-size:16px;"><div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><button type="button" class="btn tt-admin-password-cancel" style="background:#eef2f7;color:#334155">Cancel</button><button type="button" class="btn btn-primary tt-admin-password-confirm">Verify</button></div></div>';document.body.appendChild(box);box.addEventListener('click',e=>{if(e.target.closest('.tt-admin-password-cancel'))box.classList.remove('active');});box.querySelector('.tt-admin-password-confirm').addEventListener('click',function(){const __b=this;if(__b.dataset.busy)return;__b.dataset.busy='1';__b.classList.add('bps-btn-spin');setTimeout(()=>{delete __b.dataset.busy;__b.classList.remove('bps-btn-spin');const inp=box.querySelector('.tt-admin-password-input'),expected=DB.get('bps_password','admin123');if(String(inp.value)!==String(expected)){ttNotice('Access denied','Incorrect admin password. No changes were made.','error');inp.value='';inp.focus();return;}box.classList.remove('active');inp.value='';const cb=box._onSuccess;box._onSuccess=null;if(typeof cb==='function')cb();},600);});box.querySelector('.tt-admin-password-input').addEventListener('keydown',e=>{if(e.key==='Enter')box.querySelector('.tt-admin-password-confirm').click();if(e.key==='Escape')box.classList.remove('active');});}box._onSuccess=onSuccess;box.querySelector('.tt-notice-message').textContent='';box.classList.add('active');setTimeout(()=>box.querySelector('.tt-admin-password-input').focus(),40);}
   function ttSubjectInputModal(cls,existing,saveFn){ttSubjectSaveCallback=saveFn;let box=document.getElementById('ttSubjectInputModal');if(!box){box=document.createElement('div');box.id='ttSubjectInputModal';box.className='tt-notice-overlay';box.innerHTML='<div class="tt-notice-card" role="dialog" aria-modal="true"><div class="tt-notice-icon"><i class="fa-solid fa-book-open"></i></div><h3 class="tt-notice-title">Add Subject</h3><div class="tt-notice-message" style="margin-bottom:10px"></div><input id="ttSubjectInputValue" type="text" placeholder="Enter subject name in English" style="width:100%;padding:12px 13px;border:1px solid var(--border-color,#d1d5db);border-radius:10px;margin:5px 0 18px;font-size:15px;"><div style="display:flex;justify-content:center;gap:10px"><button type="button" class="btn tt-subject-cancel" style="background:#eef2f7;color:#334155">Cancel</button><button type="button" class="btn btn-primary tt-subject-save">Save Subject</button></div></div>';document.body.appendChild(box);box.querySelector('.tt-subject-cancel').addEventListener('click',()=>box.classList.remove('active'));box.querySelector('.tt-subject-save').addEventListener('click',()=>{const input=box.querySelector('#ttSubjectInputValue');const val=input.value.trim();if(!val){input.focus();ttNotice('Subject name required','Please enter a subject name.','error');return;}const callback=ttSubjectSaveCallback;box.classList.remove('active');if(typeof callback==='function')callback(val);});box.querySelector('#ttSubjectInputValue').addEventListener('keydown',e=>{if(e.key==='Enter')box.querySelector('.tt-subject-save').click();if(e.key==='Escape')box.classList.remove('active');});}box.querySelector('.tt-notice-title').textContent=existing?'Edit Subject':'Add Subject';box.querySelector('.tt-notice-message').textContent='Class: '+cls;box.querySelector('#ttSubjectInputValue').value=existing||'';box.classList.add('active');setTimeout(()=>box.querySelector('#ttSubjectInputValue').focus(),40);}
   window.ttAddSubjectForClass=function(encodedCls){const raw=String(encodedCls||'');let cls='';try{cls=decodeURIComponent(raw);}catch(e){cls=raw;}const actual=classRows().find(r=>classLabel(r)===cls);if(!actual){ttNotice('Class not found','Please refresh Subject Setup and try again.','error');return;}cls=classLabel(actual);ttSubjectInputModal(cls,'',function(clean){const d=read();if(d.subjects.some(x=>x.classKey===cls&&String(x.name).trim().toLowerCase()===clean.toLowerCase())){ttNotice('Subject already added','Security check: “'+clean+'” is already added to '+cls+'. Duplicate subject was not added.','info');return;}addSubjectToData(d,cls,clean);write(d);ttNotice('Subject added',clean+' added to '+cls+'.','success');});};
   window.ttAddSubjectManual=function(){const classes=classRows();if(!classes.length){ttNotice('No classes found','First add classes in Class & Fee Setup.','error');return;}const old=document.getElementById('ttSubjectManualModal');if(old)old.remove();const box=document.createElement('div');box.id='ttSubjectManualModal';box.className='tt-notice-overlay';const preset=(window.ttSubjectClassFilter&&window.ttSubjectClassFilter!=='__ALL__')?window.ttSubjectClassFilter:'';const fs='width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid var(--border-color,#d1d5db);border-radius:10px;margin:5px 0 14px;font-size:15px;background:var(--input-bg,#fff);color:var(--text-primary,#1f2937);';const lb='display:block;text-align:left;font-size:13px;font-weight:650;';box.innerHTML='<div class="tt-notice-card" role="dialog" aria-modal="true"><div class="tt-notice-icon"><i class="fa-solid fa-book-open"></i></div><h3 class="tt-notice-title">Add Subject</h3><label style="'+lb+'">Select Class</label><select id="ttManualSubjectClass" style="'+fs+'"><option value="">-- Select class --</option>'+classes.map(r=>{const c=classLabel(r);return '<option value="'+esc(c)+'"'+(c===preset?' selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select><label style="'+lb+'">Subject Name</label><input id="ttManualSubjectName" type="text" placeholder="Enter subject name in English" style="'+fs+'"><div style="display:flex;justify-content:center;gap:10px"><button type="button" class="btn tt-manual-cancel" style="background:#eef2f7;color:#334155">Cancel</button><button type="button" class="btn btn-primary tt-manual-save">Save Subject</button></div></div>';document.body.appendChild(box);box.classList.add('active');const close=()=>box.remove();box.querySelector('.tt-manual-cancel').addEventListener('click',close);const save=()=>{const cls=box.querySelector('#ttManualSubjectClass').value;const clean=box.querySelector('#ttManualSubjectName').value.trim();if(!cls){ttNotice('Select class','Please choose the class first.','error');return;}if(!clean){box.querySelector('#ttManualSubjectName').focus();ttNotice('Subject name required','Please enter a subject name.','error');return;}const d=read();if(d.subjects.some(x=>x.classKey===cls&&String(x.name).trim().toLowerCase()===clean.toLowerCase())){ttNotice('Subject already added','"'+clean+'" is already added to '+cls+'. Duplicate subject was not added.','info');return;}close();window.ttSubjectClassFilter=cls;addSubjectToData(d,cls,clean);write(d);ttNotice('Subject added',clean+' added to '+cls+'.','success');};box.querySelector('.tt-manual-save').addEventListener('click',save);box.querySelector('#ttManualSubjectName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save();}});setTimeout(()=>{const t=box.querySelector(preset?'#ttManualSubjectName':'#ttManualSubjectClass');if(t)t.focus();},60);};
@@ -18307,7 +18417,7 @@ body:not(:has(#loginScreen:not(.hidden))) #mainContent.main-content{min-height:1
     if(amount<=0){showToast('Enter a salary amount to pay.','error');return;}
     if(amount>pending){showToast('Amount exceeds pending salary!','error');return;}
     const total=amount;
-    showConfirm('Confirm Salary Payment',`Are you want to pay ₹${money(total)} to ${person.name}?`,()=>{
+    showConfirm('Confirm Salary Payment',`Pay ₹${money(total)} to ${person.name}?`,()=>{
       const list=isD?DB.getDrivers():DB.getTeachers(), idx=list.findIndex(x=>x.id===person.id);if(idx<0){showToast('Staff member not found','error');return;}
       const target=list[idx]; target.paidAmount=Number(target.paidAmount)||0; target.paidAmount+=amount;
       const txs=DB.getTransactions();
@@ -21020,6 +21130,26 @@ html body #confirmationPopup.modal .modal-footer .btn{min-height:40px;padding:10
   #loginScreen .card-brand-text .brand-name span,
   #loginScreen .card-brand-text .brand-sub{ animation: none !important; will-change: auto !important;}}
 </style>
+<style id="edunex-header-brand-animation-v1">
+/* Main-screen header strip: same arrival animation as the EduNex Plus login logo.
+   Plays every time the app screen opens after login. Only opacity + transform (smooth). */
+#appScreen #mainHeader .header-logo{
+  animation: eduLogoArrive .85s cubic-bezier(.22,.8,.25,1) backwards !important;}
+#appScreen #mainHeader #headerText{
+  animation: eduBrandArrive .78s cubic-bezier(.22,.8,.25,1) .08s backwards !important;}
+#appScreen #mainHeader #schoolNameHeader{
+  animation: eduNameArrive .82s cubic-bezier(.2,.75,.25,1) .12s backwards !important;}
+#appScreen #mainHeader #schoolNameHeader .sn-orange{
+  display:inline-block; animation: eduPlusArrive .75s cubic-bezier(.2,.75,.25,1) .28s backwards !important;}
+#appScreen #mainHeader #schoolAddressHeader{
+  animation: eduSubtitleArrive .7s ease-out .24s backwards !important;}
+#appScreen #mainHeader .header-role-info{
+  animation: eduBrandArrive .78s cubic-bezier(.22,.8,.25,1) .3s backwards !important;}
+#appScreen #mainHeader .principal-profile-wrap{
+  animation: eduLogoArrive .85s cubic-bezier(.22,.8,.25,1) .36s backwards !important;}
+@media (prefers-reduced-motion: reduce){
+  #appScreen #mainHeader :is(.header-logo,#headerText,#schoolNameHeader,#schoolNameHeader .sn-orange,#schoolAddressHeader,.header-role-info,.principal-profile-wrap){animation:none !important;}}
+</style>
 <style id="edunex-login-card-soft-fade-v1">
 #loginScreen .login-card{
   animation: eduLoginCardFadeIn .9s cubic-bezier(.22,.75,.25,1) .08s both !important;
@@ -21048,12 +21178,85 @@ html body #confirmationPopup.modal .modal-footer .btn{min-height:40px;padding:10
     }
     try { void screen.offsetHeight; } catch (e) {} /* force layout so the needed font files start loading now */
     var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
-    Promise.race([fontsReady, new Promise(function (r) { setTimeout(r, 1200); })]).then(show, show);
-    setTimeout(show, 1500); /* safety: never keep the login hidden */
+    var pageLoaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(function (r) { window.addEventListener('load', r, { once: true }); });
+    Promise.race([Promise.all([fontsReady, pageLoaded]), new Promise(function (r) { setTimeout(r, 2200); })]).then(show, show);
+    setTimeout(show, 2500); /* safety: never keep the login hidden */
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', revealFinalLoginScreen, { once: true });
   } else { revealFinalLoginScreen(); }
+})();
+</script>
+
+<style id="login-stagger-entrance-v1">
+/* लॉगिन स्क्रीन: पुराने सारे एक-साथ वाले एंट्रेंस एनिमेशन बंद; अब हर हिस्सा साइडबार की तरह एक-एक करके उठता है (नीचे वाली script) */
+html body #loginScreen .login-split,
+html body #loginScreen.login-ready:not(.hidden) .login-split,
+html body #loginScreen:not(.hidden) .login-card,
+html body #loginScreen .login-card,
+html body #loginScreen .hero-content,
+html body #loginScreen .hero-features,
+html body #loginScreen .hero-footer,
+html body #loginScreen .card-brand-icon,
+html body #loginScreen .card-brand-text,
+html body #loginScreen .card-brand-text .brand-name,
+html body #loginScreen .card-brand-text .brand-name span,
+html body #loginScreen .card-brand-text .brand-sub,
+html body:not(#_x) #loginScreen.login-ready:not(.hidden) .login-split,
+html body:not(#_x) #loginScreen:not(.hidden) .login-card{animation:none!important;will-change:auto!important}
+/* हीरो के तीन ब्लॉक का पुराना opacity:0 / translateY आधार-मान हटाएँ (एनिमेशन अब JS से, Register वाले फ़ॉर्म की तरह) */
+html body #loginScreen .hero-content,html body #loginScreen .hero-features,html body #loginScreen .hero-footer{opacity:1;transform:none}
+/* एनिमेशन के दौरान रंग/शैडो/बॉर्डर के ट्रांज़िशन बंद, वरना वे एंट्री के साथ टकराकर झिलमिलाते हैं */
+html body #loginScreen:not(.login-settled),
+html body #loginScreen:not(.login-settled) *,
+html body #loginScreen:not(.login-settled) *::before,
+html body #loginScreen:not(.login-settled) *::after{transition:none!important}
+</style>
+<script id="login-stagger-entrance-v1-script">
+(function(){
+  var EASE='cubic-bezier(.2,.8,.2,1)', wasVisible=false, settleT;
+  /* Register / Create Account फ़ॉर्म वाला ही एनिमेशन: पूरी स्क्रीन fade (.35s); कार्ड ऊपर उठता है (28px + scale .985, .55s);
+     बायाँ पैनल बाईं ओर से स्लाइड (हर ब्लॉक +.08s); फ़ीचर और फ़ॉर्म की हर पंक्ति 14px उठकर (.12s से +.08s के अंतर पर) */
+  var CARD_ITEMS='.login-mobile-logo,.card-brand,#loginForm .login-form-group,#loginForm .lc-options-row,#loginForm .login-error,#loginForm .btn-login,.login-signup-prompt,.security-support';
+  function play(screen){
+    if(window.matchMedia('(prefers-reduced-motion:reduce)').matches||!screen.animate)return;
+    var vh=window.innerHeight;
+    function on(el){return el&&el.getClientRects().length&&el.getBoundingClientRect().top<=vh+80;}
+    function go(el,from,ms,delay,ease){
+      if(!on(el))return;
+      var to={opacity:1,translate:'0 0',scale:1};
+      el.animate([from,to],{duration:ms,delay:delay*1000,easing:ease,fill:'backwards'});
+    }
+    var split=screen.querySelector('.login-split');
+    if(split)split.animate([{opacity:0},{opacity:1}],{duration:350,easing:'ease',fill:'backwards'});
+    go(screen.querySelector('.login-panel'),{opacity:0,translate:'0 0',scale:1},550,.05,EASE);
+    go(screen.querySelector('.login-card'),{opacity:1,translate:'0 28px',scale:.985},550,.05,EASE);
+    Array.prototype.forEach.call(screen.querySelectorAll('.hero-content,.hero-clock,.hero-features,.hero-footer'),function(el,i){
+      go(el,{opacity:0,translate:'-28px 0',scale:1},550,i*.08,EASE);
+    });
+    Array.prototype.forEach.call(screen.querySelectorAll('.hero-features .feature-item'),function(el,i){
+      go(el,{opacity:0,translate:'0 14px',scale:1},450,Math.min(.30+i*.08,.62),'ease');
+    });
+    Array.prototype.forEach.call(screen.querySelectorAll(CARD_ITEMS),function(el,i){
+      go(el,{opacity:0,translate:'0 14px',scale:1},500,Math.min(.12+i*.08,.44),'ease');
+    });
+  }
+  function check(){
+    var s=document.getElementById('loginScreen'); if(!s)return;
+    var vis=s.classList.contains('login-ready')&&!s.classList.contains('hidden')&&getComputedStyle(s).display!=='none'&&s.getClientRects().length>0;
+    if(vis&&!wasVisible){
+      s.classList.remove('login-settled'); play(s);
+      clearTimeout(settleT); settleT=setTimeout(function(){s.classList.add('login-settled');},2000);
+    }
+    if(!vis&&wasVisible){clearTimeout(settleT);s.classList.remove('login-settled');}
+    wasVisible=vis;
+  }
+  function init(){
+    var s=document.getElementById('loginScreen'); if(!s)return;
+    new MutationObserver(check).observe(s,{attributes:true,attributeFilter:['class','style']});
+    check();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
 
@@ -23330,7 +23533,7 @@ html body #appScreen #tab-dash .student-config-section .dash-grid > .stat-card.d
   }
   /* ===== Fee Collection Report graph (smooth two-tone curve, highlight column, % tooltip) ===== */
   var feeWR={range:'1m',active:null,all:[],series:[]};
-  var WR_RANGES=[['7d','7d',7],['2w','2w',14],['1m','1m',30],['3m','3m',90],['yr','1y',12]];
+  var WR_RANGES=[['1m','1m',30],['3m','3m',90],['yr','1y',12]];
   function wrSeries(all,range){
     var now=new Date(),out=[],map={};
     if(range==='yr'){
@@ -23363,7 +23566,7 @@ html body #appScreen #tab-dash .student-config-section .dash-grid > .stat-card.d
     var p=(b-a)/a*100;return (p>0?'+':'')+p.toFixed(2)+'%';
   }
   function wrFmt(d,month){return month?d.toLocaleDateString('en-IN',{month:'short',year:'numeric'}):pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();}
-  function drawFeeWR(){
+  function drawFeeWR(still){
     var tabs=document.getElementById('feeChartTabs');
     if(tabs)tabs.innerHTML=WR_RANGES.map(function(r){return '<button type="button" role="tab" aria-selected="'+(feeWR.range===r[0])+'" class="fee-wr-tab'+(feeWR.range===r[0]?' on':'')+'" onclick="setFeeChartRange(\''+r[0]+'\')">'+r[1]+'</button>';}).join('');
     var ds=wrSeries(feeWR.all,feeWR.range);feeWR.series=ds;
@@ -23372,7 +23575,7 @@ html body #appScreen #tab-dash .student-config-section .dash-grid > .stat-card.d
     if(ml)ml.textContent=wrFmt(ds[0].date,isMonth)+' – '+wrFmt(ds[n-1].date,isMonth)+'  ·  Total '+money(total);
     var lc=document.getElementById('feeLineChart');if(!lc)return;
     var act=feeWR.active==null?n-1:Math.max(0,Math.min(n-1,feeWR.active));
-    var W=1000,H=360,L=46,R=18,T=26,B=46,cw=W-L-R,ch=H-T-B;
+    var W=1000,H=230,L=46,R=18,T=26,B=46,cw=W-L-R,ch=H-T-B;
     var ystep=wrNiceStep(Math.max.apply(null,ds.map(function(d){return d.total;}).concat([0]))*1.1/5),max=ystep*5;
     var step=cw/(n-1);
     function X(i){return L+step*i;}function Y(v){return T+ch-v/max*ch;}
@@ -23388,16 +23591,22 @@ html body #appScreen #tab-dash .student-config-section .dash-grid > .stat-card.d
       '<filter id="'+id+'sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1e1b4b" flood-opacity=".12"/></filter>'+
       '<clipPath id="'+id+'cl"><rect x="0" y="0" width="'+ax.toFixed(1)+'" height="'+H+'"/></clipPath>'+
       '<clipPath id="'+id+'cr"><rect x="'+ax.toFixed(1)+'" y="0" width="'+(W-ax).toFixed(1)+'" height="'+H+'"/></clipPath>'+
+      '<clipPath id="'+id+'rv"><rect class="fee-wr-reveal" x="0" y="0" width="'+W+'" height="'+H+'"/></clipPath>'+
       '</defs>';
     // y-axis labels (no grid lines, like the reference)
+    svg+='<g class="fee-wr-fade">';
     for(var g=0;g<=5;g++){var yv=max*g/5;svg+='<text x="'+(L-12)+'" y="'+(Y(yv)+4)+'" text-anchor="end" class="fee-wr-ylab">'+wrAxis(yv,ystep)+'</text>';}
+    svg+='</g>';
     // highlight column
     /* (the tall highlight strip behind the active point was removed - only the dot moves) */
     // area + two-tone curve
+    svg+='<g clip-path="url(#'+id+'rv)">';
     svg+='<path d="'+area+'" fill="url(#'+id+'gp)" clip-path="url(#'+id+'cl)"/><path d="'+area+'" fill="url(#'+id+'gb)" clip-path="url(#'+id+'cr)"/>';
     svg+='<path d="'+line+'" fill="none" stroke="#5b4fc4" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#'+id+'cl)"/>';
     svg+='<path d="'+line+'" fill="none" stroke="#5ab4ef" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#'+id+'cr)"/>';
+    svg+='</g>';
     // x labels
+    svg+='<g class="fee-wr-fade">';
     var every=n<=16?1:n<=31?1:Math.ceil(n/15);
     ds.forEach(function(d,i){
       var keep=i%every===0||i===act||i===n-1;if(!keep)return;
@@ -23408,23 +23617,41 @@ html body #appScreen #tab-dash .student-config-section .dash-grid > .stat-card.d
       svg+='<text x="'+x.toFixed(1)+'" y="'+(H-24)+'" text-anchor="middle" class="fee-wr-xlab'+(on?' on':'')+'">'+top+'</text>';
       svg+='<text x="'+x.toFixed(1)+'" y="'+(H-9)+'" text-anchor="middle" class="fee-wr-xsub'+(on?' on':'')+'">'+bot+'</text>';
     });
+    svg+='</g>';
     // active dot + tooltip
     var pct=wrPct(ds,act),amt=money(ds[act].total),tipTxt=pct||amt,tipSub=pct?amt:(isMonth?'':'');
     var tw=Math.max(64,Math.max(tipTxt.length,tipSub.length)*7.2+20),th=tipSub?40:28;
     var ty=Math.max(4,ay-th-18),tx=Math.max(4,Math.min(W-tw-4,ax-tw/2));
-    svg+='<circle cx="'+ax.toFixed(1)+'" cy="'+ay.toFixed(1)+'" r="6.5" fill="#5b4fc4" stroke="var(--fee-wr-card)" stroke-width="2.5"/>';
+    svg+='<g class="fee-wr-point"><circle cx="'+ax.toFixed(1)+'" cy="'+ay.toFixed(1)+'" r="6.5" fill="#5b4fc4" stroke="var(--fee-wr-card)" stroke-width="2.5"/>';
     svg+='<g filter="url(#'+id+'sh)"><rect x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" width="'+tw.toFixed(1)+'" height="'+th+'" rx="5" fill="var(--fee-wr-card)"/></g>';
     svg+='<text x="'+(tx+tw/2).toFixed(1)+'" y="'+(ty+18).toFixed(1)+'" text-anchor="middle" class="fee-wr-tip">'+esc(tipTxt)+'</text>';
     if(tipSub)svg+='<text x="'+(tx+tw/2).toFixed(1)+'" y="'+(ty+33).toFixed(1)+'" text-anchor="middle" class="fee-wr-tipsub">'+esc(tipSub)+'</text>';
+    svg+='</g>';
     // hit areas
     ds.forEach(function(d,i){svg+='<rect x="'+(X(i)-step/2).toFixed(1)+'" y="0" width="'+step.toFixed(1)+'" height="'+H+'" fill="transparent" data-i="'+i+'" style="cursor:pointer"><title>'+esc(wrFmt(d.date,isMonth)+': '+money(d.total)+' ('+d.count+' entr'+(d.count===1?'y':'ies')+')')+'</title></rect>';});
     lc.innerHTML=svg+'</svg>';
     var el=lc.querySelector('svg');
-    function pick(ev){var r=ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-i');if(r!=null&&Number(r)!==feeWR.active){feeWR.active=Number(r);drawFeeWR();}}
+    var running=feeWR.introAt&&performance.now()-feeWR.introAt<1200;
+    if(!still||running)wrIntro(el);   /* hover पर दोबारा एनिमेशन नहीं; पर चालू एनिमेशन बीच में न टूटे */
+    function pick(ev){var r=ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-i');if(r!=null&&Number(r)!==feeWR.active){feeWR.active=Number(r);drawFeeWR(true);}}
     el.addEventListener('mouseover',pick);el.addEventListener('click',pick);
     el.addEventListener('touchstart',function(ev){var t=ev.touches&&ev.touches[0];if(!t)return;var hit=document.elementFromPoint(t.clientX,t.clientY);if(hit)pick({target:hit});},{passive:true});
   }
-  window.setFeeChartRange=function(r){feeWR.range=r;feeWR.active=null;drawFeeWR();};
+  /* ग्राफ़ का एनिमेशन: कर्व बाएँ से दाएँ खुलता है, लेबल फ़ेड होते हैं और आख़िर में बिंदु + टूलटिप उभरते हैं.
+     बीच में दोबारा बनने पर (डेटा आने पर) एनिमेशन वहीं से जारी रहता है, शुरू से नहीं. */
+  function wrIntro(svg){
+    if(!svg||!svg.animate||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    var now=performance.now(), el=(feeWR.introAt&&now-feeWR.introAt<1200)?now-feeWR.introAt:0;
+    if(!el)feeWR.introAt=now;
+    function o(dur,delay,ease){return {duration:dur,delay:delay-el,easing:ease,fill:'both'};}
+    var rv=svg.querySelector('.fee-wr-reveal');
+    if(rv)rv.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],o(900,0,'cubic-bezier(.22,.8,.3,1)'));
+    Array.prototype.forEach.call(svg.querySelectorAll('.fee-wr-fade'),function(g){g.animate([{opacity:0},{opacity:1}],o(450,0,'ease-out'));});
+    var pt=svg.querySelector('.fee-wr-point');
+    if(pt)pt.animate([{opacity:0},{opacity:1}],o(350,650,'ease-out'));
+  }
+  window.replayFeeChart=function(){ feeWR.introAt=0; drawFeeWR(); };
+  window.setFeeChartRange=function(r){feeWR.range=r;feeWR.active=null;feeWR.introAt=0;drawFeeWR();};
   window.downloadFeeChartData=function(){
     var ds=feeWR.series||[],isMonth=feeWR.range==='yr';
     if(!ds.length){if(typeof showToast==='function')showToast('No data to download.','error');return;}
@@ -24879,9 +25106,14 @@ html body #forgotResetModal#forgotResetModal.modal{
     var box=document.getElementById('heroClock'); if(!box) return;
     var hero=box.closest('.hero-panel'); var items=document.querySelectorAll('#loginScreen .features-grid .feature-item');
     if(!hero||!items.length||window.innerWidth<=1024){ box.style.top=''; box.style.bottom=''; box.style.transform=''; box.style.height=''; return; }
-    var last=items[items.length-1].getBoundingClientRect(), hr=hero.getBoundingClientRect();
+    var lastEl=items[items.length-1], last=lastEl.getBoundingClientRect(), hr=hero.getBoundingClientRect();
     if(!last.height||!hr.height) return;   // login screen hidden right now; re-run when it becomes visible
-    var bottom=Math.round(hr.bottom-last.bottom);
+    /* एंट्री एनिमेशन में फ़ीचर टाइल्स translate होती हैं, इसलिए getBoundingClientRect() पर भरोसा नहीं (क्लॉक कार्ड एनिमेशन के बाद 2 बार खिसकता था);
+       transform-रहित लेआउट पोज़िशन (offsetTop) से हिसाब, ताकि कार्ड अपनी अंतिम जगह पर पहले ही दिन से टिके */
+    var lay=0, n=lastEl, okLay=false;
+    while(n&&n!==hero){ lay+=n.offsetTop; n=n.offsetParent; }
+    if(n===hero) okLay=true;
+    var bottom=okLay?Math.round(hero.offsetHeight-(lay+lastEl.offsetHeight)):Math.round(hr.bottom-last.bottom);
     if(bottom<0) bottom=0;
     box.style.transform='none';
     box.style.height='';
@@ -26828,7 +27060,7 @@ html body #tab-tch-attendance .attendance-list-toolbar .attendance-calendar-btn:
     var t = todayStr(), n = 0;
     try{ n = closeDay(t, true); }catch(e){}
     if(!n){ toast('No one left to mark Absent today (or no one has been scanned yet).','info'); return; }
-    showConfirm('Please Confirm', 'Complete today\'s attendance? ' + n + ' not-scanned person(s) will be marked Absent.', function(){
+    showConfirm('Please Confirm', 'Mark ' + n + ' not-scanned as Absent?', function(){
       try{ closeDay(t, false); DB.set(AUTO_KEY, t); }catch(e){ toast('Could not save attendance.','error'); return; }
       renderSummary();
       try{ showSuccessPopup('Attendance Completed Successfully', n + ' not-scanned person(s) marked Absent today.'); }catch(e){ toast('Attendance completed. ' + n + ' marked Absent.','success'); }
@@ -27377,7 +27609,7 @@ body.dark-mode #tab-trash-bin .bps-trash-title{color:#e5e7eb}
   };
   window.bpsTrashDeleteForever=function(id){
     var e=readTrash().find(function(x){return x.id===id;});if(!e)return render();
-    showConfirm('Delete Forever','Permanently delete "'+e.title+'" from Trash? It cannot be restored after this.',function(){
+    showConfirm('Delete Forever','Delete "'+e.title+'" forever?',function(){
       writeTrash(readTrash().filter(function(x){return x.id!==id;}));
       play('Deleted permanently from Trash.',true,'Deleting…');
       animateOut(id,render);
@@ -27385,7 +27617,7 @@ body.dark-mode #tab-trash-bin .bps-trash-title{color:#e5e7eb}
   };
   window.bpsTrashEmpty=function(){
     if(!readTrash().length)return;
-    showConfirm('Empty Trash','Permanently delete everything in Trash? Nothing can be restored after this.',function(){
+    showConfirm('Empty Trash','Empty Trash permanently?',function(){
       writeTrash([]);play('Trash emptied.',true,'Deleting…');render();
     });
   };
@@ -27517,7 +27749,7 @@ html.erp-dark #bpsRowMenu .bps-mi{color:#e5ebf5}
     var c=guard(id);if(!c)return;
     var t=c.f.t,name=c.g.s.name||t.studentId;
     showPasswordModal('Delete Receipt','Enter admin password to delete.',function(){
-      showConfirm('Delete Receipt','Delete receipt '+t.id+' of '+name+' ('+money(t.amount)+')? The amount will be added back to the student\'s pending fee.',function(){
+      showConfirm('Delete Receipt','Delete receipt '+t.id+'?',function(){
         var c2=guard(id);if(!c2)return;var tt=c2.f.t;
         c2.g.save(reverse(c2.g.s,tt));
         c2.f.tx.splice(c2.f.i,1);DB.setTransactions(c2.f.tx);
@@ -27621,7 +27853,7 @@ function fillTeacherPreviousAttendance() {
     const people = data.teachers || [];
     const missing = teacherAttMissingDates(people);
     if (!missing.length) { document.getElementById('teacherAttPrevFillBtn')?.remove(); showToast('No pending previous attendance.', 'info'); return; }
-    showConfirm('Mark Previous Attendance', `${missing.length} previous day(s) have no staff attendance. Fill them with about 90% Present and 10% Absent?`, () => {
+    showConfirm('Mark Previous Attendance', `Fill missing attendance days?`, () => {
         const all = DB.getAttendance() || [];
         const absentCount = Math.round(people.length * 0.1);
         missing.forEach(date => {
@@ -27927,6 +28159,7 @@ function bpsFormHead(school){
 /* Stacked chart segments meet cleanly while retaining their separate colors. */
 #tab-dash .attendance-stacked-svg{shape-rendering:geometricPrecision}
 #tab-dash .attendance-stacked-svg rect{stroke:none!important;paint-order:fill}
+#tab-dash .attendance-stacked-svg:not(.dash-stack-animate) rect{opacity:0}
 #tab-dash .attendance-stacked-svg.dash-stack-animate rect{
   transform-box:fill-box;
   transform-origin:center bottom;
@@ -27983,6 +28216,9 @@ function bpsFormHead(school){
     const dash = document.getElementById('tab-dash');
     if(!app || app.classList.contains('hidden') || !dash ||
        !(dash.classList.contains('active') || dash.offsetParent !== null)) return;
+    /* लॉगिन के बाद डैशबोर्ड की एंट्री पूरी होने से पहले बार न उठें; बार तब उठें जब कार्ड अपनी जगह बैठ रहे हों */
+    if(document.body.classList.contains('bps-wait')){ setTimeout(animateStacks,120); return; }
+    const entryOffset = document.body.classList.contains('bps-enter') ? 380 : 0;
 
     dash.querySelectorAll('.attendance-stacked-svg').forEach(svg=>{
       if(animated.has(svg)) return;
@@ -27990,7 +28226,7 @@ function bpsFormHead(school){
       svg.classList.remove('dash-stack-animate');
       void svg.getBoundingClientRect();
       svg.querySelectorAll('rect').forEach((rect,index)=>{
-        rect.style.animationDelay = Math.min(index * 18, 420) + 'ms';
+        rect.style.animationDelay = (entryOffset + Math.min(index * 18, 420)) + 'ms';
       });
       svg.classList.add('dash-stack-animate');
     });
@@ -28940,7 +29176,18 @@ html body .bps-line{white-space:nowrap;line-height:1.5;text-align:center;}
   var queued=false;
   function run(){ queued=false; document.querySelectorAll(cards).forEach(function(c){ c.querySelectorAll(texts).forEach(fit); addCancel(c); }); }
   function queue(){ if(!queued){ queued=true; requestAnimationFrame(run); } }
-  new MutationObserver(queue).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});
+  /* पहले हर बदलाव (घड़ी की सेकंड-टिक समेत) पर पूरा पेज खंगाला जाता था; अब सिर्फ़ पॉपअप कार्ड से जुड़े बदलाव पर */
+  function relevant(recs){
+    for(var i=0;i<recs.length;i++){
+      var r=recs[i], t=r.target; if(!t||t.nodeType!==1&&!(t=t.parentElement)) continue;
+      if(t.closest('#loginScreen,#heroClock,#currentDateTime')) continue;
+      if(r.type==='attributes'){ if(t.id==='loadingOverlay'||t.id==='appScreen') continue; if(t.matches(cards)||t.closest(cards)||/modal|popup|overlay|dialog|confirm/i.test((t.id||'')+' '+(typeof t.className==='string'?t.className:''))) return true; continue; }
+      if(t.closest(cards)) return true;
+      for(var j=0;j<r.addedNodes.length;j++){ var n=r.addedNodes[j]; if(n.nodeType===1&&(n.matches(cards)||n.querySelector(cards))) return true; }
+    }
+    return false;
+  }
+  new MutationObserver(function(recs){ if(relevant(recs)) queue(); }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});
   window.addEventListener('resize',queue);
   queue();
 })();
@@ -30397,7 +30644,7 @@ function bpsResetSecurityTogglesOn(){
     if(!t.checked)return;
     waiting=true;
     askPassword(function(){
-      showConfirm('Reset System','This will permanently erase ALL students, teachers, fees, attendance, exams, expenses and every other record from this ERP and your Google Drive data file. Login, school details and licence will be kept. This cannot be undone. Continue?',function(){
+      showConfirm('Reset System','Erase ALL ERP data permanently?',function(){
         waiting=false;doReset();
       });
     });
@@ -30494,7 +30741,7 @@ function bpsResetSecurityTogglesOn(){
         return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--border);font-size:.8rem;"><div><div style="font-weight:600;">'+esc(fmt(f.modifiedTime||f.createdTime))+(f===m?' · Current data file':' · Old backup')+'</div><div style="color:var(--text-muted);font-size:.72rem;">'+esc(f.name)+' · '+Math.max(1,Math.round((f.size||0)/1024))+' KB</div></div>'+(f===m?'':'<button type="button" class="btn btn-secondary" data-gd-restore="'+esc(f.id)+'">Restore</button>')+'</div>';}).join('')+'</div>';
       box.querySelectorAll('[data-gd-restore]').forEach(function(btn){btn.addEventListener('click',function(){
         var id=btn.getAttribute('data-gd-restore');
-        showConfirm('Restore Data','Restore data from this old backup? Matching data in the ERP will be replaced and saved to your Drive data file.',function(){
+        showConfirm('Restore Data','Restore data from this backup?',function(){
           D.fetchRecords(id).then(function(R){
             var n=applyBackupRecords(R);
             return D.flush().then(function(ok){
@@ -30517,8 +30764,11 @@ function bpsResetSecurityTogglesOn(){
   var subOrig=null;
   window.switchTab=function(id){
     var view='main';if(id==='security-manage'||id==='about-school'){view=id;id='settings';}
-    var tab=document.getElementById('tab-settings');if(tab)tab.setAttribute('data-view',view);
+    var tab=document.getElementById('tab-settings');
+    var viewChanged=!!(tab&&tab.classList.contains('active')&&id==='settings'&&tab.getAttribute('data-view')!==view);
+    if(tab)tab.setAttribute('data-view',view);
     var r=orig.call(this,id);
+    if(viewChanged&&window.__bpsReplayTab)requestAnimationFrame(function(){window.__bpsReplayTab(tab);});
     if(id==='settings'){
       var t=document.getElementById('settingsViewTitle'),sub=document.getElementById('settingsViewSub');
       if(sub&&subOrig===null)subOrig=sub.innerHTML;
@@ -30805,7 +31055,11 @@ html body #loginScreen:not(.hidden) .hero-footer{bottom:var(--trust-bottom,10px)
     f.style.removeProperty('--trust-bottom');
     var op=f.offsetParent||ls, pr=op.getBoundingClientRect(), cr=c.getBoundingClientRect();
     if(!cr.height)return;
-    f.style.setProperty('--trust-bottom',Math.max(0,Math.round(pr.bottom-cr.bottom))+'px');
+    /* एंट्री एनिमेशन में कार्ड translate/scale होता है, इसलिए getBoundingClientRect() के बजाय transform-रहित लेआउट (offsetTop) से हिसाब;
+       वरना "A Trusted Platform..." लाइन एनिमेशन के दौरान/बाद में 2 बार अपनी जगह बदलती थी */
+    function y(el){ var t=0; while(el){ t+=el.offsetTop; el=el.offsetParent; } return t; }
+    var gap=(y(op)+op.offsetHeight)-(y(c)+c.offsetHeight);
+    f.style.setProperty('--trust-bottom',Math.max(0,Math.round(isFinite(gap)?gap:pr.bottom-cr.bottom))+'px');
   }
   window.addEventListener('resize',align);
   window.addEventListener('load',function(){align();setTimeout(align,400);setTimeout(align,1500);});
@@ -30971,7 +31225,7 @@ html body #quickProfilePopup .qpx-status.qpx-status-absent{background:#fee2e2;co
 </script>
 <style id="staff-photo-picker-v1">
 /* Staff / Driver photo picker: same as the Student form. */
-#teacherManagementModal .student-photo-upload-row{display:flex;align-items:center;justify-content:space-between;gap:18px;}
+#teacherManagementModal .student-photo-upload-row{display:grid;grid-template-columns:inherit;column-gap:inherit;align-items:center;}
 #teacherManagementModal .student-photo-file{flex:1;min-width:0;}
 #teacherManagementModal .student-photo-preview{width:104px;height:116px;flex:0 0 104px;border:1px dashed var(--border-strong,#cbd5e1);border-radius:12px;background:var(--sidebar-hover,#f8fafc);display:flex;align-items:center;justify-content:center;overflow:hidden;}
 #teacherManagementModal .student-photo-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--text-muted,#94a3b8);font-size:38px;}
@@ -30983,10 +31237,10 @@ html body #quickProfilePopup .qpx-status.qpx-status-absent{background:#fee2e2;co
 #teacherManagementModal .student-photo-pick-text{font-size:.88rem;font-weight:600;color:var(--text-primary,#0f172a);display:inline-flex;align-items:center;gap:8px;pointer-events:none;}
 #teacherManagementModal .student-photo-pick:hover{border-color:var(--primary,#2563eb);}
 #teacherManagementModal .student-photo-pick #tmPhoto{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;}
-#teacherManagementModal #tmPhotoPreviewContainer.student-photo-preview{display:flex !important;margin-left:auto;}
+#teacherManagementModal #tmPhotoPreviewContainer.student-photo-preview{display:flex !important;margin:0;justify-self:center;}
 @media(max-width:600px){#teacherManagementModal .student-photo-upload-row{gap:10px;}
 #teacherManagementModal .student-photo-preview{width:88px;height:100px;flex-basis:88px;}}
-#driverModal .student-photo-upload-row{display:flex;align-items:center;justify-content:space-between;gap:18px;}
+#driverModal .student-photo-upload-row{display:grid;grid-template-columns:inherit;column-gap:inherit;align-items:center;}
 #driverModal .student-photo-file{flex:1;min-width:0;}
 #driverModal .student-photo-preview{width:104px;height:116px;flex:0 0 104px;border:1px dashed var(--border-strong,#cbd5e1);border-radius:12px;background:var(--sidebar-hover,#f8fafc);display:flex;align-items:center;justify-content:center;overflow:hidden;}
 #driverModal .student-photo-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--text-muted,#94a3b8);font-size:38px;}
@@ -30998,7 +31252,7 @@ html body #quickProfilePopup .qpx-status.qpx-status-absent{background:#fee2e2;co
 #driverModal .student-photo-pick-text{font-size:.88rem;font-weight:600;color:var(--text-primary,#0f172a);display:inline-flex;align-items:center;gap:8px;pointer-events:none;}
 #driverModal .student-photo-pick:hover{border-color:var(--primary,#2563eb);}
 #driverModal .student-photo-pick #dPhoto{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;}
-#driverModal #dPhotoPreviewContainer.student-photo-preview{display:flex !important;margin-left:auto;}
+#driverModal #dPhotoPreviewContainer.student-photo-preview{display:flex !important;margin:0;justify-self:center;}
 @media(max-width:600px){#driverModal .student-photo-upload-row{gap:10px;}
 #driverModal .student-photo-preview{width:88px;height:100px;flex-basis:88px;}}
 </style>
@@ -31168,10 +31422,19 @@ html body :is(#tab-student-personal,#tab-students) .class-selector-wrapper{min-w
 
 <style id="sidebar-icon-hover-anim-v1">
 @media (prefers-reduced-motion:no-preference){
-html body #sidebar .sidebar-btn .icon-wrapper>*{transform-origin:50% 50%;}
-html body #sidebar .sidebar-btn:hover .icon-wrapper>*,html body #sidebar .sidebar-btn.sbi-tap .icon-wrapper>*{animation:sbi-pop .6s ease-in-out 1;}
+html body #sidebar .sidebar-btn .icon-wrapper>*{transform-origin:50% 50%;transition:transform .25s ease;}
+/* Same hover as Quick Actions icons: lifts + tilts and stays while the cursor is on the button, returns when it leaves */
+html body #sidebar .sidebar-btn:hover .icon-wrapper>*,html body #sidebar .sidebar-btn.sbi-tap .icon-wrapper>*{animation:none!important;transform:translateY(-2px) rotate(-3deg) scale(1.06);}
 html body.erp-locked #sidebar .sidebar-btn[data-tab]:not([data-tab="about"]):hover .icon-wrapper :is(i,svg,rect),html body.erp-locked #sidebar .sidebar-btn[data-tab]:not([data-tab="about"]).sbi-tap .icon-wrapper :is(i,svg,rect){animation:none!important;}
 @keyframes sbi-pop{0%,100%{transform:none}35%{transform:scale(1.28) rotate(-8deg)}}
+}
+</style>
+
+<style id="sidebar-logo-cap-hover-v1">
+/* Cap icon of the EduNex Plus logo: same hover as sidebar icons (lifts + tilts, stays while cursor is on the logo, returns on leave) */
+@media (prefers-reduced-motion:no-preference){
+html body #sidebar .ex-brand .ex-cap{transform-origin:50% 55%;transition:transform .25s ease;}
+html body #sidebar .ex-brand:hover .ex-cap{transform:translateY(-2px) rotate(-3deg) scale(1.06);}
 }
 </style>
 
@@ -31349,7 +31612,7 @@ body.dark-mode #globalActionToast.toast-success,body.dark-mode .toast.toast-succ
   window.deleteAppUser=function(key){
     if(!isAdmin())return;
     var r=users()[key];if(!r)return;
-    showConfirm('Delete User','Delete user "'+(r.username||key)+'"? They will no longer be able to log in.',function(){
+    showConfirm('Delete User','Delete user "'+(r.username||key)+'"?',function(){
       var o=users();delete o[key];save(o);renderUserPassword();showToast('User deleted.','success');
     });
   };
@@ -31468,11 +31731,10 @@ html body .class-selector-wrapper,html body .class-selector-wrapper.erp-hscroll{
   var SEL=['.exam-sub-tabs','.class-tiles-wrapper','.fee-wr-tabs','#ttSubjectClassTabs','#dateSheetClassSelector','#payrollCategoryTiles'];
   var TILE=/(tile|tab|chip|pill)/i;
   function looksTiles(el){
-    if(el.closest('.modal-footer,table,.sidebar')) return false;
     var k=el.children; if(k.length<3) return false;
-    var cs=getComputedStyle(el); if(cs.display!=='flex'||cs.flexWrap!=='wrap') return false;
-    var n=0; for(var i=0;i<k.length;i++){ var c=k[i]; if(c.tagName==='BUTTON'||TILE.test(c.className||'')) n++; }
-    return n===k.length;
+    for(var i=0;i<k.length;i++){ var c=k[i]; if(!(c.tagName==='BUTTON'||TILE.test(c.className||''))) return false; }   /* सस्ती जाँच पहले */
+    if(el.closest('.modal-footer,table,.sidebar')) return false;
+    var cs=getComputedStyle(el); return cs.display==='flex'&&cs.flexWrap==='wrap';
   }
   function apply(root){
     try{
@@ -31481,9 +31743,27 @@ html body .class-selector-wrapper,html body .class-selector-wrapper.erp-hscroll{
       for(var i=0;i<all.length;i++){ if(!all[i].classList.contains('erp-hscroll') && looksTiles(all[i])) all[i].classList.add('erp-hscroll'); }
     }catch(e){}
   }
-  var t; function later(){ clearTimeout(t); t=setTimeout(function(){ apply(document); },120); }
-  new MutationObserver(later).observe(document.body,{childList:true,subtree:true});
-  window.addEventListener('load',later); apply(document);
+  /* पहले हर DOM बदलाव (लॉगिन/डैशबोर्ड की घड़ी हर सेकंड!) पर पूरा पेज स्कैन होता था, जिससे एनिमेशन अटकता था।
+     अब: सिर्फ़ नए जुड़े एलिमेंट स्कैन होते हैं; पूरा स्कैन लोड पर, क्लिक के बाद और खाली समय (idle) में, कभी एनिमेशन के बीच नहीं */
+  var t, pend=[], idle=window.requestIdleCallback||function(f){return setTimeout(f,60);};
+  function addedOnly(){
+    var list=pend; pend=[];
+    list.forEach(function(n){ if(n.isConnected){ apply(n); if(n.nodeType===1&&n.tagName!=='BUTTON'&&looksTiles(n)&&!n.classList.contains('erp-hscroll')) n.classList.add('erp-hscroll'); } });
+  }
+  function busy(){ var a=document.getElementById('appScreen'),b=document.body; return !a||a.classList.contains('hidden')||b.classList.contains('bps-wait')||b.classList.contains('bps-enter'); }
+  function full(){ if(busy()){ clearTimeout(full.t); full.t=setTimeout(full,700); return; } idle(function(){ apply(document); },{timeout:1500}); }
+  function later(){ clearTimeout(t); t=setTimeout(full,250); }
+  new MutationObserver(function(recs){
+    var any=false;
+    for(var i=0;i<recs.length;i++){
+      var a=recs[i].addedNodes;
+      for(var j=0;j<a.length;j++){ var n=a[j]; if(n.nodeType===1&&n.querySelectorAll&&n.id!=='bpsRowMenu'){ pend.push(n); any=true; } }
+    }
+    if(any){ clearTimeout(addedOnly.t); addedOnly.t=setTimeout(function(){ idle(addedOnly,{timeout:800}); },120); }
+  }).observe(document.body,{childList:true,subtree:true});
+  window.addEventListener('load',function(){ later(); setTimeout(later,2500); });
+  document.addEventListener('click',later,true);
+  apply(document);
   /* mouse drag-scroll for desktop */
   var d=null;
   document.addEventListener('mousedown',function(e){ var h=e.target.closest&&e.target.closest('.erp-hscroll'); if(h) d={h:h,x:e.pageX,l:h.scrollLeft,m:false}; });
@@ -31564,7 +31844,7 @@ html body .class-selector-wrapper,html body .class-selector-wrapper.erp-hscroll{
   };
   window.dsEdit=function(id){dsOpen(id);};
   window.dsDelete=function(id){
-    showConfirm('Delete Stock','Delete this stock entry? Its issue records are removed too.',function(){
+    showConfirm('Delete Stock','Delete this stock entry?',function(){
       var d=load();d[cur]=d[cur].filter(function(x){return x.id!==id;});d.logs[cur]=logs(d,cur).filter(function(q){return q.stockId!==id;});save(d);render();showToast('Stock entry deleted.','success');});
   };
   function logs(d,k){if(!d.logs||typeof d.logs!=='object')d.logs={};if(!Array.isArray(d.logs[k]))d.logs[k]=[];return d.logs[k];}
@@ -31630,7 +31910,7 @@ html body .class-selector-wrapper,html body .class-selector-wrapper.erp-hscroll{
     document.getElementById('dsLogModal').classList.add('active');
   };
   window.dsReturn=function(lid){
-    showConfirm('Return Stock','Take this stock back from the student?',function(){
+    showConfirm('Return Stock','Take this stock back?',function(){
       var d=load(), L=logs(d,cur), x=L.find(function(q){return q.id===lid;});if(!x)return;
       var r=d[cur].find(function(q){return q.id===x.stockId;});if(r)r.issued=Math.max(0,(Number(r.issued)||0)-x.qty);
       d.logs[cur]=L.filter(function(q){return q.id!==lid;});save(d);render();dsShowLog();showToast('Stock returned.','success');});
@@ -31742,6 +32022,115 @@ html body #expenseModal#expenseModal#expenseModal > .modal-content > .modal-foot
 html body #holidayModal#holidayModal#holidayModal > .modal-content > div:not(.modal-header):not(.modal-footer){padding-top:6px !important;}
 </style>
 
+<style id="quick-popup-tweaks-v3">
+/* Add Transport: student strip matches the popup field colour (was plain white) */
+html body #transportStudentModal#transportStudentModal .qpx-card{background:#f7faff !important;border:1px solid #c6d4ea !important;box-shadow:none !important;}
+html body #transportStudentModal#transportStudentModal .qpx-chip{background:#e4edfb !important;}
+html body #transportStudentModal#transportStudentModal .qpx-sub{border-left-color:#c6d4ea !important;}
+/* Add Student / Add Staff: photo chooser box matches the other input boxes */
+html body #studentPersonalModal#studentPersonalModal .student-photo-pick,
+html body #teacherManagementModal#teacherManagementModal .student-photo-pick{background:#f7faff !important;border:1px solid #c6d4ea !important;box-shadow:none !important;}
+html body #studentPersonalModal#studentPersonalModal .student-photo-pick:hover,
+html body #teacherManagementModal#teacherManagementModal .student-photo-pick:hover{background:#f7faff !important;border-color:#9db6dd !important;}
+/* Mark Holiday / Add Expense: slightly taller popups */
+html body #holidayModal#holidayModal > .modal-content{min-height:440px !important;}
+html body #expenseModal#expenseModal > .modal-content{min-height:440px !important;}
+</style>
+
+<style id="confirm-popups-ui-v3">
+/* Confirm / alert popups: UI-matching light-blue card (not plain white) and slightly smaller size */
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal.modal-confirm .modal-content,
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-overlay .tt-notice-card,
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttNoticeConfirmModal .tt-notice-card,
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttNoticeModal .tt-notice-card,
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttAdminPasswordModal .tt-notice-card,
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttSubjectInputModal .tt-notice-card,
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsGlobalDialogOverlay .bps-dialog-card,
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .success-popup .popup-content,
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-card{
+  box-sizing:border-box !important; width:min(320px,100%) !important; max-width:320px !important;
+  padding:16px 18px 16px !important; border:1px solid #c6d4ea !important; border-radius:14px !important;
+  background:linear-gradient(180deg,#ffffff 0%,#fafcff 55%,#f4f8fe 100%) !important;
+  box-shadow:0 18px 44px rgba(15,23,42,.20) !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-header{gap:8px !important;margin-bottom:8px !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-warning-icon{width:42px !important;height:42px !important;flex-basis:42px !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-title{font-size:18px !important;color:#0f1b3d !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-message{font-size:13px !important;margin-bottom:14px !important;max-width:none !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-actions button{min-width:92px !important;height:38px !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-no{background:#fff !important;border:1px solid #c6d4ea !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm .confirm-icon{width:42px !important;height:42px !important;margin-bottom:10px !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm .confirm-btns{margin-top:14px !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm .confirm-btns .btn{min-width:92px !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttNoticeConfirmModal .tt-notice-message{margin-bottom:14px !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttNoticeConfirmModal .tt-confirm-no{background:#fff !important;border:1px solid #c6d4ea !important;}
+/* v3b: every confirm/alert popup gets the same compact size; long text is trimmed to 3 lines */
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal.modal-confirm .modal-content,
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-overlay .tt-notice-card,
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsGlobalDialogOverlay .bps-dialog-card,
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .success-popup .popup-content,
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-card{
+  height:212px !important; min-height:212px !important; max-height:212px !important; overflow:visible !important;
+  display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; padding:20px 16px 16px !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm .confirm-icon,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-icon,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-icon,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .popup-icon,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay .bps-unsaved-warning-icon{width:34px !important;height:34px !important;flex:0 0 34px !important;font-size:26px !important;margin:0 auto 12px !important;background:transparent !important;border-radius:50% !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay .bps-unsaved-warning-icon:before,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-icon:before,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .confirm-icon:before,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-icon:before{display:block !important;inset:-6px !important;border:2px solid currentColor !important;border-radius:50% !important;opacity:.5;animation:bpsConfirmRing 2s ease-out infinite !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm h3,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-title,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-title,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .popup-title,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay .bps-unsaved-confirm-title{font-size:18px !important;line-height:1.25 !important;margin:0 0 6px !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm p,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-message,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-message,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .popup-message,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .popup-sub,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay .bps-unsaved-confirm-message{font-size:14px !important;line-height:1.4 !important;margin:0 0 14px !important;max-width:100% !important;display:block !important;white-space:nowrap !important;text-overflow:ellipsis !important;overflow:hidden !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttNoticeConfirmModal .tt-notice-message{margin-bottom:14px !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm .confirm-btns,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-actions,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay .bps-unsaved-confirm-actions{margin-top:0 !important;gap:8px !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm .confirm-btns .btn,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-card .btn,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-actions button,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay .bps-unsaved-confirm-actions button{min-width:84px !important;height:34px !important;min-height:0 !important;padding:0 14px !important;font-size:13px !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay .bps-unsaved-confirm-header{margin:0 !important;gap:0 !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay .bps-unsaved-warning-icon:before,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-icon:before,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .confirm-icon:before,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-icon:before{display:block !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm .confirm-icon,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-icon,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-icon,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .popup-icon,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay .bps-unsaved-warning-icon{animation:none !important;box-shadow:none !important;background:transparent !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm p,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-message,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-message,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .popup-message,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .popup-sub,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay .bps-unsaved-confirm-message{width:100% !important;box-sizing:border-box !important;padding:0 2px !important;text-align:center !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttNoticeConfirmModal .tt-notice-card .btn:not(.btn-primary){background:#fff !important;border:1px solid #c6d4ea !important;}
+/* v3c: tighter title-to-message gap, more breathing room above the buttons / bottom edge */
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm h3,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-title,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-title,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .popup-title,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay .bps-unsaved-confirm-title{margin:0 0 2px !important;padding:0 !important;line-height:1.2 !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm p,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-message,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-message,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .popup-message,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .popup-sub,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay .bps-unsaved-confirm-message,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttNoticeConfirmModal .tt-notice-message{margin:0 0 18px !important;padding:0 2px !important;line-height:1.25 !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal.modal-confirm .modal-content,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-overlay .tt-notice-card,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsGlobalDialogOverlay .bps-dialog-card,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .success-popup .popup-content,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-card{padding:24px 16px 30px !important;}
+/* v3d: same button look in every popup (navy primary, white outlined secondary) */
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .success-popup .ok-btn,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsGlobalDialogOverlay .bps-dialog-ok,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-card .btn-primary{background:#28548f !important;border:1px solid #28548f !important;color:#fff !important;box-shadow:none !important;border-radius:10px !important;min-width:84px !important;height:34px !important;padding:0 14px !important;font-size:13px !important;font-weight:700 !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsGlobalDialogOverlay .bps-dialog-cancel,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .success-popup .btn-gray,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-card .btn:not(.btn-primary){background:#fff !important;border:1px solid #c6d4ea !important;color:#334155 !important;border-radius:10px !important;box-shadow:none !important;}
+/* v3e: every popup = the Logout "Please Confirm" look (light card, red warning icon with ring, wide Cancel + navy Confirm) */
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal.modal-confirm .modal-content,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-overlay .tt-notice-card,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsGlobalDialogOverlay .bps-dialog-card,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .success-popup .popup-content,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-card,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttNoticeConfirmModal .tt-notice-card,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttNoticeModal .tt-notice-card,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttAdminPasswordModal .tt-notice-card,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttSubjectInputModal .tt-notice-card{width:min(400px,100%) !important;max-width:400px !important;height:250px !important;min-height:250px !important;max-height:250px !important;padding:26px 24px 28px !important;background:linear-gradient(180deg,#ffffff 0%,#fbfcfe 100%) !important;border:1px solid #e3e8f0 !important;border-radius:20px !important;box-shadow:0 22px 60px rgba(15,23,42,.18) !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm .confirm-icon,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-icon,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-icon,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-warning-icon{width:52px !important;height:52px !important;flex:0 0 52px !important;font-size:28px !important;margin:0 auto 18px !important;color:#dc5555 !important;background:transparent !important;border-radius:50% !important;position:relative !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm .confirm-icon:before,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-icon:before,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-icon:before,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-warning-icon:before{display:block !important;content:"" !important;position:absolute !important;inset:-8px !important;border:2px solid #dc5555 !important;border-radius:50% !important;opacity:.55;animation:bpsConfirmRing 2s ease-out infinite !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .success-popup .popup-icon{width:52px !important;height:52px !important;flex:0 0 52px !important;font-size:28px !important;margin:0 auto 18px !important;background:transparent !important;border-radius:50% !important;position:relative !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .success-popup .popup-icon:before{display:block !important;content:"" !important;position:absolute !important;inset:-8px !important;border:2px solid currentColor !important;border-radius:50% !important;opacity:.5;animation:bpsConfirmRing 2s ease-out infinite !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm h3,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-title,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-title,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .popup-title,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-title{font-size:22px !important;font-weight:800 !important;color:#1f2937 !important;line-height:1.2 !important;margin:0 0 6px !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm p,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-message,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-message,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .popup-sub,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .popup-message,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-message,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttNoticeConfirmModal .tt-notice-message{font-size:16px !important;color:#4b5563 !important;line-height:1.3 !important;margin:0 0 22px !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm .confirm-btns .btn,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-card .btn,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-actions button,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .success-popup .ok-btn,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-actions button{min-width:150px !important;height:46px !important;border-radius:12px !important;font-size:16px !important;font-weight:700 !important;padding:0 20px !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm .confirm-btns .btn-primary,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm .confirm-btns .btn-danger,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-card .btn-primary,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-actions .bps-dialog-ok,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .success-popup .ok-btn,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-yes{background:#0c3a6b !important;border:1px solid #0c3a6b !important;color:#fff !important;box-shadow:none !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm .confirm-btns .btn-gray,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-card .btn:not(.btn-primary),html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-actions .bps-dialog-cancel,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-no{background:#eef1f5 !important;border:1px solid #e3e8f0 !important;color:#1f2937 !important;box-shadow:none !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm .confirm-btns,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-actions,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-actions,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .success-popup-actions{gap:12px !important;margin:0 !important;}
+/* v3f: Password Required popups = same look; Verify button shows an in-button spinner */
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal .modal-content,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttAdminPasswordModal .tt-notice-card{height:auto !important;min-height:250px !important;max-height:none !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;width:min(400px,100%) !important;max-width:400px !important;padding:26px 24px 28px !important;background:linear-gradient(180deg,#ffffff 0%,#fbfcfe 100%) !important;border:1px solid #e3e8f0 !important;border-radius:20px !important;box-shadow:0 22px 60px rgba(15,23,42,.18) !important;overflow:visible !important;box-sizing:border-box !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal .password-shield{width:52px !important;height:52px !important;font-size:28px !important;margin:0 auto 18px !important;color:#dc5555 !important;background:transparent !important;border-radius:50% !important;position:relative !important;display:flex !important;align-items:center !important;justify-content:center !important;animation:none !important;box-shadow:none !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal .password-shield:before{display:block !important;content:"" !important;position:absolute !important;inset:-8px !important;border:2px solid #dc5555 !important;border-radius:50% !important;opacity:.55;animation:bpsConfirmRing 2s ease-out infinite !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal .modal-header{padding:0 !important;margin:0 !important;border:0 !important;background:transparent !important;min-height:0 !important;height:auto !important;width:100% !important;justify-content:center !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal .modal-header h3{font-size:22px !important;font-weight:800 !important;color:#1f2937 !important;line-height:1.2 !important;margin:0 0 12px !important;text-align:center !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal .modal-content > div:not(.modal-header):not(.password-shield){width:100% !important;padding:0 !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal #passwordModalMessage{display:none !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttAdminPasswordModal .tt-notice-message:empty{display:none !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal input,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttAdminPasswordModal .tt-admin-password-input{width:100% !important;box-sizing:border-box !important;height:46px !important;margin:0 0 18px !important;padding:0 14px !important;border:1px solid #c6d4ea !important;border-radius:12px !important;background:#f7faff !important;font-size:15px !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal .modal-footer{display:flex !important;justify-content:center !important;gap:12px !important;margin:0 !important;padding:0 !important;border:0 !important;background:transparent !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal .modal-footer .btn,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttAdminPasswordModal .tt-notice-card .btn{min-width:150px !important;height:46px !important;border-radius:12px !important;font-size:16px !important;font-weight:700 !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal .modal-footer .btn-primary{background:#0c3a6b !important;border:1px solid #0c3a6b !important;color:#fff !important;box-shadow:none !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal .modal-footer .btn-gray{background:#eef1f5 !important;border:1px solid #e3e8f0 !important;color:#1f2937 !important;box-shadow:none !important;}
+@keyframes bpsBtnSpin{to{transform:rotate(360deg)}}
+.bps-btn-spin{pointer-events:none !important;opacity:.92;}
+.bps-btn-spin::before{content:"";display:inline-block;width:15px;height:15px;margin-right:8px;vertical-align:-2px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:bpsBtnSpin .7s linear infinite;}
+/* v3g: Deposit this fee? popup = same look; big amount instead of the rupee icon */
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #confirmationPopup .modal-content{width:min(400px,100%) !important;max-width:400px !important;height:auto !important;min-height:250px !important;max-height:none !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;padding:26px 24px 28px !important;background:linear-gradient(180deg,#ffffff 0%,#fbfcfe 100%) !important;border:1px solid #e3e8f0 !important;border-radius:20px !important;box-shadow:0 22px 60px rgba(15,23,42,.18) !important;overflow:visible !important;box-sizing:border-box !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #confirmationPopup #confirmationContent{width:100% !important;text-align:center !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #confirmationPopup .bps-deposit-amount{font-size:40px !important;font-weight:800 !important;color:#16a34a !important;line-height:1.1 !important;margin:0 0 14px !important;animation:none !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #confirmationPopup .bps-deposit-confirm h3{font-size:22px !important;font-weight:800 !important;color:#1f2937 !important;line-height:1.2 !important;margin:0 0 6px !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #confirmationPopup .bps-deposit-msg{font-size:15px !important;color:#4b5563 !important;margin:0 0 22px !important;white-space:nowrap;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #confirmationPopup .modal-footer{display:flex !important;justify-content:center !important;gap:12px !important;margin:0 !important;padding:0 !important;border:0 !important;background:transparent !important;width:100% !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #confirmationPopup .modal-footer .btn{flex:0 0 auto !important;min-width:150px !important;height:46px !important;border-radius:12px !important;font-size:16px !important;font-weight:700 !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #confirmationPopup .modal-footer .btn-primary{background:#0c3a6b !important;border:1px solid #0c3a6b !important;color:#fff !important;box-shadow:none !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #confirmationPopup .modal-footer .btn-gray{background:#eef1f5 !important;border:1px solid #e3e8f0 !important;color:#1f2937 !important;box-shadow:none !important;}
+</style>
+
 <style id="fee-deposit-popup-as-tile-v1">
 /* Fee Structure > Deposit popup: same centred tile, header bar, blur backdrop and open animation as the Quick Action popups. */
 html body #tab-fees.fee-popup-open.fee-popup-open{position:fixed !important;top:var(--header-height,76px) !important;right:0 !important;bottom:0 !important;left:var(--sidebar-width,272px) !important;width:auto !important;height:auto !important;margin:0 !important;padding:14px !important;box-sizing:border-box !important;display:flex !important;align-items:center !important;justify-content:center !important;overflow:auto !important;background:rgba(255,255,255,.10) !important;background-color:rgba(255,255,255,.10) !important;-webkit-backdrop-filter:blur(3px) !important;backdrop-filter:blur(3px) !important;z-index:1000 !important;animation:modalFadeIn .2s ease !important;}
@@ -31798,5 +32187,56 @@ html body #tab-fees.fee-popup-open.fee-popup-open.fee-popup-closing .fee-popup-c
     closing=true; tab.classList.add('fee-popup-closing');
     setTimeout(function(){ closing=false; tab.classList.remove('fee-popup-closing'); orig(); },200);
   };
+})();
+</script>
+<script id="bps-button-press">
+/* ERP के सभी बटन: दबाते ही बटन सिकुड़ता है और छोड़ते ही वापस उभरता है, ताकि साफ़ लगे कि बटन दबा है.
+   (सिर्फ़ `scale` प्रॉपर्टी बदली जाती है, इसलिए बटनों के मौजूदा hover/transform/transition पर कोई असर नहीं पड़ता) */
+(function(){
+  'use strict';
+  if(!Element.prototype.animate)return;
+  var SEL='button,input[type="button"],input[type="submit"],input[type="reset"],[role="button"],.btn,.quick-action-card';
+  var SKIP='.sidebar-btn,.bps-no-press,[disabled],[aria-disabled="true"],.bps-tab-ghost';   /* साइडबार के बटनों का अपना आइकन-एनिमेशन है */
+  var reduce=window.matchMedia('(prefers-reduced-motion:reduce)');
+  var cur=null;
+  function target(el){
+    var b=el&&el.closest?el.closest(SEL):null;
+    if(!b||b.closest(SKIP))return null;
+    return b;
+  }
+  function depth(el){
+    var r=el.getBoundingClientRect(), m=Math.max(r.width,r.height);
+    return m<=48?.82:m<=140?.9:m<=300?.94:.975;      /* छोटे आइकन-बटन ज़्यादा, बड़े बटन कम दबते हैं */
+  }
+  function press(el){
+    var r=el.getBoundingClientRect(); if(!r.width||!r.height)return null;
+    var s=depth(el);
+    return {el:el,s:s,t0:performance.now(),a:el.animate([{scale:'1'},{scale:String(s)}],{duration:90,easing:'ease-out',fill:'forwards'})};
+  }
+  function lift(c,instant){
+    var wait=instant?0:Math.max(0,110-(performance.now()-c.t0));   /* बहुत तेज़ टैप में भी दबना दिखे */
+    setTimeout(function(){
+      c.a.cancel();
+      if(c.el.isConnected)c.el.animate([{scale:String(c.s)},{scale:'1'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'});
+    },wait);
+  }
+  function end(instant){ if(cur){var c=cur;cur=null;lift(c,instant);} }
+  document.addEventListener('pointerdown',function(e){
+    if(reduce.matches||(e.pointerType==='mouse'&&e.button!==0))return;
+    var b=target(e.target); if(!b)return;
+    end(true); cur=press(b);
+  },true);
+  document.addEventListener('pointerup',function(){end(false);},true);
+  document.addEventListener('pointercancel',function(){end(true);},true);
+  document.addEventListener('pointerout',function(e){
+    if(cur&&e.pointerType==='mouse'&&e.target===cur.el&&!cur.el.contains(e.relatedTarget))end(false);
+  },true);
+  document.addEventListener('dragstart',function(){end(true);},true);
+  /* कीबोर्ड (Enter / Space) से दबाने पर भी एक छोटा दबाव */
+  document.addEventListener('keydown',function(e){
+    if(reduce.matches||e.repeat||(e.key!=='Enter'&&e.key!==' '))return;
+    var b=target(e.target); if(!b||b.tagName==='A')return;
+    var s=depth(b); b.animate([{scale:'1'},{scale:String(s),offset:.4},{scale:'1'}],{duration:240,easing:'ease-out'});
+  },true);
 })();
 </script>
