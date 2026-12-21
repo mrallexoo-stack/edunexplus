@@ -32242,6 +32242,226 @@ html body #tab-fees.fee-popup-open.fee-popup-open.fee-popup-open .fee-collection
 html body #tab-fees.fee-popup-open.fee-popup-open.fee-popup-open #depositFeeBtn{margin-top:14px !important;flex:0 0 auto !important;}
 }
 </style>
+<script id="fee-chart-round-peaks">
+/* Fee Desk > Fee Collection Report graph: sharp one-day spikes are redrawn as soft, rounded hills.
+   Added as a separate layer: it only re-shapes the finished SVG paths; the original chart code is untouched.
+   (Hover tooltips still show the real amount of each day.) */
+(function () {
+  'use strict';
+  function nums(d) { return (d.match(/-?\d+(?:\.\d+)?/g) || []).map(Number); }
+  function anchors(d) { var t = nums(d), P = [[t[0], t[1]]]; for (var i = 2; i + 5 < t.length; i += 6) P.push([t[i + 4], t[i + 5]]); return P; }
+  function curve(P) { /* monotone cubic: smooth, never overshoots */
+    var n = P.length, dx = [], m = [], t = [], i;
+    for (i = 0; i < n - 1; i++) { dx[i] = P[i + 1][0] - P[i][0]; m[i] = (P[i + 1][1] - P[i][1]) / dx[i]; }
+    t[0] = m[0]; t[n - 1] = m[n - 2];
+    for (i = 1; i < n - 1; i++) t[i] = (m[i - 1] * m[i] <= 0) ? 0 : (m[i - 1] + m[i]) / 2;
+    for (i = 0; i < n - 1; i++) {
+      if (m[i] === 0) { t[i] = 0; t[i + 1] = 0; continue; }
+      var a = t[i] / m[i], b = t[i + 1] / m[i], h = a * a + b * b;
+      if (h > 9) { var k = 3 / Math.sqrt(h); t[i] = k * a * m[i]; t[i + 1] = k * b * m[i]; }
+    }
+    var d = 'M' + P[0][0].toFixed(1) + ',' + P[0][1].toFixed(1);
+    for (i = 0; i < n - 1; i++) { var c = dx[i] / 3; d += ' C' + (P[i][0] + c).toFixed(1) + ',' + (P[i][1] + t[i] * c).toFixed(1) + ' ' + (P[i + 1][0] - c).toFixed(1) + ',' + (P[i + 1][1] - t[i + 1] * c).toFixed(1) + ' ' + P[i + 1][0].toFixed(1) + ',' + P[i + 1][1].toFixed(1); }
+    return d;
+  }
+  /* v = real values (>=0). Every peak keeps its exact height but gets a wide bell-shaped base. */
+  function soften(v) {
+    var n = v.length, sig = n <= 14 ? 0.8 : (n <= 40 ? 1.05 : Math.max(1.4, n / 30)), R = Math.ceil(sig * 3.2), i, j, f = [], g = [], peak = [];
+    for (i = 0; i < n; i++) {
+      var best = 0;
+      for (j = Math.max(0, i - R); j <= Math.min(n - 1, i + R); j++) { var w = v[j] * Math.exp(-((i - j) * (i - j)) / (2 * sig * sig)); if (w > best) best = w; }
+      f[i] = best;
+    }
+    var s2 = 0.65, R2 = 2;   /* light blur so valleys between hills are round too */
+    for (i = 0; i < n; i++) {
+      var sum = 0, ws = 0;
+      for (j = Math.max(0, i - R2); j <= Math.min(n - 1, i + R2); j++) { var k = Math.exp(-((i - j) * (i - j)) / (2 * s2 * s2)); sum += f[j] * k; ws += k; }
+      g[i] = sum / ws;
+    }
+    for (i = 0; i < n; i++) {
+      var l = i > 0 ? v[i - 1] : -1, r = i < n - 1 ? v[i + 1] : -1;
+      peak[i] = v[i] > 0 && v[i] >= l && v[i] >= r && (v[i] > l || v[i] > r);
+      if (peak[i]) g[i] = v[i];          /* the real peak stays exactly where it is */
+    }
+    return g;
+  }
+  function apply(svg) {
+    if (!svg || svg.getAttribute('data-round-peaks')) return;
+    svg.setAttribute('data-round-peaks', '1');
+    var ps = [].slice.call(svg.querySelectorAll('path')).filter(function (p) { return /^M[^A-Za-z]*C/.test(p.getAttribute('d') || ''); });
+    var lines = ps.filter(function (p) { return !/Z\s*$/.test(p.getAttribute('d')); });
+    var areas = ps.filter(function (p) { return /Z\s*$/.test(p.getAttribute('d')); });
+    if (!lines.length) return;
+    var P = anchors(lines[0].getAttribute('d')), n = P.length;
+    if (n < 4) return;
+    var base = Math.max.apply(null, P.map(function (p) { return p[1]; }));
+    if (areas.length) { var m = areas[0].getAttribute('d').match(/L\s*(-?[\d.]+),(-?[\d.]+)\s+L\s*(-?[\d.]+),(-?[\d.]+)\s*Z\s*$/); if (m) base = +m[2]; }
+    var v = P.map(function (p) { return Math.max(0, base - p[1]); });
+    if (!v.some(function (x) { return x > 0; })) return;
+    var g = soften(v), Q = P.map(function (p, i) { return [p[0], base - g[i]]; });
+    var d = curve(Q), ad = d + ' L' + Q[n - 1][0].toFixed(1) + ',' + base + ' L' + Q[0][0].toFixed(1) + ',' + base + ' Z';
+    lines.forEach(function (p) { p.setAttribute('d', d); });
+    areas.forEach(function (p) { p.setAttribute('d', ad); });
+    var dot = svg.querySelector('.fee-wr-point'), c = dot && dot.querySelector('circle');
+    if (c) { /* keep the active dot sitting on the new curve */
+      var cx = +c.getAttribute('cx'), k = 0, bd = 1e9;
+      P.forEach(function (p, i) { var q = Math.abs(p[0] - cx); if (q < bd) { bd = q; k = i; } });
+      var dy = Q[k][1] - P[k][1];
+      if (dy) dot.setAttribute('transform', 'translate(0,' + dy.toFixed(1) + ')');
+    }
+  }
+  function start() {
+    var host = document.getElementById('feeLineChart');
+    if (!host) return false;
+    new MutationObserver(function () { apply(host.querySelector('svg')); }).observe(host, { childList: true });
+    apply(host.querySelector('svg'));
+    return true;
+  }
+  if (!start()) { var tries = 0, iv = setInterval(function () { if (start() || ++tries > 40) clearInterval(iv); }, 250); }
+  window.__feeRoundPeaks = { soften: soften, curve: curve };
+})();
+</script>
+<style id="hide-hscrollbars-v1">
+/* Subject Setup class tabs + Student / Staff attendance sheet: scroll still works (touch, trackpad, drag), but the scrollbar "ruler" is hidden */
+html body #ttSubjectClassTabs,
+html body #studentAttGridContainer,
+html body #teacherAttGridContainer{ scrollbar-width:none !important; -ms-overflow-style:none !important; }
+html body #ttSubjectClassTabs::-webkit-scrollbar,
+html body #studentAttGridContainer::-webkit-scrollbar,
+html body #teacherAttGridContainer::-webkit-scrollbar{ display:none !important; width:0 !important; height:0 !important; background:transparent !important; }
+html body #ttSubjectClassTabs{ padding-bottom:0 !important; }
+html body #studentAttGridContainer,
+html body #teacherAttGridContainer{ padding-bottom:0 !important; }
+</style>
+<script id="attendance-grid-drag-scroll">
+/* With the scrollbar hidden, a mouse user can still drag the attendance sheet sideways (touch / trackpad already work). */
+(function () {
+  var d = null, SEL = '#studentAttGridContainer,#teacherAttGridContainer';
+  document.addEventListener('mousedown', function (e) {
+    if (e.button !== 0 || !e.target.closest) return;
+    var h = e.target.closest(SEL);
+    if (h && h.scrollWidth > h.clientWidth) d = { h: h, x: e.pageX, l: h.scrollLeft, m: false };
+  });
+  document.addEventListener('mousemove', function (e) {
+    if (!d) return;
+    var dx = e.pageX - d.x;
+    if (Math.abs(dx) > 6) d.m = true;
+    if (d.m) { d.h.scrollLeft = d.l - dx; e.preventDefault(); }
+  });
+  document.addEventListener('mouseup', function () {
+    if (d && d.m) { d.h.addEventListener('click', function (ev) { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true }); }
+    d = null;
+  });
+})();
+</script>
+<style id="attendance-name-click-and-uniform-hover-v1">
+/* Student / Staff attendance sheet:
+   1) only the NAME cell is clickable (pointer cursor) - the rest of the row is plain
+   2) one single hover colour across the whole row (No. + Name + all dates), no separate boxes / rounded pieces */
+html body #studentAttGridContainer tbody tr[data-att-id],
+html body #teacherAttGridContainer tbody tr[data-att-id]{ cursor:default !important; }
+html body #studentAttGridContainer tbody tr[data-att-id] > td:nth-child(2),
+html body #teacherAttGridContainer tbody tr[data-att-id] > td:nth-child(2){ cursor:pointer !important; }
+
+html body #studentAttGridContainer table tbody tr:hover > td,
+html body #teacherAttGridContainer table tbody tr:hover > td,
+html body #studentAttGridContainer table tbody tr:focus-within > td,
+html body #teacherAttGridContainer table tbody tr:focus-within > td,
+html body #studentAttGridContainer table tbody tr:hover > td:first-child,
+html body #teacherAttGridContainer table tbody tr:hover > td:first-child,
+html body #studentAttGridContainer table tbody tr:hover > td:last-child,
+html body #teacherAttGridContainer table tbody tr:hover > td:last-child{
+  background-color:#f9fbff !important;
+  border-radius:0 !important;
+  box-shadow:inset 0 1px 0 #edf3fc, inset 0 -1px 0 #edf3fc !important;
+  color:inherit;
+}
+/* Sunday cells keep their soft purple tint only when the row is not hovered, so the row never looks two-coloured */
+html body #studentAttGridContainer table tbody tr:hover > td[style*="F3F0FF"],
+html body #teacherAttGridContainer table tbody tr:hover > td[style*="F3F0FF"]{ background-color:#f9fbff !important; }
+</style>
+<script id="attendance-name-click-only-v1">
+/* The detail popup used to open from any cell of the row. Now it opens only when the NAME cell is clicked.
+   (The original handler is left untouched: for clicks outside the name cell the row's id is hidden for that one click.) */
+(function () {
+  var ROW = '#studentAttGridContainer tr[data-att-id],#teacherAttGridContainer tr[data-att-id]', held = null;
+  function restore() { if (held) { held.row.setAttribute('data-att-id', held.id); held = null; } }
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var row = t.closest(ROW); if (!row) return;
+    var td = t.closest('td');
+    if (td && td.parentNode === row && td.cellIndex === 1) return;   /* name cell -> popup opens as before */
+    held = { row: row, id: row.getAttribute('data-att-id') };
+    row.removeAttribute('data-att-id');
+    setTimeout(restore, 0);
+  }, true);
+  window.addEventListener('click', restore);
+})();
+</script>
+<style id="softer-row-hover-v1">
+/* Row hover bar (Student Enrollment and every other list/table): much lighter, softer colour + thinner, paler edge lines */
+html:not(.erp-dark) body:not(.dark-mode) table tbody tr:hover > td,
+html:not(.erp-dark) body:not(.dark-mode) table tbody tr:focus-within > td{
+  background-color:#f9fbff !important;
+  box-shadow:inset 0 1px 0 #edf3fc, inset 0 -1px 0 #edf3fc !important;
+}
+html:not(.erp-dark) body:not(.dark-mode) table tbody tr:hover > td:first-child,
+html:not(.erp-dark) body:not(.dark-mode) table tbody tr:focus-within > td:first-child{
+  box-shadow:inset 1px 0 0 #edf3fc, inset 0 1px 0 #edf3fc, inset 0 -1px 0 #edf3fc !important;
+}
+html:not(.erp-dark) body:not(.dark-mode) table tbody tr:hover > td:last-child,
+html:not(.erp-dark) body:not(.dark-mode) table tbody tr:focus-within > td:last-child{
+  box-shadow:inset -1px 0 0 #edf3fc, inset 0 1px 0 #edf3fc, inset 0 -1px 0 #edf3fc !important;
+}
+</style>
+<style id="attendance-row-hover-match-v1">
+/* Attendance lists: the row hover bar uses the same single colour and rounded ends as Student Enrollment
+   (No. + Name + dates + Sunday). The extra :not(#_) lets it win over the older attendance rules. */
+html:not(.erp-dark) body:not(.dark-mode) :is(#studentAttGridContainer,#teacherAttGridContainer) table tbody tr:is(:hover,:focus-within) > td:not(#_):not(#_):not(#_){
+  background-color:#f9fbff !important;
+  background-image:none !important;
+}
+html:not(.erp-dark) body:not(.dark-mode) :is(#studentAttGridContainer,#teacherAttGridContainer) table tbody tr:is(:hover,:focus-within) > td:first-child:not(#_):not(#_):not(#_){
+  border-radius:9px 0 0 9px !important;
+  box-shadow:inset 1px 0 0 #edf3fc, inset 0 1px 0 #edf3fc, inset 0 -1px 0 #edf3fc !important;
+}
+html:not(.erp-dark) body:not(.dark-mode) :is(#studentAttGridContainer,#teacherAttGridContainer) table tbody tr:is(:hover,:focus-within) > td:last-child:not(#_):not(#_):not(#_){
+  border-radius:0 9px 9px 0 !important;
+  box-shadow:inset -1px 0 0 #edf3fc, inset 0 1px 0 #edf3fc, inset 0 -1px 0 #edf3fc !important;
+}
+</style>
+<style id="content-gap-half-v1">
+/* Every function screen: the empty space above and below the content is half of what it was */
+html body #appScreen > .page-content:not(#_):not(#_){padding-top:1px !important;padding-bottom:4px !important;}
+html body #appScreen > .page-content > .tab-content > .glass-card:first-child:not(#_):not(#_){padding-top:12px !important;}
+html body #appScreen > .page-content > .tab-content > .glass-card:last-child:not(#_):not(#_),
+html body #appScreen > .page-content > #tab-fees > #feeRecentSection:not(#_){padding-bottom:12px !important;}
+html body #appScreen > .page-content > :is(#tab-student-personal,#tab-students,#tab-teacher-management,#tab-class-fee-setup,#tab-transport-setup,#tab-dress-stock,#tab-holiday-setup,#tab-subject-setup) > .glass-card:last-child:not(:first-child):not(#_):not(#_){padding-bottom:10px !important;}
+html body #appScreen > .page-content > #tab-timetable-setup > .glass-card:not(#_):not(#_){padding-bottom:3px !important;margin-bottom:9px !important;}
+html body #appScreen > .page-content > :is(#tab-holiday-setup,#tab-subject-setup) > .glass-card:last-child:not(#_):not(#_){margin-bottom:9px !important;}
+html body #appScreen > .page-content > #tab-download-print > #downloadPrintCatalog:not(#_){padding-bottom:4px !important;}
+html body #appScreen > .page-content > #tab-dash > .student-config-section:not(#_){margin-bottom:11px !important;}
+html body #appScreen > .page-content > #tab-class-fee-setup > .glass-card:nth-child(2):not(#_):not(#_){padding-bottom:10px !important;}
+@media (min-width:481px){html body #appScreen > .page-content > #tab-qr-attendance > .attendance-header-tile:not(#_):not(#_){padding-bottom:12px !important;}}
+@media (max-width:480px){
+  html body #appScreen > .page-content > :is(#tab-student-attendance,#tab-tch-attendance,#tab-teachers-payout) > .glass-card:first-child:not(#_):not(#_){padding-top:8px !important;}
+  html body #appScreen > .page-content > :is(#tab-student-attendance,#tab-tch-attendance) > .attendance-list-tile:not(#_):not(#_){padding-bottom:8px !important;}
+  html body #appScreen > .page-content > #tab-qr-attendance > .glass-card:first-child:not(#_):not(#_){padding-top:7px !important;}
+}
+@media (max-width:480px){html body #appScreen > .page-content > #tab-qr-attendance > .attendance-header-tile:not(#_):not(#_){padding-bottom:7px !important;}}
+</style>
+<style id="exam-dropdown-unclip-v1">
+/* Exam tab bars that hold a dropdown must not clip it (the horizontal-scroll rule was cutting the list off) */
+html body .exam-sub-tabs.exam-sub-tabs:has(.exam-overview-picker){overflow:visible !important;flex-wrap:wrap !important;padding-bottom:0 !important;}
+html body .exam-sub-tabs .exam-overview-picker-menu{left:auto !important;right:0 !important;min-width:100% !important;width:max-content !important;}
+</style>
+
+
+
+
+
+
+
 
 <script id="fee-popup-close-animation-v1">
 (function(){
