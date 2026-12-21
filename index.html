@@ -3492,9 +3492,9 @@ html body :is(#quickProfilePopup,#transportStudentModal) .qpx-parents{gap:8px 14
 </style>
 <style id="header-list-icon">
 /* हेडर वाले मेन्यू बटन: 3-डॉट की जगह लिस्ट आइकन (रो वाले जैसे के तैसे) */
-html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more):not(.up-row .bps-more){font-size:0!important}
-html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more):not(.up-row .bps-more)>*{display:none!important}
-html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more):not(.up-row .bps-more)::before{content:"";display:inline-block;width:20px;height:20px;vertical-align:middle;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-linecap='round'%3E%3Cpath stroke-width='4' d='M4 5h.01M4 12h.01M4 19h.01'/%3E%3Cpath stroke-width='2.6' d='M10 5h11M10 12h7M10 19h11'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-linecap='round'%3E%3Cpath stroke-width='4' d='M4 5h.01M4 12h.01M4 19h.01'/%3E%3Cpath stroke-width='2.6' d='M10 5h11M10 12h7M10 19h11'/%3E%3C/svg%3E") center/contain no-repeat}
+html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more):not(#bpsTrashList .bps-more):not(.up-row .bps-more){font-size:0!important}
+html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more):not(#bpsTrashList .bps-more):not(.up-row .bps-more)>*{display:none!important}
+html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more):not(#bpsTrashList .bps-more):not(.up-row .bps-more)::before{content:"";display:inline-block;width:20px;height:20px;vertical-align:middle;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-linecap='round'%3E%3Cpath stroke-width='4' d='M4 5h.01M4 12h.01M4 19h.01'/%3E%3Cpath stroke-width='2.6' d='M10 5h11M10 12h7M10 19h11'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-linecap='round'%3E%3Cpath stroke-width='4' d='M4 5h.01M4 12h.01M4 19h.01'/%3E%3Cpath stroke-width='2.6' d='M10 5h11M10 12h7M10 19h11'/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
 <style id="menu-expand-animation">
 /* मेन्यू लिस्ट ऊपर से नीचे की ओर खुलती है */
@@ -3544,6 +3544,14 @@ html body #appScreen .bps-empty{display:flex;flex-direction:column;align-items:c
 html body #appScreen .bps-empty i{font-size:2.2rem;opacity:.45;margin-bottom:4px}
 html body #appScreen .bps-empty strong{font-size:1.05rem;color:var(--text-primary,#0f172a)}
 html body #appScreen .bps-empty span{font-size:.86rem;max-width:440px;line-height:1.5}
+/* Empty-state animation: icon pops in, then title and hint rise in one after another */
+@keyframes bpsEmptyIcon{0%{opacity:0;transform:translateY(14px) scale(.55)}60%{opacity:.6;transform:translateY(-3px) scale(1.08)}100%{opacity:.45;transform:translateY(0) scale(1)}}
+@keyframes bpsEmptyRise{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:translateY(0)}}
+html body #appScreen .bps-empty i{animation:bpsEmptyIcon .6s cubic-bezier(.2,.8,.3,1) both}
+html body #appScreen .bps-empty strong{animation:bpsEmptyRise .5s ease-out .15s both}
+html body #appScreen .bps-empty span{animation:bpsEmptyRise .5s ease-out .3s both}
+html body #appScreen :is(.tracker-empty,.fee-history-empty,.sfd-empty,.qra-result-empty,.qra-log-empty,.fee-rc-empty,.dash-tt-empty,.dash-calendar-empty,.bps-trash-empty,.att-empty-bar){animation:bpsEmptyRise .5s ease-out both}
+@media(prefers-reduced-motion:reduce){html body #appScreen .bps-empty :is(i,strong,span),html body #appScreen :is(.tracker-empty,.fee-history-empty,.sfd-empty,.qra-result-empty,.qra-log-empty,.fee-rc-empty,.dash-tt-empty,.dash-calendar-empty,.bps-trash-empty,.att-empty-bar){animation:none!important}}
 /* नीचे "Create" बटन हो तो संदेश ठीक उसके ऊपर */
 html body #appScreen [id]:has(+ [id*="-cta-"]) > .bps-empty{min-height:0;padding:12vh 16px 16px}
 html body #appScreen [id$="ExamTopActions"] ~ * [id*="-cta-"]{margin-top:0}
@@ -4165,8 +4173,8 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
         <button class="sidebar-btn" data-tab="exam-overview"><span class="icon-wrapper"><i class="fa-solid fa-clipboard-list"></i></span><span class="nav-label">Exam Overview</span></button>
         <button class="sidebar-btn" data-tab="re-exam"><span class="icon-wrapper"><i class="fa-solid fa-rotate-right"></i></span><span class="nav-label">Re-Exam</span></button>
         <div class="sidebar-section-label">Inactive Services</div>
-        <button class="sidebar-btn" data-tab="inactive-staff"><span class="icon-wrapper"><i class="fa-solid fa-user-slash"></i></span><span class="nav-label">Inactive Staff</span></button>
-        <button class="sidebar-btn" data-tab="dropped-students"><span class="icon-wrapper"><i class="fa-solid fa-user-minus"></i></span><span class="nav-label">Inactive Students</span></button>
+        <button class="sidebar-btn" data-tab="inactive-staff"><span class="icon-wrapper"><i class="fa-solid fa-user-clock"></i></span><span class="nav-label">Inactive Staff</span></button>
+        <button class="sidebar-btn" data-tab="dropped-students"><span class="icon-wrapper"><i class="fa-solid fa-user-xmark"></i></span><span class="nav-label">Inactive Students</span></button>
         <button class="sidebar-btn" data-tab="leaving-certificate"><span class="icon-wrapper"><i class="fa-solid fa-file-lines"></i></span><span class="nav-label">TC &amp; Leaving Certificate</span></button>
         <div class="sidebar-section-label">Progression</div>
         <button class="sidebar-btn" data-tab="student-progression"><span class="icon-wrapper"><i class="fa-solid fa-chart-line"></i></span><span class="nav-label">Promotion &amp; Migration</span></button>
@@ -4383,7 +4391,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
             <div id="tab-dropped-students" class="tab-content">
                 <div class="glass-card" style="padding:24px;">
                     <div class="page-header">
-                        <div class="page-header-text"><h2><i class="fa-solid fa-user-minus"></i> Inactive Students</h2><p>Students who have been promoted from 12th class or issued leaving certificate.</p></div>
+                        <div class="page-header-text"><h2><i class="fa-solid fa-user-xmark"></i> Inactive Students</h2><p>Students who have been promoted from 12th class or issued leaving certificate.</p></div>
                     </div>
                     <div id="droppedStudentsList" style="padding:0;"></div>
                 </div>
@@ -4391,7 +4399,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
 
             <div id="tab-inactive-staff" class="tab-content">
                 <div class="glass-card" style="padding:24px;">
-                    <div class="page-header"><div class="page-header-text"><h2><i class="fa-solid fa-user-slash"></i> Inactive Staff</h2><p>Staff members who have left the school. Salary accrual is frozen from their left-out date.</p></div></div>
+                    <div class="page-header"><div class="page-header-text"><h2><i class="fa-solid fa-user-clock"></i> Inactive Staff</h2><p>Staff members who have left the school. Salary accrual is frozen from their left-out date.</p></div></div>
                     <div id="inactiveStaffList" style="overflow-x:auto;"></div>
                 </div>
             </div>
@@ -4629,7 +4637,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                             </div>
                             <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
                                 <div><label>Amount (₹) *</label><input type="number" id="feeAmount" oninput="updateReceiptLive();updateWaiveAmount()" placeholder="0.00" style="font-weight:700;"></div>
-                                <div><label>Payment Mode *</label><select id="feeMode" onchange="updateReceiptLive()"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option></select></div>
+                                <div><label>Payment Mode *</label><select id="feeMode" onchange="updateReceiptLive()"><option>Cash</option><option>UPI</option></select></div>
                             </div>
                             <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px;align-items:center;">
                                 <div style="display:flex;align-items:center;gap:10px;">
@@ -5072,8 +5080,9 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
             </div>
 
             <div id="tab-dress-stock" class="tab-content">
-                <div class="glass-card" style="padding:24px;margin-bottom:20px;">
-                    <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;"><div class="page-header-text"><h2><i class="fa-solid fa-shirt"></i> Dresses &amp; Stock</h2><p>Keep the stock of ID cards, dresses and upper track suits, number-wise.</p></div><span id="dsTotalBadge" class="student-count-badge total">Total Stock: 0</span></div>
+                <div class="glass-card" style="padding:24px 24px 14px;margin-bottom:20px;">
+                    <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:0;"><div class="page-header-text"><h2><i class="fa-solid fa-shirt"></i> Dresses &amp; Stock</h2><p>Keep the stock of ID cards, dresses and upper track suits, number-wise.</p></div></div>
+                    <div class="student-count-header" style="display:flex;margin:6px 0 0;"><span id="dsTotalBadge" class="student-count-badge total" style="background:none;border:0;border-radius:0;padding:0;box-shadow:none;color:var(--text-secondary,#475569);">Total Stock: 0</span></div>
                 </div>
                 <div class="glass-card" style="padding:20px;">
                     <div class="exam-sub-tabs" id="dsTabs" role="tablist" aria-label="Stock sections">
@@ -5323,7 +5332,7 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
                 <div class="glass-card" style="padding:24px;">
                     <div class="bps-trash-top"><div class="bps-trash-head"><h2><i class="fa-solid fa-recycle"></i> Trash Bin</h2><p>Everything you delete in the ERP comes here first. Restore it or delete it forever.</p></div>
                     <button type="button" class="bps-trash-btn empty" id="bpsTrashEmptyBtn" onclick="bpsTrashEmpty()"><i class="fa-solid fa-trash"></i> Empty Trash</button></div>
-                    <div class="bps-trash-note"><i class="fa-regular fa-clock"></i><span>Items stay here for <b>24 hours</b>. After that they are permanently deleted automatically.</span></div>
+                    <div class="bps-trash-note"><i class="fa-regular fa-clock"></i><span>Items stay here for <b>30 days</b>. After that they are permanently deleted automatically.</span></div>
                     <div id="bpsTrashList" class="bps-trash-list"></div>
                 </div>
             </div>
@@ -7013,7 +7022,7 @@ function showPasswordModal(title, message, callback) {
         return;
     }
     document.getElementById('passwordModalTitle').innerText = 'Password Required';
-    document.getElementById('passwordModalMessage').innerText = '';
+    document.getElementById('passwordModalMessage').innerText = String(message || 'Enter your password to continue.').replace(/\s+/g,' ').trim();
     document.getElementById('passwordModalInput').value = '';
     passwordModalCallback = callback;
     document.getElementById('passwordModal').classList.add('active');
@@ -8066,7 +8075,7 @@ function showToast(message, type='info') {
         boxShadow: '0 14px 38px rgba(15,23,42,.22)'
     };
     Object.entries(toastStyle).forEach(([key, value]) => toast.style.setProperty(key.replace(/[A-Z]/g, m => '-' + m.toLowerCase()), value, 'important'));
-    toast.style.setProperty('animation', 'v49ToastEnter .42s cubic-bezier(.2,.85,.25,1) both', 'important');
+    toast.style.setProperty('animation', 'v52ToastEnter .5s cubic-bezier(.16,1,.3,1) both', 'important');
     const icon = document.createElement('i');
     icon.className = type === 'error' ? 'fa-solid fa-circle-exclamation' : type === 'success' ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-info';
     icon.setAttribute('aria-hidden', 'true');
@@ -8076,8 +8085,8 @@ function showToast(message, type='info') {
     document.body.appendChild(toast);
     toast._toastTimer = setTimeout(() => {
         toast.classList.add('toast-leaving');
-        toast.style.setProperty('animation', 'v49ToastExit .32s ease-in both', 'important');
-        setTimeout(() => toast.remove(), 340);
+        toast.style.setProperty('animation', 'v52ToastExit .38s cubic-bezier(.55,0,1,.45) both', 'important');
+        setTimeout(() => toast.remove(), 400);
     }, 2800);
 }
 function updateHeaderSessionLabel() {
@@ -9852,7 +9861,8 @@ function depositDroppedStudentFee(studentId) {
         d.feeSnapshot = { id: d.studentId, name: d.name || '', father: d.father || '', class: d.class || '', photo: d.photo || '', schoolFee: 0, transportFee: 0, examFee: 0, regFee: 0, paidSchool: 0, paidTransport: 0, paidExam: 0, paidReg: 0, previousDue: Math.max(0, Number(d.pendingFee) || 0) };
         const allDropped = DB.getDroppedStudents(); const di = allDropped.findIndex(x => String(x.studentId) === String(studentId)); if (di >= 0) { allDropped[di] = d; DB.setDroppedStudents(allDropped); }
     }
-    switchTab('fees');
+    /* Open the Fee Deposit popup right here (no switch to the Fee Desk function). */
+    if (typeof window.openFeeStudentPopup === 'function') window.openFeeStudentPopup(String(studentId)); else switchTab('fees');
     setTimeout(() => {
         const input = document.getElementById('feeSearchInput');
         if (input) { input.value = String(studentId); fetchStudentForFee(); }
@@ -18114,7 +18124,7 @@ body:not(:has(#loginScreen:not(.hidden))) #mainContent.main-content{min-height:1
   function subjectIcon(name){const n=String(name||'').toLowerCase();if(n.includes('oral hindi')||n==='hindi')return 'fa-language';if(n.includes('oral english')||n==='english'||n.includes('grammar'))return 'fa-book-open';if(n.includes('oral mathematics')||n.includes('mathematics')||n.includes('math'))return 'fa-calculator';if(n.includes('science')||n.includes('chemistry')||n.includes('biology')||n.includes('physics'))return 'fa-flask';if(n.includes('social'))return 'fa-earth-asia';if(n.includes('sanskrit'))return 'fa-om';if(n.includes('computer'))return 'fa-computer';if(n.includes('drawing')||n.includes('art'))return 'fa-palette';if(n.includes('moral'))return 'fa-heart';if(n.includes('agricultural'))return 'fa-seedling';if(n.includes('home science'))return 'fa-house';return 'fa-book';}
   function assignedTeachers(d,cls,subject){const found=d.assignments.filter(a=>(a.classKey||a.className)===cls&&((a.subjectId&&a.subjectId===subject.id)||(a.subject2Id&&a.subject2Id===subject.id)||String(a.subject||'').toLowerCase()===String(subject.name||'').toLowerCase())).map(a=>a.teacher||staffName(staffRows().find(t=>String(t.id)===String(a.teacherId))||{})).filter(Boolean);return [...new Set(found)].join(', ');}
   let ttSubjectSaveCallback=null;
-  function ttAdminPasswordModal(actionLabel,onSuccess){if(!isPasswordProtectionEnabled()){if(typeof onSuccess==='function')onSuccess();return;}let box=document.getElementById('ttAdminPasswordModal');if(!box){box=document.createElement('div');box.id='ttAdminPasswordModal';box.className='tt-notice-overlay';box.innerHTML='<div class="tt-notice-card" role="dialog" aria-modal="true"><div class="tt-notice-icon"><i class="fa-solid fa-shield-halved"></i></div><h3 class="tt-notice-title">Password Required</h3><div class="tt-notice-message"></div><input type="password" autocomplete="current-password" class="tt-admin-password-input" placeholder="Enter admin password" style="box-sizing:border-box;width:100%;padding:12px 13px;border:1px solid var(--border-color,#d1d5db);border-radius:10px;margin:5px 0 18px;font-size:16px;"><div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><button type="button" class="btn tt-admin-password-cancel" style="background:#eef2f7;color:#334155">Cancel</button><button type="button" class="btn btn-primary tt-admin-password-confirm">Verify</button></div></div>';document.body.appendChild(box);box.addEventListener('click',e=>{if(e.target.closest('.tt-admin-password-cancel'))box.classList.remove('active');});box.querySelector('.tt-admin-password-confirm').addEventListener('click',function(){const __b=this;if(__b.dataset.busy)return;__b.dataset.busy='1';__b.classList.add('bps-btn-spin');setTimeout(()=>{delete __b.dataset.busy;__b.classList.remove('bps-btn-spin');const inp=box.querySelector('.tt-admin-password-input'),expected=DB.get('bps_password','admin123');if(String(inp.value)!==String(expected)){ttNotice('Access denied','Incorrect admin password. No changes were made.','error');inp.value='';inp.focus();return;}box.classList.remove('active');inp.value='';const cb=box._onSuccess;box._onSuccess=null;if(typeof cb==='function')cb();},600);});box.querySelector('.tt-admin-password-input').addEventListener('keydown',e=>{if(e.key==='Enter')box.querySelector('.tt-admin-password-confirm').click();if(e.key==='Escape')box.classList.remove('active');});}box._onSuccess=onSuccess;box.querySelector('.tt-notice-message').textContent='';box.classList.add('active');setTimeout(()=>box.querySelector('.tt-admin-password-input').focus(),40);}
+  function ttAdminPasswordModal(actionLabel,onSuccess){if(!isPasswordProtectionEnabled()){if(typeof onSuccess==='function')onSuccess();return;}let box=document.getElementById('ttAdminPasswordModal');if(!box){box=document.createElement('div');box.id='ttAdminPasswordModal';box.className='tt-notice-overlay';box.innerHTML='<div class="tt-notice-card" role="dialog" aria-modal="true"><div class="tt-notice-icon"><i class="fa-solid fa-shield-halved"></i></div><h3 class="tt-notice-title">Password Required</h3><div class="tt-notice-message"></div><input type="password" autocomplete="current-password" class="tt-admin-password-input" placeholder="Enter admin password" style="box-sizing:border-box;width:100%;padding:12px 13px;border:1px solid var(--border-color,#d1d5db);border-radius:10px;margin:5px 0 18px;font-size:16px;"><div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><button type="button" class="btn tt-admin-password-cancel" style="background:#eef2f7;color:#334155">Cancel</button><button type="button" class="btn btn-primary tt-admin-password-confirm">Verify</button></div></div>';document.body.appendChild(box);box.addEventListener('click',e=>{if(e.target.closest('.tt-admin-password-cancel'))box.classList.remove('active');});box.querySelector('.tt-admin-password-confirm').addEventListener('click',function(){const __b=this;if(__b.dataset.busy)return;__b.dataset.busy='1';__b.classList.add('bps-btn-spin');setTimeout(()=>{delete __b.dataset.busy;__b.classList.remove('bps-btn-spin');const inp=box.querySelector('.tt-admin-password-input'),expected=DB.get('bps_password','admin123');if(String(inp.value)!==String(expected)){ttNotice('Access denied','Incorrect admin password. No changes were made.','error');inp.value='';inp.focus();return;}box.classList.remove('active');inp.value='';const cb=box._onSuccess;box._onSuccess=null;if(typeof cb==='function')cb();},600);});box.querySelector('.tt-admin-password-input').addEventListener('keydown',e=>{if(e.key==='Enter')box.querySelector('.tt-admin-password-confirm').click();if(e.key==='Escape')box.classList.remove('active');});}box._onSuccess=onSuccess;box.querySelector('.tt-notice-message').textContent='Enter your password to '+String(actionLabel||'continue').replace(/^(delete|edit)\s+(the\s+entire\s+|all\s+|a\s+)?/i,function(m,v){return v.toLowerCase()+' ';}).trim()+'.';box.classList.add('active');setTimeout(()=>box.querySelector('.tt-admin-password-input').focus(),40);}
   function ttSubjectInputModal(cls,existing,saveFn){ttSubjectSaveCallback=saveFn;let box=document.getElementById('ttSubjectInputModal');if(!box){box=document.createElement('div');box.id='ttSubjectInputModal';box.className='tt-notice-overlay';box.innerHTML='<div class="tt-notice-card" role="dialog" aria-modal="true"><div class="tt-notice-icon"><i class="fa-solid fa-book-open"></i></div><h3 class="tt-notice-title">Add Subject</h3><div class="tt-notice-message" style="margin-bottom:10px"></div><input id="ttSubjectInputValue" type="text" placeholder="Enter subject name in English" style="width:100%;padding:12px 13px;border:1px solid var(--border-color,#d1d5db);border-radius:10px;margin:5px 0 18px;font-size:15px;"><div style="display:flex;justify-content:center;gap:10px"><button type="button" class="btn tt-subject-cancel" style="background:#eef2f7;color:#334155">Cancel</button><button type="button" class="btn btn-primary tt-subject-save">Save Subject</button></div></div>';document.body.appendChild(box);box.querySelector('.tt-subject-cancel').addEventListener('click',()=>box.classList.remove('active'));box.querySelector('.tt-subject-save').addEventListener('click',()=>{const input=box.querySelector('#ttSubjectInputValue');const val=input.value.trim();if(!val){input.focus();ttNotice('Subject name required','Please enter a subject name.','error');return;}const callback=ttSubjectSaveCallback;box.classList.remove('active');if(typeof callback==='function')callback(val);});box.querySelector('#ttSubjectInputValue').addEventListener('keydown',e=>{if(e.key==='Enter')box.querySelector('.tt-subject-save').click();if(e.key==='Escape')box.classList.remove('active');});}box.querySelector('.tt-notice-title').textContent=existing?'Edit Subject':'Add Subject';box.querySelector('.tt-notice-message').textContent='Class: '+cls;box.querySelector('#ttSubjectInputValue').value=existing||'';box.classList.add('active');setTimeout(()=>box.querySelector('#ttSubjectInputValue').focus(),40);}
   window.ttAddSubjectForClass=function(encodedCls){const raw=String(encodedCls||'');let cls='';try{cls=decodeURIComponent(raw);}catch(e){cls=raw;}const actual=classRows().find(r=>classLabel(r)===cls);if(!actual){ttNotice('Class not found','Please refresh Subject Setup and try again.','error');return;}cls=classLabel(actual);ttSubjectInputModal(cls,'',function(clean){const d=read();if(d.subjects.some(x=>x.classKey===cls&&String(x.name).trim().toLowerCase()===clean.toLowerCase())){ttNotice('Subject already added','Security check: “'+clean+'” is already added to '+cls+'. Duplicate subject was not added.','info');return;}addSubjectToData(d,cls,clean);write(d);ttNotice('Subject added',clean+' added to '+cls+'.','success');});};
   window.ttAddSubjectManual=function(){const classes=classRows();if(!classes.length){ttNotice('No classes found','First add classes in Class & Fee Setup.','error');return;}const old=document.getElementById('ttSubjectManualModal');if(old)old.remove();const box=document.createElement('div');box.id='ttSubjectManualModal';box.className='tt-notice-overlay';const preset=(window.ttSubjectClassFilter&&window.ttSubjectClassFilter!=='__ALL__')?window.ttSubjectClassFilter:'';const fs='width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid var(--border-color,#d1d5db);border-radius:10px;margin:5px 0 14px;font-size:15px;background:var(--input-bg,#fff);color:var(--text-primary,#1f2937);';const lb='display:block;text-align:left;font-size:13px;font-weight:650;';box.innerHTML='<div class="tt-notice-card" role="dialog" aria-modal="true"><div class="tt-notice-icon"><i class="fa-solid fa-book-open"></i></div><h3 class="tt-notice-title">Add Subject</h3><label style="'+lb+'">Select Class</label><select id="ttManualSubjectClass" style="'+fs+'"><option value="">-- Select class --</option>'+classes.map(r=>{const c=classLabel(r);return '<option value="'+esc(c)+'"'+(c===preset?' selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select><label style="'+lb+'">Subject Name</label><input id="ttManualSubjectName" type="text" placeholder="Enter subject name in English" style="'+fs+'"><div style="display:flex;justify-content:center;gap:10px"><button type="button" class="btn tt-manual-cancel" style="background:#eef2f7;color:#334155">Cancel</button><button type="button" class="btn btn-primary tt-manual-save">Save Subject</button></div></div>';document.body.appendChild(box);box.classList.add('active');const close=()=>box.remove();box.querySelector('.tt-manual-cancel').addEventListener('click',close);const save=()=>{const cls=box.querySelector('#ttManualSubjectClass').value;const clean=box.querySelector('#ttManualSubjectName').value.trim();if(!cls){ttNotice('Select class','Please choose the class first.','error');return;}if(!clean){box.querySelector('#ttManualSubjectName').focus();ttNotice('Subject name required','Please enter a subject name.','error');return;}const d=read();if(d.subjects.some(x=>x.classKey===cls&&String(x.name).trim().toLowerCase()===clean.toLowerCase())){ttNotice('Subject already added','"'+clean+'" is already added to '+cls+'. Duplicate subject was not added.','info');return;}close();window.ttSubjectClassFilter=cls;addSubjectToData(d,cls,clean);write(d);ttNotice('Subject added',clean+' added to '+cls+'.','success');};box.querySelector('.tt-manual-save').addEventListener('click',save);box.querySelector('#ttManualSubjectName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save();}});setTimeout(()=>{const t=box.querySelector(preset?'#ttManualSubjectName':'#ttManualSubjectClass');if(t)t.focus();},60);};
@@ -20574,6 +20584,7 @@ html body #appScreen #tab-dash .quick-action-heading{ margin-bottom: 33px !impor
     document.body.style.overflow='';
     try{clearFeeSearch();}catch(e){}
     try{if(typeof renderStudentList==='function')renderStudentList();}catch(e){}
+    try{var dt=document.getElementById('tab-dropped-students');if(dt&&dt.classList.contains('active')&&typeof renderDroppedStudents==='function')renderDroppedStudents();}catch(e){}
     openId=null;
   };
   // Close when clicking the dark backdrop or pressing Escape.
@@ -24157,6 +24168,17 @@ try{renderReexamOverview();}catch(e){}
   },true);
 })();
 </script>
+<style id="toast-motion-v52">
+/* Toast appear / disappear. Older rules force `transform` and `opacity` with !important (which blocks animating them),
+   so the motion uses the independent `translate`, `scale` and `filter: opacity()` properties instead. */
+@keyframes v52ToastEnter{
+  0%{translate:0 -64px;filter:opacity(0)}
+  70%{translate:0 3px;filter:opacity(1)}
+  100%{translate:0 0;filter:opacity(1)}}
+@keyframes v52ToastExit{
+  0%{translate:0 0;filter:opacity(1)}
+  100%{translate:0 -64px;filter:opacity(0)}}
+</style>
 <style id="toast-small-radius">.toast,#globalActionToast.toast,body #globalActionToast.toast,body.dark-mode .toast{border-radius:999px !important;}</style>
 <style id="message-popup-small-radius">
 /* Message / warning / confirmation popups use a 6px corner radius. Form popups are intentionally left unchanged. */
@@ -27362,12 +27384,13 @@ body.dark-mode #bpsActionAnim .bps-aa-card{background:#111827;color:#e5e7eb;bord
 #tab-trash-bin .bps-trash-head h2{margin:0;font-size:1.45rem;font-weight:700;display:flex;align-items:center;gap:10px;color:var(--text-primary,#0f172a)}
 body.dark-mode #tab-trash-bin .bps-trash-head h2{color:#e5e7eb}
 #tab-trash-bin .bps-trash-head p{margin:4px 0 0;font-size:.85rem;color:var(--text-secondary,#64748b)}
-#tab-trash-bin .bps-trash-note{display:flex;align-items:center;gap:10px;margin:6px 0 18px;padding:11px 14px;border-radius:12px;background:rgba(234,179,8,.10);border:1px solid rgba(234,179,8,.35);font-size:.82rem;color:var(--text-secondary,#64748b)}
-#tab-trash-bin .bps-trash-note i{color:#ca8a04}
-#tab-trash-bin .bps-trash-list{display:flex;flex-direction:column;gap:10px}
-#tab-trash-bin .bps-trash-item{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--border,#e2e8f0);border-radius:14px;background:var(--card-bg,#fff);animation:bpsTrIn .3s ease both}
+#tab-trash-bin .bps-trash-note{display:flex;align-items:center;gap:10px;margin:6px 0 14px;padding:0;border-radius:0;background:none;border:0;box-shadow:none;font-size:.82rem;color:var(--text-secondary,#64748b)}
+#tab-trash-bin .bps-trash-note i{color:var(--text-secondary,#64748b)}
+#tab-trash-bin .bps-trash-list{display:flex;flex-direction:column;gap:0}
+#tab-trash-bin .bps-trash-item{display:flex;align-items:center;gap:14px;padding:14px 4px;border:0;border-bottom:1px solid var(--border,#e2e8f0);border-radius:0;background:transparent;box-shadow:none;animation:bpsTrIn .3s ease both}
+#tab-trash-bin .bps-trash-item:last-child{border-bottom:0}
 body.dark-mode #tab-trash-bin .bps-trash-item{background:#111827;border-color:#1f2937}
-#tab-trash-bin .bps-trash-ico{flex:0 0 42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(220,38,38,.10);color:#dc2626;font-size:1.05rem}
+#tab-trash-bin .bps-trash-ico{flex:0 0 34px;height:auto;border-radius:0;display:flex;align-items:center;justify-content:center;background:none;color:var(--text-secondary,#64748b);font-size:.95rem;font-weight:700}
 #tab-trash-bin .bps-trash-main{flex:1 1 auto;min-width:0}
 #tab-trash-bin .bps-trash-title{font-weight:700;font-size:.95rem;color:var(--text-primary,#0f172a);overflow-wrap:anywhere}
 body.dark-mode #tab-trash-bin .bps-trash-title{color:#e5e7eb}
@@ -27392,7 +27415,7 @@ body.dark-mode #tab-trash-bin .bps-trash-title{color:#e5e7eb}
 </style>
 <script id="bps-trash-bin-v1-js">
 (function(){
-  var TRASH_KEY='bps_trash_bin', TTL=24*60*60*1000, MAX_ENTRIES=200;
+  var TRASH_KEY='bps_trash_bin', TTL=30*24*60*60*1000, MAX_ENTRIES=200;
   var SKIP_KEY=/^(bps_trash_bin|bps_sessionData_|bps_gdrive|bps_license|bps_currentSession|bps_loginTimestamp|bps_loggedIn|bps_selected_role|bps_auth_user|bps_remember_login|bps_saved_login|bps_registered_email|bps_browser_session|bps_selected_session|bps_last|bps_exp_date_unknown|bps_protect_|bps_password|bps_mandatory_fields|bps_user_credentials|bps_username)/;
   var LABELS={bps_students:'Students',bps_teachers:'Staff Enrollment',bps_drivers:'Drivers',bps_expenses:'Expenses',bps_transactions:'Fee / Transactions',bps_class_fee_setup:'Class & Fee Setup',bps_fee_heads:'Fee Heads',bps_route_config:'Transport Routes',bps_transport_assignments:'Transport Students',bps_holidays:'Holidays',bps_attendance:'Attendance',bps_marks:'Marks',bps_results:'Results',bps_date_sheets:'Date Sheets',bps_seating_plans:'Seating Arrangement',bps_admit_cards:'Admit Cards',bps_exam_duty_arrangements:'Duty Arrangement',bps_exam_attendance_arrangements:'Exam Attendance',bps_dropped_students:'Dropped Students',bps_drop_records:'Drop Records',bps_leaving_certificates:'TC & Leaving Certificate',bps_school_details:'School Info',bps_subject_setup:'Subject / Timetable Setup',bps_reexam_issued:'Re-Exam',bps_reexam_eligible:'Re-Exam',bps_discounts:'Discounts',bps_pickup_records:'Transport Pickup',bps_progression:'Promotion',bps_exam_data:'Exam Data'};
   function label(k){return LABELS[k]||String(k).replace(/^bps_/,'').replace(/_/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();});}
@@ -27570,7 +27593,7 @@ body.dark-mode #tab-trash-bin .bps-trash-title{color:#e5e7eb}
   /* ---------- UI ---------- */
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function fmtTime(ts){try{return new Date(ts).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:true});}catch(e){return '';}}
-  function left(ts){var ms=Math.max(0,ts+TTL-Date.now()),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);return h>0?(h+'h '+m+'m left'):(m+'m left');}
+  function left(ts){var ms=Math.max(0,ts+TTL-Date.now()),d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000);return d>0?(d+'d '+h+'h left'):(h>0?(h+'h '+m+'m left'):(m+'m left'));}
   function updateBadge(list){
     var b=document.querySelector('.sidebar-btn[data-tab="trash-bin"] .bps-trash-count');if(!b)return;
     var n=(list||readTrash()).length;b.textContent=n>99?'99+':String(n);b.classList.toggle('has',n>0);
@@ -27579,15 +27602,14 @@ body.dark-mode #tab-trash-bin .bps-trash-title{color:#e5e7eb}
     var host=document.getElementById('bpsTrashList');if(!host)return;
     var list=purge();
     var emptyBtn=document.getElementById('bpsTrashEmptyBtn');if(emptyBtn)emptyBtn.disabled=!list.length;
-    if(!list.length){host.innerHTML='<div class="bps-trash-empty"><i class="fa-solid fa-recycle"></i>Trash is empty.<br><small>Anything you delete in the ERP will appear here for 24 hours.</small></div>';return;}
-    host.innerHTML=list.map(function(e){
+    if(!list.length){host.innerHTML='<div class="bps-trash-empty"><i class="fa-solid fa-recycle"></i>Trash is empty.<br><small>Anything you delete in the ERP will appear here for 30 days.</small></div>';return;}
+    host.innerHTML=list.map(function(e,i){
       var sub=e.names&&e.names.length?e.names.join(', '):(e.message||'');
-      return '<div class="bps-trash-item" data-id="'+esc(e.id)+'"><div class="bps-trash-ico"><i class="fa-solid fa-recycle"></i></div>'+
+      return '<div class="bps-trash-item" data-id="'+esc(e.id)+'"><div class="bps-trash-ico">'+(i+1)+'</div>'+
         '<div class="bps-trash-main"><div class="bps-trash-title">'+esc(e.title)+'</div>'+(sub?'<div class="bps-trash-sub">'+esc(sub)+'</div>':'')+
         '<div class="bps-trash-meta">'+e.modules.map(function(m){return '<span class="bps-trash-chip">'+esc(m)+'</span>';}).join('')+
         '<span class="bps-trash-chip">Deleted '+esc(fmtTime(e.ts))+'</span><span class="bps-trash-chip left"><i class="fa-regular fa-clock"></i> '+esc(left(e.ts))+'</span></div></div>'+
-        '<div class="bps-trash-actions"><button type="button" class="bps-trash-btn restore" onclick="bpsTrashRestore(\''+esc(e.id)+'\')"><i class="fa-solid fa-rotate-left"></i> Restore</button>'+
-        '<button type="button" class="bps-trash-btn forever" onclick="bpsTrashDeleteForever(\''+esc(e.id)+'\')"><i class="fa-solid fa-trash"></i> Delete Forever</button></div></div>';
+        '<div class="bps-trash-actions"><span class="bps-more-wrap" style="display:inline-flex;align-items:center;">'+(typeof bpsActionMenu==='function'?bpsActionMenu([{icon:'fa-solid fa-rotate-left',label:'Restore',call:"bpsTrashRestore(\''+esc(e.id)+'\')"},{icon:'fa-solid fa-trash',label:'Delete Forever',cls:'bps-mi-del',call:"bpsTrashDeleteForever(\''+esc(e.id)+'\')"}]):'')+'</span></div></div>';
     }).join('');
   }
   function animateOut(id,done){
@@ -32103,14 +32125,14 @@ html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm .confirm-btns .btn-
 html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm .confirm-btns .btn-gray,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .tt-notice-card .btn:not(.btn-primary),html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-actions .bps-dialog-cancel,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-no{background:#eef1f5 !important;border:1px solid #e3e8f0 !important;color:#1f2937 !important;box-shadow:none !important;}
 html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .modal-confirm .confirm-btns,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .bps-dialog-actions,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #bpsUnsavedConfirmOverlay#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-actions,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) .success-popup-actions{gap:12px !important;margin:0 !important;}
 /* v3f: Password Required popups = same look; Verify button shows an in-button spinner */
-html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal .modal-content,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttAdminPasswordModal .tt-notice-card{height:auto !important;min-height:250px !important;max-height:none !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;width:min(400px,100%) !important;max-width:400px !important;padding:26px 24px 28px !important;background:linear-gradient(180deg,#ffffff 0%,#fbfcfe 100%) !important;border:1px solid #e3e8f0 !important;border-radius:20px !important;box-shadow:0 22px 60px rgba(15,23,42,.18) !important;overflow:visible !important;box-sizing:border-box !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal .modal-content,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttAdminPasswordModal .tt-notice-card{height:auto !important;min-height:276px !important;max-height:none !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;width:min(400px,100%) !important;max-width:400px !important;padding:26px 24px 28px !important;background:linear-gradient(180deg,#ffffff 0%,#fbfcfe 100%) !important;border:1px solid #e3e8f0 !important;border-radius:20px !important;box-shadow:0 22px 60px rgba(15,23,42,.18) !important;overflow:visible !important;box-sizing:border-box !important;}
 html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal .password-shield{width:52px !important;height:52px !important;font-size:28px !important;margin:0 auto 18px !important;color:#dc5555 !important;background:transparent !important;border-radius:50% !important;position:relative !important;display:flex !important;align-items:center !important;justify-content:center !important;animation:none !important;box-shadow:none !important;}
 html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal .password-shield:before{display:block !important;content:"" !important;position:absolute !important;inset:-8px !important;border:2px solid #dc5555 !important;border-radius:50% !important;opacity:.55;animation:bpsConfirmRing 2s ease-out infinite !important;}
 html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal .modal-header{padding:0 !important;margin:0 !important;border:0 !important;background:transparent !important;min-height:0 !important;height:auto !important;width:100% !important;justify-content:center !important;}
 html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal .modal-header h3{font-size:22px !important;font-weight:800 !important;color:#1f2937 !important;line-height:1.2 !important;margin:0 0 12px !important;text-align:center !important;}
 html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal .modal-content > div:not(.modal-header):not(.password-shield){width:100% !important;padding:0 !important;}
-html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal #passwordModalMessage{display:none !important;}
-html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttAdminPasswordModal .tt-notice-message:empty{display:none !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal #passwordModalMessage{display:block !important;width:100% !important;margin:0 0 14px !important;padding:0 2px !important;text-align:center !important;font-size:14px !important;line-height:1.3 !important;color:#4b5563 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;}
+html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttAdminPasswordModal .tt-notice-message{display:block !important;margin:0 0 14px !important;font-size:14px !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;-webkit-line-clamp:unset !important;}
 html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal input,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttAdminPasswordModal .tt-admin-password-input{width:100% !important;box-sizing:border-box !important;height:46px !important;margin:0 0 18px !important;padding:0 14px !important;border:1px solid #c6d4ea !important;border-radius:12px !important;background:#f7faff !important;font-size:15px !important;}
 html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal .modal-footer{display:flex !important;justify-content:center !important;gap:12px !important;margin:0 !important;padding:0 !important;border:0 !important;background:transparent !important;}
 html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #passwordModal .modal-footer .btn,html body:not(#_a#_b#_c#_d#_e#_f#_g#_h#_i#_j) #ttAdminPasswordModal .tt-notice-card .btn{min-width:150px !important;height:46px !important;border-radius:12px !important;font-size:16px !important;font-weight:700 !important;}
