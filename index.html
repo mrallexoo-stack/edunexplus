@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
+<!-- First-paint guard: keep the page hidden until the whole document and its styles are ready, so a half-styled (zoomed / cut-off) login screen is never shown on mobile. -->
+<style id="erp-first-paint-guard">html.erp-loading{background:#f5f9ff}html.erp-loading body{opacity:0!important}body{transition:opacity .25s ease}</style>
+<script>
+(function(){var h=document.documentElement,d=false;h.classList.add('erp-loading');
+function go(){if(d)return;d=true;requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.remove('erp-loading');});});}
+window.addEventListener('load',go);setTimeout(go,3000);})();
+</script>
 <!-- Main storage = one JSON file on Google Drive (loaded before the ERP starts). localStorage keeps only login session / theme / small UI settings. -->
 <script id="erp-drive-store">
 /* =====================================================================================================
@@ -185,9 +192,9 @@
 
   /* ------------------------------------------------------------------ Google sign-in (token) */
   var tok = null, tokExp = 0;
-  try { var kp = JSON.parse(sessionStorage.getItem(K_TOK) || 'null'); if (kp && kp.e > Date.now()) { tok = kp.t; tokExp = kp.e; } } catch (e) {}
+  try { var kp = JSON.parse(realLS.getItem(K_TOK) || 'null'); if (kp && kp.e > Date.now()) { tok = kp.t; tokExp = kp.e; } } catch (e) {}
   function tokOk() { return !!tok && Date.now() < tokExp; }
-  function clearTok() { tok = null; tokExp = 0; try { sessionStorage.removeItem(K_TOK); } catch (e) {} }
+  function clearTok() { tok = null; tokExp = 0; try { realLS.removeItem(K_TOK); } catch (e) {} }
   function loadGis() {
     return new Promise(function (res, rej) {
       if (W.google && W.google.accounts && W.google.accounts.oauth2) return res();
@@ -209,7 +216,7 @@
           callback: function (r) {
             if (r.error) return rej(new Error(r.error_description || r.error));
             tok = r.access_token; tokExp = Date.now() + ((r.expires_in || 3600) - 90) * 1000;
-            try { sessionStorage.setItem(K_TOK, JSON.stringify({ t: tok, e: tokExp })); } catch (x) {}
+            try { realLS.setItem(K_TOK, JSON.stringify({ t: tok, e: tokExp })); } catch (x) {}
             res(tok);
           },
           error_callback: function (e) { rej(new Error((e && e.type) || 'popup_error')); }
@@ -510,8 +517,22 @@
   if (LOCAL_TEST) { console.info('EduNex ERP: टेस्ट मोड चालू (file://) - Google Drive बंद, डेटा सिर्फ़ इस ब्राउज़र में।'); }
   else if (tokOk()) { try { bootLoad(); } catch (e) { console.error('Drive load failed:', e); showGate('error', e); } }
   else { /* no Google popup on opening: show the login screen first, connect on Login / Sign up */
+    var wasLoggedIn = false;
+    try { wasLoggedIn = realLS.getItem('bps_loggedIn') === 'true' && realLS.getItem('bps_currentSession') === 'active' && !!getState().connected; } catch (e) {}
     try { realLS.removeItem('bps_loggedIn'); } catch (e) {}
     loadGis().catch(function () {});
+    /* App was reopened (e.g. from Recent apps) after the 1-hour Google token ran out: renew it silently,
+       and if that works put the ERP login back and reload straight into the app. No popup is shown. */
+    if (wasLoggedIn && navigator.onLine !== false) {
+      var silentDone = false;
+      var silentGiveUp = setTimeout(function () { silentDone = true; }, 10000);
+      requestToken('none').then(function () {
+        clearTimeout(silentGiveUp);
+        if (silentDone) return;
+        try { realLS.setItem('bps_loggedIn', 'true'); } catch (e) {}
+        location.reload();
+      }).catch(function () { clearTimeout(silentGiveUp); });
+    }
   }
 
   var wired = false;
@@ -6313,6 +6334,7 @@ function loadSessionData(session) {
 function updateLoginTimestamp() { localStorage.setItem(LOGIN_TIMESTAMP_KEY, Date.now().toString()); }
 
 function checkAutoLogout() {
+    if (document.hidden) return; /* app in background: never auto-logout */
     const lastActive = localStorage.getItem(LOGIN_TIMESTAMP_KEY);
     if (!lastActive) return;
     const elapsed = Date.now() - parseInt(lastActive);
@@ -6338,6 +6360,16 @@ function checkAutoLogout() {
     }, true);
 });
 setInterval(checkAutoLogout, 30000);
+/* Going to the background or coming back counts as activity, so returning from Recent apps never logs out. */
+document.addEventListener('visibilitychange', () => {
+    if (localStorage.getItem(LOGGED_IN_KEY) === 'true') { updateLoginTimestamp(); }
+});
+window.addEventListener('pagehide', () => {
+    if (localStorage.getItem(LOGGED_IN_KEY) === 'true') { updateLoginTimestamp(); }
+});
+window.addEventListener('pageshow', () => {
+    if (localStorage.getItem(LOGGED_IN_KEY) === 'true') { updateLoginTimestamp(); }
+});
 
 // =====================================================================
 // DEFAULT ROUTES & FEES
@@ -6645,8 +6677,9 @@ function restoreAuthenticatedAppAfterRefresh() {
     try {
         if (localStorage.getItem(LOGGED_IN_KEY) !== 'true' || localStorage.getItem(SESSION_KEY) !== 'active') return false;
         // Browser/tab was closed and reopened: the sign-in marker lives only in sessionStorage, so ask for login again.
-        let browserSessionAlive = false;
-        try { browserSessionAlive = sessionStorage.getItem('bps_browser_session') === '1'; } catch (e) {}
+        /* Login is kept until the user presses Logout (the old sessionStorage check logged people out when
+           the app was swiped away / killed by the phone and reopened from Recent apps). */
+        const browserSessionAlive = true;
         if (!browserSessionAlive) {
             localStorage.removeItem(SESSION_KEY);
             localStorage.removeItem(LOGGED_IN_KEY);
@@ -6656,7 +6689,7 @@ function restoreAuthenticatedAppAfterRefresh() {
             return false;
         }
         const lastActive = parseInt(localStorage.getItem(LOGIN_TIMESTAMP_KEY) || '0', 10);
-        if (!lastActive || (Date.now() - lastActive) >= AUTO_LOGOUT_TIMEOUT) {
+        if (false) { /* time spent in the background / app closed is no longer counted as idle time */
             localStorage.removeItem(SESSION_KEY);
             localStorage.removeItem(LOGGED_IN_KEY);
             localStorage.removeItem(LOGIN_TIMESTAMP_KEY);
@@ -32194,6 +32227,22 @@ html body #tab-fees.fee-popup-open.fee-popup-open #discountInputRow #feeDiscount
 html body #tab-fees.fee-popup-open.fee-popup-open.fee-popup-closing{animation:globalModalFadeOut .2s ease-in forwards !important;pointer-events:none !important;}
 html body #tab-fees.fee-popup-open.fee-popup-open.fee-popup-closing .fee-popup-card{animation:globalModalSlideDown .2s ease-in forwards !important;}
 </style>
+<style id="fee-popup-mobile-overlap-fix">
+/* Mobile / tablet: Fee Deposit popup stacks vertically and scrolls; nothing may shrink or overlap */
+@media (max-width:900px){
+html body #tab-fees.fee-popup-open.fee-popup-open.fee-popup-open .fee-popup-card > .fee-counter-layout{display:flex !important;flex-direction:column !important;grid-template-rows:none !important;align-items:stretch !important;gap:16px !important;flex:1 1 auto !important;min-height:0 !important;overflow-y:auto !important;overflow-x:hidden !important;-webkit-overflow-scrolling:touch;}
+html body #tab-fees.fee-popup-open.fee-popup-open.fee-popup-open .fee-counter-layout > div{display:flex !important;flex-direction:column !important;flex:0 0 auto !important;min-height:auto !important;height:auto !important;overflow:visible !important;gap:14px !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open.fee-popup-open .fee-counter-layout > div > .glass-card{flex:0 0 auto !important;min-height:auto !important;height:auto !important;overflow:visible !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open.fee-popup-open .fee-counter-layout .fee-collection-card{height:auto !important;min-height:auto !important;overflow:visible !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open.fee-popup-open #feeProfileContent{min-height:auto !important;overflow:visible !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open.fee-popup-open #feeProfileContent > *,
+html body #tab-fees.fee-popup-open.fee-popup-open.fee-popup-open .fee-collection-card > *{flex-shrink:0 !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open.fee-popup-open .fee-collection-card > div[style*="flex-wrap"]{flex:0 0 auto !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open.fee-popup-open .fee-collection-card .fee-option-line{min-height:34px;position:static !important;}
+html body #tab-fees.fee-popup-open.fee-popup-open.fee-popup-open #depositFeeBtn{margin-top:14px !important;flex:0 0 auto !important;}
+}
+</style>
+
 <script id="fee-popup-close-animation-v1">
 (function(){
   var orig=window.closeFeeStudentPopup, closing=false;
