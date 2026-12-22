@@ -210,6 +210,7 @@ window.addEventListener('load',go);setTimeout(go,3000);})();
       if (LOCAL_TEST) return res('local-test');
       if (location.protocol === 'file:') return rej(new Error('For Google login, the ERP must be opened from a web address (https).'));
       loadGis().then(function () {
+        try { if (prompt !== 'none' && realLS.getItem('bps_gd_pick')) prompt = 'select_account'; } catch (x) {}
         var hint = prompt === 'select_account' ? undefined : (getState().email || undefined);
         var c = W.google.accounts.oauth2.initTokenClient({
           client_id: clientId(), scope: SCOPE, login_hint: hint,
@@ -217,6 +218,7 @@ window.addEventListener('load',go);setTimeout(go,3000);})();
             if (r.error) return rej(new Error(r.error_description || r.error));
             tok = r.access_token; tokExp = Date.now() + ((r.expires_in || 3600) - 90) * 1000;
             try { realLS.setItem(K_TOK, JSON.stringify({ t: tok, e: tokExp })); } catch (x) {}
+            try { realLS.removeItem('bps_gd_pick'); } catch (x) {}
             res(tok);
           },
           error_callback: function (e) { rej(new Error((e && e.type) || 'popup_error')); }
@@ -397,9 +399,24 @@ window.addEventListener('load',go);setTimeout(go,3000);})();
       return { master: m, files: (m ? [m] : []).concat(legacyFiles(files)) };
     });
   }
+  function xhrPatch(url, body) {
+    return getToken().then(function (t) {
+      return new Promise(function (ok, no) {
+        var x = new XMLHttpRequest(); x.open('PATCH', url);
+        x.setRequestHeader('Authorization', 'Bearer ' + t); x.setRequestHeader('Content-Type', 'application/json');
+        x.upload.onprogress = function (e) { if (e.lengthComputable && W.__erpUpProgress) W.__erpUpProgress(e.loaded / e.total); };
+        x.onerror = function () { no(new TypeError('Failed to fetch')); };
+        x.onload = function () {
+          if (x.status === 401) { clearTok(); return no(authErr()); }
+          if (x.status < 200 || x.status >= 300) { var e = new Error('Drive error ' + x.status + ': ' + x.responseText.slice(0, 150)); e.status = x.status; return no(e); }
+          try { ok(JSON.parse(x.responseText)); } catch (e) { no(e); }
+        };
+        x.send(body);
+      });
+    });
+  }
   function upload(records) {
-    return dapi(UPLOAD + '/' + fileId + '?uploadType=media&fields=id,version,modifiedTime', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: payloadOf(records) })
-      .then(function (r) { return r.json(); })
+    return xhrPatch(UPLOAD + '/' + fileId + '?uploadType=media&fields=id,version,modifiedTime', payloadOf(records))
       .catch(function (e) {
         if (e && e.status === 404) { /* the file was deleted from Drive: create it again */
           var mp = multipart(getState().folderId, payloadOf(records));
@@ -551,7 +568,17 @@ window.addEventListener('load',go);setTimeout(go,3000);})();
   }
 
   /* ------------------------------------------------------------------ public API (used by Settings / signup / logout) */
+  function unlink() {
+    return (loaded && !LOCAL_TEST ? flush() : Promise.resolve(true)).then(function (saved) {
+      if (!saved || (!LOCAL_TEST && (dirty || saving))) throw new Error('Pending changes Drive में save नहीं हुए। पहले Reconnect करके save होने दें।');
+      clearTimeout(timer); clearTimeout(retryT); locked = true; clearTok();
+      [K_ST, K_LC, 'bps_registered_email', 'bps_trash_bin', 'bps_loggedIn', 'bps_currentSession', 'bps_saved_login_username', 'bps_saved_login_password', 'bps_remember_login']
+        .forEach(function (k) { try { realLS.removeItem(k); } catch (e) {} });
+      try { realLS.setItem('bps_gd_pick', '1'); } catch (e) {}
+    });
+  }
   W.erpDrive = {
+    unlink: unlink,
     isLoaded: function () { return loaded; }, load: function () { if (!loaded) bootLoad(); },
     /* look for the ERP data file in this Google Drive WITHOUT creating anything */
     probe: function () {
@@ -3427,6 +3454,15 @@ html body .tt-setup-modal .tt-setup-modal-card,
 .sidebar-btn .dashboard-custom-icon svg rect{fill:none;stroke:currentColor;stroke-width:2.15;stroke-linejoin:round;}
 </style>
 
+<style id="dp-dots-menu">
+#tab-download-print .dp-more{width:40px;height:40px;flex:0 0 40px;border:0;border-radius:50%;background:transparent;color:var(--text-primary);font-size:24px;line-height:1;cursor:pointer;}
+#tab-download-print .dp-more:hover{background:var(--sidebar-hover);}
+#dpMenu{position:fixed;z-index:100000;min-width:170px;padding:6px;background:var(--surface,#fff);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.18);}
+#dpMenu button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;background:transparent;color:var(--text-primary);font:inherit;text-align:left;cursor:pointer;border-radius:6px;}
+#dpMenu button:hover{background:var(--sidebar-hover);}
+.tc-manual input.tc-input{width:100%!important;height:16px!important;min-height:0!important;margin:0!important;padding:0 3px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#eef4ff!important;color:#0f172a!important;font:9.75px Arial,sans-serif!important;box-sizing:border-box!important;}
+.tc-manual input.tc-input:focus{background:#dbeafe!important;outline:1px solid #3730a3!important;}
+</style>
 <style id="download-print-row-layout">
 #tab-download-print>.glass-card:first-of-type{padding-bottom:14px!important;}
 #tab-download-print>.glass-card:first-of-type .page-header{margin-bottom:0!important;}
@@ -5125,11 +5161,11 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                     </div>
                 </div>
                 <div id="downloadPrintCatalog" class="glass-card" style="padding:8px 20px;">
-                    <div class="download-print-row"><span class="download-print-serial">01</span><div class="download-print-info"><i class="fa-solid fa-file-signature"></i><div><h3>Admission Form</h3><p>New student admission</p></div></div><button class="btn btn-primary download-print-action" onclick="downloadPrintBlankForm('admission')"><i class="fa-solid fa-print"></i> Print</button></div>
-                    <div class="download-print-row"><span class="download-print-serial">02</span><div class="download-print-info"><i class="fa-solid fa-file-circle-check"></i><div><h3>Leaving Transfer Certificate</h3><p>Blank school leaving certificate</p></div></div><button class="btn btn-primary download-print-action" onclick="downloadPrintBlankForm('lc')"><i class="fa-solid fa-print"></i> Print</button></div>
-                    <div class="download-print-row"><span class="download-print-serial">03</span><div class="download-print-info"><i class="fa-solid fa-file-pen"></i><div><h3>Re-Exam Form</h3><p>Student application for re-examination / missed paper</p></div></div><button class="btn btn-primary download-print-action" onclick="downloadPrintBlankForm('re-exam')"><i class="fa-solid fa-print"></i> Print</button></div>
-                    <div class="download-print-row"><span class="download-print-serial">04</span><div class="download-print-info"><i class="fa-solid fa-receipt"></i><div><h3>Print Subject Marks Receipt</h3><p>Class-wise marks sheet, 2 lists on one A4 page (large classes continue in the right list)</p></div></div><button class="btn btn-primary download-print-action" onclick="openMarksReceiptModal()"><i class="fa-solid fa-print"></i> Print</button></div>
-                    <div class="download-print-row"><span class="download-print-serial">05</span><div class="download-print-info"><i class="fa-solid fa-table-list"></i><div><h3>Print Class Marks Form</h3><p>Whole class on one sheet: all subjects, total, obtained marks and rank</p></div></div><button class="btn btn-primary download-print-action" onclick="openClassMarksFormModal()"><i class="fa-solid fa-print"></i> Print</button></div>
+                    <div class="download-print-row"><span class="download-print-serial">01</span><div class="download-print-info"><i class="fa-solid fa-file-signature"></i><div><h3>Admission Form</h3><p>New student admission</p></div></div><button type="button" class="dp-more" aria-label="Options" aria-haspopup="menu" data-print="downloadPrintBlankForm('admission')" onclick="dpMenu(event,this)">&#8942;</button></div>
+                    <div class="download-print-row"><span class="download-print-serial">02</span><div class="download-print-info"><i class="fa-solid fa-file-circle-check"></i><div><h3>Leaving Transfer Certificate</h3><p>Blank school leaving certificate</p></div></div><button type="button" class="dp-more" aria-label="Options" aria-haspopup="menu" data-manual="1" data-print="downloadPrintBlankForm('lc')" onclick="dpMenu(event,this)">&#8942;</button></div>
+                    <div class="download-print-row"><span class="download-print-serial">03</span><div class="download-print-info"><i class="fa-solid fa-file-pen"></i><div><h3>Re-Exam Form</h3><p>Student application for re-examination / missed paper</p></div></div><button type="button" class="dp-more" aria-label="Options" aria-haspopup="menu" data-print="downloadPrintBlankForm('re-exam')" onclick="dpMenu(event,this)">&#8942;</button></div>
+                    <div class="download-print-row"><span class="download-print-serial">04</span><div class="download-print-info"><i class="fa-solid fa-receipt"></i><div><h3>Print Subject Marks Receipt</h3><p>Class-wise marks sheet, 2 lists on one A4 page (large classes continue in the right list)</p></div></div><button type="button" class="dp-more" aria-label="Options" aria-haspopup="menu" data-print="openMarksReceiptModal()" onclick="dpMenu(event,this)">&#8942;</button></div>
+                    <div class="download-print-row"><span class="download-print-serial">05</span><div class="download-print-info"><i class="fa-solid fa-table-list"></i><div><h3>Print Class Marks Form</h3><p>Whole class on one sheet: all subjects, total, obtained marks and rank</p></div></div><button type="button" class="dp-more" aria-label="Options" aria-haspopup="menu" data-print="openClassMarksFormModal()" onclick="dpMenu(event,this)">&#8942;</button></div>
                 </div>
             </div>
 
@@ -5320,17 +5356,19 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
                             <h3>Google Drive Storage</h3>
                             <p style="font-size:0.78rem;color:var(--text-secondary);margin:0 0 12px;">Google Drive is the main storage of this ERP. All data is kept in one file (EduNex_ERP_Data.json) in the "EduNex Backup" folder of your Google Drive and is updated in place after every change. The ERP can only see the files it created. On any other device, sign in with the same Google account to get the same data.</p>
                             <div class="ei-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 0;padding:0;"><div style="flex:1 1 260px;min-width:0;"><div style="font-size:0.85rem;font-weight:700;color:var(--text-primary,inherit);">Google Account</div><div id="gdAccount" style="font-size:0.74rem;color:var(--text-secondary);margin-top:3px;min-width:0;overflow-wrap:anywhere;">Not connected</div></div><div class="btn-group-sm" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
-                                <button type="button" class="btn btn-primary" id="gdConnectBtn" onclick="gdConnect()"><i class="fa-brands fa-google"></i> Connect Google Drive</button>
-                                <button type="button" class="btn btn-secondary" id="gdReconnectBtn" onclick="gdReconnect()" style="display:none;"><i class="fa-solid fa-rotate"></i> Reconnect</button>
+                                <details class="ei-menu"><summary aria-label="Google account options"><i class="fa-solid fa-ellipsis-vertical"></i></summary><div class="ei-menu-list">
+<button type="button" id="gdConnectBtn" onclick="gdConnect()" style="display:none;"><i class="fa-brands fa-google"></i> Connect Google Drive</button>
+<button type="button" id="gdReconnectBtn" onclick="gdReconnect()"><i class="fa-solid fa-rotate"></i> Reconnect</button>
+<button type="button" onclick="gdUnlink()"><i class="fa-solid fa-link-slash"></i> Unlink Account</button>
+</div></details>
                             </div></div>
                             <p id="gdStatus" style="font-size:0.78rem;color:var(--text-secondary);margin:12px 0 0;">Not connected.</p>
                             <div id="gdBackupList" style="margin-top:10px;"></div>
                         </div>
                         <div class="settings-section" id="settingsExportImportSection">
                             <h3>Export &amp; Import Data</h3>
-                            <div class="ei-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 40px;padding:0;"><div style="flex:1 1 260px;min-width:0;"><div style="font-size:0.85rem;font-weight:700;color:var(--text-primary,inherit);">Export your ERP records to a JSON backup</div><div style="font-size:0.74rem;color:var(--text-secondary);margin-top:3px;">Download all saved ERP data and settings as one file, safe to keep.</div></div><button type="button" class="btn btn-secondary" onclick="confirmExportErpDataJSON()"><i class="fa-solid fa-file-export"></i> Export JSON</button></div>
-                            <div class="ei-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 26px;padding:0;"><div style="flex:1 1 260px;min-width:0;"><div style="font-size:0.85rem;font-weight:700;color:var(--text-primary,inherit);">Restore records from a previously exported JSON file</div><div style="font-size:0.74rem;color:var(--text-secondary);margin-top:3px;">Pick a backup file to bring your saved data back into this browser.</div></div><button type="button" class="btn btn-secondary" onclick="document.getElementById('erpJsonImportFile').click()"><i class="fa-solid fa-file-import"></i> Import JSON</button></div>
-                            <input type="file" id="erpJsonImportFile" accept=".json,application/json" style="display:none;" onchange="importErpDataJSON(event)">
+                            <div class="ei-row"><div style="min-width:0;font-size:0.85rem;font-weight:700;">Import, Export &amp; Excel download</div><details class="ei-menu"><summary aria-label="Export and Import options"><i class="fa-solid fa-ellipsis-vertical"></i></summary><div class="ei-menu-list"><button type="button" onclick="document.getElementById('erpJsonImportFile').click()"><i class="fa-solid fa-file-import"></i> Import Data</button><button type="button" onclick="confirmExportErpDataJSON()"><i class="fa-solid fa-file-export"></i> Export Data</button><button type="button" onclick="confirmExportErpExcel()"><i class="fa-solid fa-file-excel"></i> Export Excel</button></div></details></div>
+<input type="file" id="erpJsonImportFile" accept=".json,application/json" style="display:none;" onchange="importErpDataJSON(event)">
                             <p style="font-size:0.72rem;color:var(--text-muted);margin:12px 0 0;">JSON backup includes saved ERP data and settings, but excludes login credentials. Importing replaces matching saved data in this browser.</p>
                         </div>
                         <div class="settings-section" id="securityManageSection">
@@ -6138,6 +6176,22 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
 // =====================================================================
 /* ===== Data cache: parsed data is kept in memory. Callers always get their own copy, so unsaved edits never leak into the cache. ===== */
 const dbCache = new Map();
+const erpCollator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
+/* लंबी टेबल: पहले 100 rows, बाकी scroll करने पर */
+function erpRows(tbody, rows) {
+    if (tbody.__io) tbody.__io.disconnect();
+    let n = 100;
+    tbody.innerHTML = rows.slice(0, n).join('');
+    if (rows.length <= n) return;
+    if (!window.IntersectionObserver) { tbody.innerHTML = rows.join(''); return; }
+    const io = tbody.__io = new IntersectionObserver(es => {
+        if (!es.some(e => e.isIntersecting)) return;
+        io.disconnect();
+        tbody.insertAdjacentHTML('beforeend', rows.slice(n, n += 100).join(''));
+        if (n < rows.length) io.observe(tbody.lastElementChild);
+    }, { rootMargin: '600px' });
+    io.observe(tbody.lastElementChild);
+}
 function dbCopy(v) {
     if (v === null || typeof v !== 'object') return v;
     if (Array.isArray(v)) { const n = v.length, a = new Array(n); for (let i = 0; i < n; i++) a[i] = dbCopy(v[i]); return a; }
@@ -6147,10 +6201,16 @@ const DB = {
     // People lists (students, teachers/staff, drivers) are always returned in A→Z name order,
     // so every table, list and dropdown built from them shows names alphabetically.
     getSortedByName(key) {
-        const list = this.get(key, []);
-        if (!Array.isArray(list)) return list;
+        let hit = dbCache.get(key);
+        const raw = localStorage.getItem(key);
+        if (!hit || hit.raw !== raw) { this.get(key, []); hit = dbCache.get(key); }
+        const list = hit ? hit.value : [];
+        if (!Array.isArray(list)) return dbCopy(list);
         const nameOf = x => String((x && (x.name || x.studentName || x.fullName || x.teacherName)) || '').trim();
-        return list.sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'en', { sensitivity: 'base', numeric: true }) || String(a && a.id || '').localeCompare(String(b && b.id || ''), 'en', { numeric: true }));
+        const cmp = (a, b) => erpCollator.compare(nameOf(a), nameOf(b)) || erpCollator.compare(String(a && a.id || ''), String(b && b.id || ''));
+        if (!hit) return [];
+        if (!hit.sorted) hit.sorted = hit.value.slice().sort(cmp);
+        return dbCopy(hit.sorted);
     },
     get(key, defaultVal) {
         try {
@@ -6425,7 +6485,8 @@ function showLoading(message) {
 function hideLoading() {
     const overlay = document.getElementById('loadingOverlay');
     if (!overlay) return;
-    overlay.classList.remove('active', 'over-login');
+    overlay.classList.remove('active', 'over-login', 'in-content');
+    ['top','left','width','height'].forEach(k => overlay.style.removeProperty(k));
     if (window.__etpRaf) { cancelAnimationFrame(window.__etpRaf); window.__etpRaf = 0; }
     overlay.querySelectorAll('.erp-transfer-progress').forEach(el => el.remove());
     const label = overlay.querySelector('.loading-text');
@@ -7958,7 +8019,8 @@ function initSidebarNavigation() {
             if (tab) {
                 sidebarBtns.forEach(b => b.classList.remove('active'));
                 this.classList.add('active');
-                switchTab(tab);
+                window.__erpFromSidebar = true;
+                try { switchTab(tab); } finally { window.__erpFromSidebar = false; }
             }
         });
     });
@@ -8007,6 +8069,8 @@ function switchTab(tabId) {
     document.querySelectorAll('.sidebar-btn').forEach(el => el.classList.remove('active'));
     const activeBtn = document.querySelector(`.sidebar-btn[data-tab="${tabId}"]`);
     if (activeBtn) activeBtn.classList.add('active');
+    const job = window.__erpTabJob = (window.__erpTabJob || 0) + 1;
+    const render = () => {
     if (tabId === 'dash') { renderDashboard(); updateWarningMessages(); }
     if (tabId === 'students') { renderStudentList(); }
     if (tabId === 'student-personal') { renderPersonalStudentList(); }
@@ -8035,6 +8099,16 @@ function switchTab(tabId) {
     if (tabId === 'exam-monthly' || tabId === 'exam-semi' || tabId === 'exam-annual') { renderDateSheets(tabId.replace('exam-','')); renderSeatingPlans(tabId.replace('exam-','')); renderMarks(tabId.replace('exam-','')); renderResults(tabId.replace('exam-','')); renderAdmitCards(tabId.replace('exam-','')); }
     if (tabId === 're-exam') { renderReexamPage(); }
     if (tabId === 'exam-overview') { ['monthly','semi','annual'].forEach(t => { renderSeatingPlans(t, t+'OverviewSeatingList'); renderAttendanceArrangement(t); }); }
+    };
+    const heavy = /^(dash|students|student-personal|student-progression|fees|finance|history|student-attendance|transport-student|leaving-certificate|re-exam|exam-.*)$/.test(tabId);
+    const raw = localStorage.getItem('bps_students');
+    if (window.__erpFromSidebar && heavy && raw && raw.length > 200000) {
+        showLoading('Data load हो रहा है...');
+        requestAnimationFrame(() => setTimeout(() => {
+            if (job !== window.__erpTabJob) return;
+            try { render(); } finally { hideLoading(); }
+        }, 30));
+    } else { hideLoading(); render(); }
 }
 // Back navigation: mouse side-back button and Alt+Left move to the previous ERP tab.
 function navigateERPBack() {
@@ -8518,12 +8592,8 @@ function renderDashboardTrackers() {
 // Keep student-facing lists in A-Z order by student name without changing
 // the underlying saved order or any student records.
 function sortStudentsAlphabetically(students) {
-    return [...(students || [])].sort((a, b) =>
-        String(a?.name || a?.studentName || '').trim().localeCompare(
-            String(b?.name || b?.studentName || '').trim(), 'en',
-            { sensitivity: 'base', numeric: true }
-        )
-    );
+    const nameOf = x => String(x?.name || x?.studentName || '').trim();
+    return [...(students || [])].sort((a, b) => erpCollator.compare(nameOf(a), nameOf(b)));
 }
 function bpsLoadFeePhoto(src) {
     return new Promise(resolve => {
@@ -9002,11 +9072,11 @@ function renderStudentList() {
     if (className && !searchQuery) students = students.filter(s => s.class === className); // searching looks through ALL classes
     if (searchQuery) { const q = searchQuery.toLowerCase(); students = students.filter(s => String(s.id || '').toLowerCase().includes(q) || String(s.name || '').toLowerCase().includes(q)); }
     students = sortStudentsAlphabetically(students);
-    if (students.length === 0) { placeholder.style.display = 'block'; wrapper.classList.add('hidden'); document.getElementById('classTotalDue').innerText = '₹0'; document.getElementById('classTotalPaid').innerText = '₹0'; return; }
+    if (students.length === 0) { erpRows(tbody, []); placeholder.style.display = 'block'; wrapper.classList.add('hidden'); document.getElementById('classTotalDue').innerText = '₹0'; document.getElementById('classTotalPaid').innerText = '₹0'; return; }
     placeholder.style.display = 'none'; wrapper.classList.remove('hidden');
     tbody.classList.remove('table-fade-in');
     let totalDue = 0, totalPaid = 0;
-    tbody.innerHTML = students.map((s, idx) => {
+    erpRows(tbody, students.map((s, idx) => {
         const totalFee = s.schoolFee + s.transportFee + s.examFee + s.regFee;
         const paidFee = s.paidSchool + s.paidTransport + s.paidExam + s.paidReg;
         const currentDue = totalFee - paidFee;
@@ -9024,7 +9094,7 @@ function renderStudentList() {
         const escapeCell = value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/\'/g, '&#39;');
         const fatherName = s.father || s.fatherName || s.guardianName || '';
         return `<tr data-open-fee="${String(s.id).replace(/&/g,'&amp;').replace(/\"/g,'&quot;')}" onclick="if(!event.target.closest('button,a,input,select,textarea'))showStudentFeeDetail(this.dataset.openFee)"><td style="text-align:center;font-weight:600;">${idx + 1}</td><td><div style="font-weight:600;">${escapeCell(s.name || s.studentName || '-')}</div><div style="font-size:0.75rem;color:var(--text-secondary);margin-top:2px;">Father: ${escapeCell(fatherName || '-')}</div></td><td style="color:var(--primary);font-weight:700;">₹${totalDueStudent}</td><td style="color:var(--success);font-weight:600;">₹${paidFee}</td><td style="text-align:center;">${feeStatusHtml}</td><td style="text-align:center;">${feeProgressHtml}</td><td style="text-align:center;white-space:nowrap;">${bpsActionMenu([{icon:'fa-solid fa-print',label:'Print',call:`printFeeStatementByRow('${String(s.id).replace(/\\'/g, '')}')`},{icon:'fa-brands fa-whatsapp',label:'WhatsApp Reminder',call:`sendStudentFeeDetailsWhatsApp('${String(s.id).replace(/\\'/g, '')}')`}])}</td><td style="text-align:center;"><button type="button" class="bps-row-deposit-btn" onclick="depositFeeForStudent('${s.id}')"><i class="fa-solid fa-check-circle" aria-hidden="true"></i> Deposit</button></td></tr>`;
-    }).join('');
+    }));
     document.getElementById('classTotalDue').innerText = '₹' + Math.round(totalDue).toLocaleString('en-IN');
     document.getElementById('classTotalPaid').innerText = '₹' + Math.round(totalPaid).toLocaleString('en-IN');
 }
@@ -9491,13 +9561,13 @@ function renderPersonalStudentList() {
         countHeader.style.display = 'flex';
     } else { countHeader.style.display = 'none'; }
     const bulkActions = document.getElementById('personalStudentBulkActions');
-    if (students.length === 0) { placeholder.style.display = 'block'; wrapper.classList.add('hidden'); if (bulkActions) bulkActions.style.display = 'none'; return; }
+    if (students.length === 0) { erpRows(tbody, []); placeholder.style.display = 'block'; wrapper.classList.add('hidden'); if (bulkActions) bulkActions.style.display = 'none'; return; }
     placeholder.style.display = 'none'; wrapper.classList.remove('hidden');
     if (bulkActions) bulkActions.style.display = 'flex';
     tbody.classList.remove('table-fade-in');
-    tbody.innerHTML = students.map((s, idx) => {
+    erpRows(tbody, students.map((s, idx) => {
         return `<tr data-open-student="${String(s.id).replace(/&/g,'&amp;').replace(/\"/g,'&quot;')}" onclick="if(!event.target.closest('button,a,input,select,textarea'))showFullStudentDetail(this.dataset.openStudent)" style="cursor:pointer;"><td style="text-align:center;font-weight:600;">${idx + 1}</td><td style="font-family:monospace;color:var(--primary);font-weight:800;"><button type="button" class="bps-id-link" title="View ID card" onclick="showStudentIdCard(this.closest('tr').dataset.openStudent)">${s.id}</button></td><td><div style="font-weight:600;">${s.name}</div><div style="font-size:0.75rem;color:var(--text-secondary);margin-top:2px;">Father: ${s.father || '-'}</div></td><td>${s.dob || '-'}</td><td>${s.fatherMobile || s.mobile || '-'}</td><td>${s.address || s.village || ''}</td><td style="text-align:center;white-space:nowrap;">${bpsRowMenu(`editStudentByRow('${s.id}')`, `leftOutStudentByRow('${s.id}')`, `deleteStudentByRow('${s.id}')`, null, `printStudentByRow('${s.id}')`)}</td></tr>`;
-    }).join('');
+    }));
 }
 function showFullStudentDetail(id) {
     const s = DB.getStudents().find(st => st.id === id);
@@ -11941,8 +12011,8 @@ function renderHistory() {
     if (month) transactions = transactions.filter(t => t.date && t.date.startsWith(month));
     transactions.sort((a,b) => (a.date < b.date ? 1 : -1));
     const tbody = document.getElementById('historyTableBody');
-    if (transactions.length === 0) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-secondary);padding:24px 0;">No transactions</td></tr>`; return; }
-    tbody.innerHTML = transactions.map(t => {
+    if (transactions.length === 0) { erpRows(tbody, []); tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-secondary);padding:24px 0;">No transactions</td></tr>`; return; }
+    erpRows(tbody, transactions.map(t => {
         let label = t.type;
         if (t.type === 'fee') label = 'Fee Collection';
         else if (t.type === 'expense') label = 'Expense';
@@ -11954,7 +12024,7 @@ function renderHistory() {
         else if (t.type === 'expense') { extraDetails = `By: ${t.expenseBy||'N/A'} | Type: ${t.typeExp||'N/A'}`; }
         else if (t.type === 'salary') { extraDetails = `Teacher: ${t.teacherId||'N/A'} | Mode: ${t.mode||'N/A'}`; }
         return `<tr><td>${t.date||'-'}</td><td><span class="badge ${isFee?'badge-green':label==='Expense'?'badge-red':'badge-yellow'}">${label}</span></td><td style="max-width:120px;word-break:break-word;">${t.description||t.head||t.category||'-'}</td><td>${t.amount ? '₹'+t.amount : '-'}</td><td>${t.id||t.reference||''}</td><td><button class="history-detail-btn" onclick="showTransactionDetail('${t.id}')">Details</button>${extraDetails ? `<div style="font-size:0.65rem;color:var(--text-muted);margin-top:2px;">${extraDetails}</div>` : ''}</td></tr>`;
-    }).join('');
+    }));
 }
 function showTransactionDetail(transactionId) {
     const transactions = DB.getTransactions();
@@ -13140,41 +13210,60 @@ function systemHasUserData() {
 const ERP_BACKUP_SKIP_KEYS = new Set(['bps_currentSession','bps_loginTimestamp','bps_loggedIn','bps_selected_role','bps_auth_user','bps_remember_login','bps_saved_login_username','bps_saved_login_password','bps_registered_email','bps_trash_bin']);
 const ERP_BACKUP_EXTRA_KEYS = new Set(['bhartiTimetableSetup_v1']);
 const ERP_DATA_TRANSFER_DELAY = 2000; // 2-second progress animation for export / import
-// Progress line under the loading text: fills from 1% to 100% (reaches 100% at 1.8s, then holds briefly).
+/* लोडर सिर्फ़ content area में, असली काम के हिसाब से progress */
+function showContentLoading(message) {
+    showLoading(message);
+    const o = document.getElementById('loadingOverlay'), c = document.querySelector('.page-content') || document.getElementById('mainContent');
+    if (!o) return;
+    o.classList.add('over-login', 'in-content');
+    if (c) {
+        const r = c.getBoundingClientRect(), top = Math.max(0, r.top), left = Math.max(0, r.left);
+        const box = { top: top, left: left, width: Math.min(r.right, innerWidth) - left, height: Math.min(r.bottom, innerHeight) - top };
+        Object.keys(box).forEach(k => o.style.setProperty(k, box[k] + 'px', 'important'));
+    }
+}
 function startTransferProgress() {
     const overlay = document.getElementById('loadingOverlay');
     const label = overlay && overlay.querySelector('.loading-text');
-    if (!overlay || !label) return;
+    if (!label) return () => {};
     overlay.querySelectorAll('.erp-transfer-progress').forEach(el => el.remove());
     const box = document.createElement('div');
     box.className = 'erp-transfer-progress';
-    box.innerHTML = '<div class="etp-track"><div class="etp-fill"></div></div><div class="etp-pct">1%</div>';
+    box.innerHTML = '<div class="etp-track"><div class="etp-fill"></div></div><div class="etp-pct"></div>';
     label.insertAdjacentElement('afterend', box);
-    const fill = box.querySelector('.etp-fill'), pctEl = box.querySelector('.etp-pct');
-    const total = ERP_DATA_TRANSFER_DELAY - 200, t0 = performance.now();
-    const step = now => {
-        const pct = Math.min(100, Math.max(1, Math.round((now - t0) / total * 100)));
-        fill.style.width = pct + '%'; pctEl.textContent = pct + '%';
-        window.__etpRaf = pct < 100 ? requestAnimationFrame(step) : 0;
+    let now = 0;
+    return (pct, text) => {
+        now = Math.max(now, Math.min(100, pct));
+        box.firstChild.firstChild.style.width = now + '%';
+        box.lastChild.textContent = Math.floor(now) + '%';
+        if (text) label.textContent = text;
     };
-    fill.style.width = '1%';
-    window.__etpRaf = requestAnimationFrame(step);
+}
+const erpPaint = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+/* Drive save: upload के bytes = from → 95%, server के जवाब तक 99% से नीचे, saved होने पर ही 100% */
+async function erpFlushWithProgress(set, from) {
+    let at = from, sent = false;
+    window.__erpUpProgress = f => { sent = f >= 1; at = Math.max(at, from + f * (95 - from)); set(at, sent ? 'Google Drive update हो रही है...' : 'Google Drive पर upload हो रहा है...'); };
+    const creep = setInterval(() => { if (sent) { at += (99 - at) * 0.04; set(at); } }, 300);
+    try {
+        const saved = window.erpDrive ? await window.erpDrive.flush() : true;
+        if (saved) set(100, 'पूरा हो गया');
+        return saved;
+    } finally { clearInterval(creep); window.__erpUpProgress = null; }
 }
 function confirmExportErpDataJSON() {
     showConfirm('Export Data', 'Export all data as backup?', () => {
         if (window.__erpTransferBusy) return;
         window.__erpTransferBusy = true;
-        showLoading('Exporting data...');
-        document.getElementById('loadingOverlay')?.classList.add('over-login'); // blurred background, same as login/logout
-        startTransferProgress();
-        setTimeout(() => {
-            try { exportErpDataJSON(); }
-            finally { hideLoading(); window.__erpTransferBusy = false; }
-        }, ERP_DATA_TRANSFER_DELAY);
+        showContentLoading('Exporting data...');
+        const set = startTransferProgress();
+        set(0);
+        exportErpDataJSON(set).then(ok => setTimeout(() => { hideLoading(); window.__erpTransferBusy = false; }, ok ? 600 : 0));
     });
 }
-function exportErpDataJSON() {
+async function exportErpDataJSON(set = () => {}) {
     try {
+        await erpPaint();
         const records = {};
         const keys = [];
         for (let i = 0; i < localStorage.length; i++) {
@@ -13182,13 +13271,18 @@ function exportErpDataJSON() {
             if (key && key !== 'bps_user_credentials' && !ERP_BACKUP_SKIP_KEYS.has(key) && (key.startsWith('bps_') || ERP_BACKUP_EXTRA_KEYS.has(key))) keys.push(key);
         }
         keys.sort();
-        keys.forEach(key => {
+        const size = k => (localStorage.getItem(k) || '').length;
+        const total = keys.reduce((n, k) => n + size(k), 0) || 1;
+        let done = 0;
+        for (const key of keys) {
             const rawValue = localStorage.getItem(key);
-            if (rawValue === null) return;
+            if (rawValue === null) continue;
             // Keep JSON values as real JSON; plain-text values (not valid JSON) are wrapped so they never break the export.
             try { records[key] = JSON.parse(rawValue); }
             catch (parseErr) { records[key] = { __raw: String(rawValue) }; }
-        });
+            done += rawValue.length;
+            if (rawValue.length > 50000) { set(done / total * 60); await erpPaint(); }
+        }
         if (!keys.length) {
             showToast('No ERP data is available to export.', 'info');
             return;
@@ -13199,7 +13293,9 @@ function exportErpDataJSON() {
             exportedAt: new Date().toISOString(),
             records: records
         };
+        set(65, 'File बन रही है...'); await erpPaint();
         const json = JSON.stringify(backup, null, 2);
+        set(90); await erpPaint();
         const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -13209,7 +13305,9 @@ function exportErpDataJSON() {
         link.click();
         link.remove();
         URL.revokeObjectURL(url);
+        set(100, 'पूरा हो गया');
         showToast('ERP data exported successfully as JSON.', 'success');
+        return true;
     } catch (error) {
         console.error('ERP JSON export failed:', error);
         showToast('Could not export ERP data. Please check the saved ERP data.', 'error');
@@ -13251,10 +13349,10 @@ function importErpDataJSON(event) {
             showConfirm('Import Data', 'Import ' + updates.length + ' entries from file?', () => {
               if (window.__erpTransferBusy) return;
               window.__erpTransferBusy = true;
-              showLoading('Importing data...');
-              document.getElementById('loadingOverlay')?.classList.add('over-login'); // blurred background, same as login/logout
-              startTransferProgress();
-              setTimeout(() => {
+              showContentLoading('Importing data...');
+              const set = startTransferProgress();
+              set(2);
+              erpPaint().then(() => {
                 try {
                     const previous = updates.map(([key]) => [key, localStorage.getItem(key)]);
                     try {
@@ -13266,7 +13364,8 @@ function importErpDataJSON(event) {
                     }
                     showToast('JSON data imported. Saving to Google Drive…', 'success');
                     // Keep the loading animation visible until the data is safely in the Drive file, then reload.
-                    (window.erpDrive ? window.erpDrive.flush() : Promise.resolve(true)).then(function (saved) {
+                    set(10);
+                    erpFlushWithProgress(set, 10).then(function (saved) {
                         if (saved) { showToast('Saved to Google Drive. Reloading ERP…', 'success'); setTimeout(() => window.location.reload(), 500); }
                         else { hideLoading(); window.__erpTransferBusy = false; showToast('Import is loaded in the ERP but could not be saved to Google Drive. Use the retry button at the bottom left once the connection is back.', 'error'); }
                     });
@@ -13275,7 +13374,7 @@ function importErpDataJSON(event) {
                     hideLoading(); window.__erpTransferBusy = false;
                     showToast(importErr && importErr.message ? importErr.message : 'Could not import this JSON file.', 'error');
                 }
-              }, ERP_DATA_TRANSFER_DELAY);
+              });
             });
         } catch (error) {
             console.error('ERP JSON import failed:', error);
@@ -13653,6 +13752,10 @@ function buildLeavingCertificatePage(d) {
     const rect = (x, y, w, h, fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
     const field = (x, y, label, value, end) => {
         const vx = x + width(label, 9.75, true) + 16;
+        if (typeof value === 'string' && value.charAt(0) === '§') {
+            const key = value.slice(1), preset = key === 'conduct' ? 'Good' : key === 'dues' ? 'Nil' : '';
+            return text(x, y, label, 9.75, { bold: true }) + `<foreignObject x="${vx - 2}" y="${y - 12}" width="${end - vx}" height="17"><input xmlns="http://www.w3.org/1999/xhtml" class="tc-input" data-key="${key}" aria-label="${esc(label)}" value="${preset}" autocomplete="off"/></foreignObject>`;
+        }
         return text(x, y, label, 9.75, { bold: true }) + (value ? text(vx, y, value, 9.75, { max: Math.max(20, end - vx - 2) }) : '');
     };
     const left = y => rect(46.5, y, 238.5, 0.75, LINE), right = y => rect(310.5, y, 237.75, 0.75, LINE), full = y => rect(46.5, y, 501.75, 0.75, LINE);
@@ -13695,6 +13798,46 @@ function buildLeavingCertificatePage(d) {
         + text(549.9, 806.25, 'Page 1 of 1', 8.5, { fill: MUTED, anchor: 'end' });
     return `<svg class="tc-page" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 595 842" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" style="display:block;width:100%;height:auto;background:#fff">${body}</svg>`;
 }
+
+// ---- Manual fill TC ----
+const TC_KEYS = ['tcNo','srNo','admissionNo','pen','name','gender','dob','aadhaar','father','fatherOccupation','mother','motherOccupation','mobile','religion','category','caste','address','className','result','admissionDate','leavingDate','conduct','dues','reason'];
+function tcManualPage(values) {
+    const school = DB.getSchoolDetails() || {};
+    return buildLeavingCertificatePage(Object.assign({
+        schoolName: String(school.name || 'SCHOOL').toUpperCase(), footerName: school.name || 'School',
+        schoolLine: [school.address, school.udise ? 'UDISE: ' + school.udise : ''].filter(Boolean).join('  |  '), photo: ''
+    }, values));
+}
+function openManualLeavingCertificate() {
+    const slots = Object.fromEntries(TC_KEYS.map(k => [k, '§' + k]));
+    document.getElementById('leavingCertificatePrintArea').innerHTML =
+        `<div id="leavingCertificateDocument" class="tc-manual" style="background:#e2e8f0;padding:8px;overflow-x:auto"><div style="min-width:700px">${tcManualPage(slots)}</div></div>`;
+    document.getElementById('leavingCertificateModal').classList.add('active');
+}
+function dpMenu(e, btn) {
+    e.stopPropagation();
+    const old = document.getElementById('dpMenu');
+    const same = old && old.owner === btn;
+    if (old) old.remove();
+    if (same) return;
+    const menu = document.createElement('div');
+    menu.id = 'dpMenu'; menu.owner = btn; menu.setAttribute('role', 'menu');
+    const add = (icon, label, fn) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.setAttribute('role', 'menuitem');
+        b.innerHTML = `<i class="fa-solid ${icon}"></i> ${label}`;
+        b.onclick = () => { menu.remove(); fn(); };
+        menu.appendChild(b);
+    };
+    add('fa-print', 'Print', () => new Function(btn.dataset.print)());
+    if (btn.dataset.manual) add('fa-pen', 'Fill Manually', openManualLeavingCertificate);
+    document.body.appendChild(menu);
+    const r = btn.getBoundingClientRect();
+    menu.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+    menu.style.top = (r.bottom + menu.offsetHeight + 8 > window.innerHeight ? r.top - menu.offsetHeight - 4 : r.bottom + 4) + 'px';
+}
+document.addEventListener('click', () => document.getElementById('dpMenu')?.remove());
+document.addEventListener('scroll', () => document.getElementById('dpMenu')?.remove(), true);
 
 function viewLeavingCertificate(studentId, blankMode = false) {
     const issued = blankMode ? {} : DB.getLeavingCertificates().find(c => String(c.studentId) === String(studentId));
@@ -13756,8 +13899,15 @@ function deleteIssuedCertificateStudent(studentId, passwordVerified = false) {
 }
 
 function printLeavingCertificate() {
-    const page = document.querySelector('#leavingCertificatePrintArea svg.tc-page');
+    let page = document.querySelector('#leavingCertificatePrintArea svg.tc-page');
     if (!page) { showToast('No data to print.', 'error'); return; }
+    if (page.querySelector('.tc-input')) {
+        const values = {};
+        page.querySelectorAll('.tc-input').forEach(i => { values[i.dataset.key] = i.value.trim(); });
+        const holder = document.createElement('div');
+        holder.innerHTML = tcManualPage(values);
+        page = holder.firstElementChild;
+    }
     const win = window.open('', '_blank', 'width=800,height=1100');
     if (!win) { showToast('Allow popups for printing.', 'error'); return; }
     win.document.open();
@@ -25123,6 +25273,12 @@ html body #mainHeader #schoolAddressHeader#schoolAddressHeader i{ color:#f88800 
   html body #mainHeader #schoolAddressHeader#schoolAddressHeader{ height:auto !important; border-width:0 !important; border-image-width:0 !important; max-width:max(90px,calc(100vw - 247px)) !important; font-size:.66rem !important; line-height:1.25 !important;}
 }
 </style>
+<style id="content-loader-v1">
+html body #loadingOverlay#loadingOverlay.in-content{position:fixed !important;right:auto !important;bottom:auto !important;}
+html body #loadingOverlay#loadingOverlay.in-content .loader{width:44px;height:44px;box-sizing:border-box;border-radius:50%;background:none;border:4px solid rgba(37,99,235,.18);border-top-color:var(--primary,#2563eb);animation:bpsListSpin .8s linear infinite;}
+html body #loadingOverlay#loadingOverlay.in-content .loader::before,html body #loadingOverlay#loadingOverlay.in-content .loader::after{display:none;}
+html body #loadingOverlay#loadingOverlay.in-content .loading-text{margin-top:14px;font-weight:700;color:var(--text-secondary,#64748b);}
+</style>
 <style id="login-loading-blur-background-v1">
 /* Sirf login ke loading ke time: peeche login screen halki blur dikhegi. */
 html body #loadingOverlay#loadingOverlay.over-login{
@@ -30628,14 +30784,15 @@ function bpsResetSecurityTogglesOn(){
   }
   function doReset(){
     running=true;
-    try{showLoading('Resetting system...');var o=document.getElementById('loadingOverlay');if(o)o.classList.add('over-login');}catch(e){}
+    var set=function(){};
+    try{showContentLoading('Resetting system...');set=startTransferProgress();set(5);}catch(e){}
     wipe();
     /* the trash bin would otherwise keep a copy of everything just erased */
     setTimeout(function(){
       try{localStorage.removeItem('bps_trash_bin');}catch(e){}
       var drive=window.erpDrive;
       var attempt=function(n){
-        return (drive?drive.flush():Promise.resolve(true)).then(function(saved){
+        return erpFlushWithProgress(set,10).then(function(saved){
           if(!saved)throw new Error('save');
           /* if another device's data was merged back in, erase it once more so the Drive file ends up empty */
           if(dataKeys().length&&n<2){wipe();return attempt(n+1);}
@@ -30763,6 +30920,12 @@ function bpsResetSecurityTogglesOn(){
   };
   window.gdSetAuto=function(){var t=$('gdAutoToggle');if(t)t.checked=true;showToast('Every change is always saved straight to Google Drive.','info');};
   window.gdSaveClientId=function(v){try{localStorage.setItem('bps_gdrive_client_id',String(v||'').trim());}catch(e){}refreshUI();};
+  window.gdUnlink=function(){
+    showConfirm('Unlink Google Account','यह account इस device से हट जाएगा। आपका डेटा उसकी Google Drive में सुरक्षित रहेगा। Unlink करें?',function(){
+      D.unlink().then(function(){ window.location.reload(); })
+        .catch(function(e){ showToast(e.message||'Unlink नहीं हो पाया।','error'); });
+    });
+  };
   window.gdConnect=window.gdReconnect=function(){
     var el=$('gdStatus');if(el)el.textContent='Reconnecting to Google…';
     D.reconnect().then(function(ok){refreshUI();if(ok)showToast('Reconnected. Data saved to Google Drive.','success');});
@@ -32530,4 +32693,136 @@ html body .exam-sub-tabs .exam-overview-picker-menu{left:auto !important;right:0
     var s=depth(b); b.animate([{scale:'1'},{scale:String(s),offset:.4},{scale:'1'}],{duration:240,easing:'ease-out'});
   },true);
 })();
+</script>
+
+<style id="ei-menu-v1">
+.ei-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 26px}
+.ei-menu{position:relative}
+.ei-menu summary{list-style:none;cursor:pointer;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:1.15rem}
+.ei-menu summary::-webkit-details-marker{display:none}
+.ei-menu-list{position:absolute;right:0;top:40px;z-index:50;min-width:200px;padding:6px;border-radius:12px;background:#fff;box-shadow:0 10px 30px rgba(15,23,42,.2)}
+.ei-menu-list button{display:flex;gap:10px;align-items:center;width:100%;padding:10px 12px;border:0;border-radius:8px;background:none;color:#0f172a;font:600 .84rem inherit;cursor:pointer}
+.ei-menu-list button:hover{background:rgba(100,116,139,.14)}
+body.dark-mode .ei-menu-list{background:#1e293b}
+body.dark-mode .ei-menu-list button{color:#e2e8f0}
+</style>
+<script>
+document.addEventListener('click', function (e) {
+    document.querySelectorAll('.ei-menu[open]').forEach(function (m) {
+        if (!m.contains(e.target) || e.target.closest('.ei-menu-list button')) m.open = false;
+    });
+});
+function erpLoadXlsx() {
+    if (window.XLSX) return Promise.resolve();
+    return new Promise((ok, no) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+        s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Excel library load नहीं हुई. Internet check करें।')); };
+        document.head.appendChild(s);
+    });
+}
+function erpExcelSheets() {
+    const list = v => Array.isArray(v) ? v : [];
+    const students = list(DB.getStudents()), teachers = list(DB.getTeachers()), drivers = list(DB.getDrivers());
+    const txns = list(DB.getTransactions()), att = list(DB.getAttendance());
+    const byId = new Map(students.map(s => [String(s.id), s]));
+    const father = s => s.father || s.fatherName || s.guardianName || '';
+    const n = v => Number(v) || 0;
+    const title = k => k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase());
+    const cell = v => {
+        if (v === null || v === undefined) return '';
+        if (typeof v === 'number') return v;
+        const t = typeof v === 'object' ? JSON.stringify(v) : String(v);
+        return t.startsWith('data:') ? '' : t.slice(0, 32000);
+    };
+    /* record के सारे fields, photo/signature छोड़कर */
+    const full = rows => list(rows).map(r => {
+        const o = {};
+        Object.keys(r || {}).forEach(k => { if (!/photo|image|signature|^__/i.test(k)) o[title(k)] = cell(r[k]); });
+        return o;
+    });
+    const fees = students.map(s => {
+        const total = n(s.schoolFee) + n(s.transportFee) + n(s.examFee) + n(s.regFee);
+        const paid = n(s.paidSchool) + n(s.paidTransport) + n(s.paidExam) + n(s.paidReg);
+        return { ID: s.id, Name: s.name, Father: father(s), Class: s.class,
+            'School Fee': n(s.schoolFee), 'Transport Fee': n(s.transportFee), 'Exam Fee': n(s.examFee), 'Registration Fee': n(s.regFee),
+            'Total Fee': total, 'School Paid': n(s.paidSchool), 'Transport Paid': n(s.paidTransport), 'Exam Paid': n(s.paidExam), 'Registration Paid': n(s.paidReg),
+            'Total Paid': paid, 'Previous Due': n(s.previousDue), 'Total Due': total - paid + n(s.previousDue) };
+    });
+    const desk = txns.filter(t => t.type === 'fee').map(t => {
+        const s = byId.get(String(t.studentId)) || {};
+        return { 'Receipt No': t.id, Date: t.date, 'Student ID': t.studentId, Name: s.name || '', Father: father(s), Class: s.class || '',
+            Head: t.head || '', Mode: t.mode || '', Amount: n(t.amount), Discount: n(t.discount), 'Previous Due Paid': n(t.previousDuePaid) };
+    });
+    const payroll = (people, calc, kind) => people.map(p => {
+        let c = {}; try { c = calc(p) || {}; } catch (e) {}
+        return { ID: p.id, Name: p.name, Type: kind, Status: p.status || 'Active', 'Salary Per Month': n(p.salaryPerMonth),
+            'Net': n(c.net), 'Deducted': n(c.deducted), 'Penalty': n(c.penalty), 'Bonus': n(c.bonus), 'Payable': n(c.final), 'Absent Days (this month)': n(c.absentDays) };
+    });
+    const code = v => ({ present: 'P', absent: 'A', casual: 'CL', leave: 'L' }[String(v && v.status || v).toLowerCase()] || cell(v && v.status || v));
+    const matrix = (type, people) => {
+        const recs = att.filter(a => a.type === type);
+        const dates = [...new Set(recs.map(a => a.date))].sort();
+        const marks = new Map();
+        recs.forEach(a => Object.entries(a.records || {}).forEach(([id, v]) => {
+            if (!marks.has(id)) marks.set(id, {});
+            marks.get(id)[a.date] = code(v);
+        }));
+        const head = ['ID', 'Name', 'Class', 'Present', 'Absent', ...dates];
+        return [head, ...people.map(p => {
+            const m = marks.get(String(p.id)) || {}, vals = Object.values(m);
+            return [p.id, p.name, p.class || '', vals.filter(x => x === 'P').length, vals.filter(x => x === 'A').length, ...dates.map(d => m[d] || '')];
+        })];
+    };
+    return [
+        ['Student Enrollment', () => full(students)],
+        ['Fee Details', () => fees],
+        ['Fee Desk', () => desk],
+        ['Teacher Enrollment', () => full(teachers)],
+        ['Teacher Payout', () => payroll(teachers, calculateTeacherSalary, 'Teacher/Staff').concat(payroll(drivers, calculateDriverSalary, 'Driver'))],
+        ['Salary Payments', () => full(txns.filter(t => t.type === 'salary' || t.typeExp === 'Salary'))],
+        ['Student Attendance', () => matrix('student', students), true],
+        ['Teacher Attendance', () => matrix('teacher', teachers), true],
+        ['Official Expenses', () => full(DB.getExpenses())],
+        ['Drivers', () => full(drivers)],
+        ['Transport', () => full(DB.getTransportAssignments())],
+        ['Discounts', () => full(DB.getDiscounts())],
+        ['Dropped Students', () => full(DB.getDroppedStudents())],
+        ['Holidays', () => full(DB.getHolidays())]
+    ];
+}
+function confirmExportErpExcel() {
+    showConfirm('Export Excel', 'Export ERP data as an Excel file?', async () => {
+        if (window.__erpTransferBusy) return;
+        window.__erpTransferBusy = true;
+        showContentLoading('Excel तैयार हो रही है...');
+        const set = startTransferProgress();
+        set(2);
+        try {
+            await erpPaint();
+            await erpLoadXlsx();
+            const sheets = erpExcelSheets(), wb = XLSX.utils.book_new();
+            for (let i = 0; i < sheets.length; i++) {
+                const [name, build, isMatrix] = sheets[i];
+                set(5 + i / sheets.length * 80, name + ' sheet बन रही है...');
+                await erpPaint();
+                const data = build();
+                const ws = isMatrix ? XLSX.utils.aoa_to_sheet(data) : XLSX.utils.json_to_sheet(data.length ? data : [{ Info: 'No data' }]);
+                const cols = isMatrix ? data[0].length : Object.keys(data[0] || { Info: 1 }).length;
+                ws['!cols'] = Array.from({ length: cols }, () => ({ wch: 18 }));
+                XLSX.utils.book_append_sheet(wb, ws, name);
+            }
+            set(90, 'File download हो रही है...');
+            await erpPaint();
+            XLSX.writeFile(wb, 'EduNex_Plus_ERP_' + new Date().toISOString().slice(0, 10) + '.xlsx', { compression: true });
+            set(100, 'पूरा हो गया');
+            showToast('Excel file exported.', 'success');
+        } catch (e) {
+            console.error('Excel export failed:', e);
+            showToast(e.message || 'Excel export नहीं हो पाया।', 'error');
+        } finally {
+            setTimeout(() => { hideLoading(); window.__erpTransferBusy = false; }, 500);
+        }
+    });
+}
 </script>
