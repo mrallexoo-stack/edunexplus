@@ -1585,7 +1585,7 @@ body{ background:linear-gradient(180deg,#f3f8fe 0%,#eef4fb 100%);}
 .header-school-text h1{ color:#0b3264;}
 .sidebar{ box-shadow:5px 0 25px rgba(13,55,100,.055);}
 .sidebar-header{ background:linear-gradient(135deg,#fff,#f3f8ff);}
-.sidebar-btn{ height:44px; border-radius:10px;}
+.sidebar-btn{ height:44px; border-radius:10px; outline:none; -webkit-tap-highlight-color:transparent;}
 .sidebar-btn.active{ background:linear-gradient(115deg,#0756a5,#1676c9);}
 .page-content{ padding:clamp(14px,2vw,28px);}
 .glass-card,.card,.stat-card{ border-radius:15px; border-color:#dce8f4; box-shadow:0 5px 22px rgba(10,54,100,.065);}
@@ -4564,30 +4564,31 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                 <div class="qra-layout">
 <div class="qra-side qra-left">
 <div class="glass-card qra-cam-card" style="padding:18px;">
+                        <div class="qra-section-title" style="margin:0 0 10px;"><i class="fa-solid fa-camera"></i> Live Camera Scanner</div>
                         <div class="qra-video-wrap" id="qraVideoWrap">
                             <video id="qraVideo" playsinline muted autoplay></video>
                             <div class="qra-frame" aria-hidden="true"><span class="qra-box"><svg viewBox="0 0 100 100" fill="none" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" shape-rendering="crispEdges"><path d="M4 32V4h28M68 4h28v28M96 68v28H68M32 96H4V68"/></svg><b></b></span></div>
-                            <div class="qra-placeholder" id="qraPlaceholder"><i class="fa-solid fa-camera"></i><span id="qraPlaceholderText">Camera is off. Tap “Start Camera” to begin scanning.</span></div>
+                            <div class="qra-placeholder" id="qraPlaceholder"><i class="fa-solid fa-camera"></i><span id="qraPlaceholderText">Camera is off. Tap the screen to begin scanning.</span></div>
+                            <div class="qra-cam-chip" title="Change camera"><select id="qraCameraSelect" aria-label="Select camera" onchange="if(this.value)qraSwitchCamera(this.value)"></select></div>
+                            <button type="button" class="btn btn-gray qra-icon-btn" id="qraTorchBtn" onclick="qraToggleTorch()" title="Torch / Flashlight" style="display:none;"><i class="fa-solid fa-bolt"></i></button>
+                            <button type="button" class="btn btn-primary" id="qraStartBtn" onclick="qraToggleCamera()"><i class="fa-solid fa-video"></i> Start Camera</button>
                             <div class="qra-flash" id="qraFlash"></div>
                         </div>
-                        <div class="qra-section-title" style="margin:12px 0 8px;"><i class="fa-solid fa-camera"></i> Live Camera Scanner</div>
+                        
                         <div class="qra-manual">
                             <input type="text" id="qraManualInput" placeholder="Type / scan ID here" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Enter ID manually" onkeydown="if(event.key==='Enter'){qraManualSubmit();event.preventDefault();}">
                             <button type="button" class="btn btn-primary" onclick="qraManualSubmit()"><i class="fa-solid fa-check"></i> Mark</button>
                         </div>
                         <p class="qra-hint" style="margin:6px 0 0;">If camera not available, type the ID manually, or use USB barcode scanner. For mark the attendance.</p>
-                        <div class="qra-controls">
-                            <button type="button" class="btn btn-primary" id="qraStartBtn" onclick="qraToggleCamera()"><i class="fa-solid fa-video"></i> Start Camera</button>
-                            <select id="qraCameraSelect" aria-label="Select camera" onchange="if(this.value)qraSwitchCamera(this.value)" style="height:40px;min-height:40px;min-width:0;width:100%;box-sizing:border-box;"></select>
-                            <button type="button" class="btn btn-gray qra-icon-btn" id="qraTorchBtn" onclick="qraToggleTorch()" title="Torch / Flashlight" style="display:none;"><i class="fa-solid fa-bolt"></i></button>
-                        </div>
+                        
                         <p class="qra-hint">Works with Admit Card, Student ID &amp; Staff ID QR / barcode.</p>
                     </div>
 </div>
 <div class="qra-side qra-right">
 <div class="glass-card" style="padding:18px;">
+                            <div class="qra-section-title" style="justify-content:space-between;margin:0 0 10px;"><span><i class="fa-solid fa-list-check"></i> Recent Scans <small id="qraLogCount"></small></span></div>
                             <div id="qraResult" class="qra-result qra-idle"><div class="qra-result-empty"><i class="fa-solid fa-expand"></i><span>Scan result will appear here.</span></div></div>
-                            <div class="qra-section-title" style="justify-content:space-between;"><span><i class="fa-solid fa-list-check"></i> Recent Scans <small id="qraLogCount"></small></span></div>
+                            
                             <div id="qraLog" class="qra-log"></div>
                             <button type="button" class="btn btn-primary" id="qraCompleteBtn" onclick="qraCompleteToday()" title="Mark everyone not scanned today as Absent" style="width:100%;height:40px;margin-top:10px;white-space:nowrap;"><i class="fa-solid fa-circle-check"></i> Complete Today Attendance</button>
                             <p class="qra-hint" style="margin:6px 0 0;">Tap Complete at the end of the day to mark everyone not scanned today as Absent.</p>
@@ -19073,7 +19074,7 @@ applyTodayCollectionVisibility();
   transform: translateY(0) scale(.985) !important;
   filter: brightness(.99);
   box-shadow: 0 1px 3px rgba(15, 23, 42, .08) !important;}
-:where(button, input[type="button"], input[type="submit"], input[type="reset"], .btn, .action-btn, .action-btn-sm, .square-btn, .activate-btn, .deposit-fee-btn, .detail-btn, .pay-salary-btn, .slip-btn, .sidebar-btn, .quick-action-card):focus-visible{
+:where(button, input[type="button"], input[type="submit"], input[type="reset"], .btn, .action-btn, .action-btn-sm, .square-btn, .activate-btn, .deposit-fee-btn, .detail-btn, .pay-salary-btn, .slip-btn, .quick-action-card):not(.sidebar-btn):focus-visible{
   outline: 2px solid rgba(59, 130, 246, .55); outline-offset: 2px;}
 @media (prefers-reduced-motion: reduce){:where(button, input[type="button"], input[type="submit"], input[type="reset"], .btn, .action-btn, .action-btn-sm, .square-btn, .activate-btn, .deposit-fee-btn, .detail-btn, .pay-salary-btn, .slip-btn, .sidebar-btn, .quick-action-card){ transition: none !important;}}
 </style>
@@ -21656,7 +21657,7 @@ html body .sidebar-btn.active{
   background: linear-gradient(135deg, #ffffff 0%, #f5faff 45%, #e9f2ff 100%) !important;
   background-color: #f5faff !important;
   color: #245fc2 !important;
-  border: 1px solid #d6e6fb !important;
+  border: 1px solid transparent !important;
   box-shadow: 0 2px 8px rgba(57, 120, 232, 0.10) !important;
   font-weight: 700 !important;}
 html body #sidebar .sidebar-btn.active .icon-wrapper,
@@ -27137,7 +27138,7 @@ html body #tab-tch-attendance .attendance-list-toolbar .attendance-calendar-btn:
     S.stream = null; S.track = null;
     var v = $('qraVideo'); if(v){ try{ v.pause(); }catch(e){} v.srcObject = null; }
     setUi(false);
-    if(!silent) setPlaceholder('Camera is off. Tap “Start Camera” to begin scanning.');
+    if(!silent) setPlaceholder('Camera is off. Tap the screen to begin scanning.');
   }
 
   /* ---------- public API (used by buttons) ---------- */
@@ -27285,11 +27286,11 @@ html body #tab-tch-attendance .attendance-list-toolbar .attendance-calendar-btn:
   var alignObs = null;
   function alignLog(){
     try{
-      var log = $('qraLog'), sb = $('qraStartBtn'); if(!log || !sb) return;
+      var log = $('qraLog'); if(!log) return;
       if(window.innerWidth <= 900){ log.style.height = '150px'; return; }
-      var lt = log.getBoundingClientRect().top, bt = sb.getBoundingClientRect().top;
-      if(!lt && !bt) return; /* tab hidden */
-      var h = Math.round(bt - lt - 10); /* 10px = gap above the Complete button */
+      var l = document.querySelector('#tab-qr-attendance .qra-cam-card'), r = log.parentElement;
+      if(!l || !r || !l.lastElementChild.getClientRects().length) return; /* tab hidden */
+      var h = Math.round(log.offsetHeight + l.lastElementChild.getBoundingClientRect().bottom - r.lastElementChild.getBoundingClientRect().bottom);
       log.style.height = Math.max(60, h) + 'px';
     }catch(e){}
   }
@@ -30709,7 +30710,7 @@ html body #mainHeader #themeToggleBtn:not(#_a#_b#_c#_d#_e){border-radius:50%!imp
 #mainHeader #themeToggleBtn{margin-right:0!important}
 }
 /* Same keyboard focus ring everywhere. */
-:where(button,.btn,a,input,select,textarea):focus-visible{outline:2px solid var(--primary)!important;outline-offset:2px}
+:where(button,.btn,a,input,select,textarea):not(.sidebar-btn):focus-visible{outline:2px solid var(--primary)!important;outline-offset:2px}
 </style>
 <script id="erp-mobile-sidebar-close">
 /* Phone/tablet: close the menu after choosing a page so the page is visible. */
@@ -32750,4 +32751,135 @@ function confirmExportErpExcel() {
         }
     });
 }
+</script>
+<!-- सभी स्क्रीन का हेडर Student Enrollment के बराबर -->
+<style id="uniform-page-header-v1">
+html body #appScreen .tab-content:not(#tab-dash) .page-header{margin-top:0!important;margin-bottom:8px!important;row-gap:16px!important;align-items:center!important}
+html body #appScreen .tab-content:not(#tab-dash) .page-header-text{margin:0!important;padding:0!important}
+html body #appScreen .tab-content:not(#tab-dash) :is(.page-header-text,.bps-trash-head) h2{font-size:1.5rem!important;font-weight:800!important;line-height:36px!important;letter-spacing:-.4px!important;margin:0!important}
+html body #appScreen .tab-content:not(#tab-dash) :is(.page-header-text,.bps-trash-head)>p{font-size:.82rem!important;font-weight:400!important;line-height:1.5!important;margin:4px 0 0!important}
+@media(max-width:600px){html body #appScreen .tab-content:not(#tab-dash) :is(.page-header-text,.bps-trash-head) h2{font-size:1.2rem!important;line-height:29px!important}}
+/* गिनती / Total वाली पट्टी */
+html body #appScreen .tab-content :is(.student-count-header,.fee-entry-summary,.bps-sum-row,#classFeeSetupCount){box-sizing:border-box!important;display:flex;align-items:center!important;flex-wrap:wrap;column-gap:14px!important;row-gap:8px!important;min-height:34px;width:100%;margin:0!important;padding:0!important;font-size:.78rem!important;font-weight:700!important}
+html body #appScreen #tab-fees .fee-entry-summary.fee-entry-summary{margin-top:8px!important}
+html body #appScreen #classFeeSetupCount{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--text-secondary)!important}
+html body #appScreen .tab-content .fee-entry-summary>span{font-size:.78rem!important}
+html body #appScreen .bps-sum-row strong{font-size:inherit!important}
+html body #appScreen .bps-sum-row:empty{display:none!important}
+</style>
+<script id="uniform-page-header-order-v1">
+/* Total वाली लाइन को Student Enrollment की तरह सर्च के नीचे रखना */
+(function(){
+  function run(){
+    var total=document.getElementById('expensesTotalAmount');
+    [document.querySelector('#tab-teachers-payout .payroll-summary-line'),
+     document.getElementById('teacherAttendanceSummary'),
+     document.getElementById('studentAttendanceSummary'),
+     total&&total.parentElement].forEach(function(el){
+      if(!el||el.classList.contains('bps-sum-row'))return;
+      var header=el.closest('.page-header');
+      if(!header)return;
+      el.classList.add('bps-sum-row');
+      header.parentNode.insertBefore(el,header.nextSibling);
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+})();
+</script>
+<style id="uniform-page-header-divider-v1">
+/* Expense Tracker: पट्टी Total वाली लाइन के नीचे */
+html body #appScreen #tab-expenses .page-header::after{display:none!important}
+html body #appScreen #tab-expenses .bps-sum-row{position:relative;margin-bottom:16px!important}
+html body #appScreen #tab-expenses .bps-sum-row::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:1px;background:var(--border-strong,#cbd5e1)}
+</style>
+<style id="uniform-page-header-feestructure-v1">
+html body #appScreen #tab-students .page-header + div{margin-top:0!important;column-gap:14px!important;row-gap:8px!important;min-height:34px}
+html body #appScreen #tab-students .page-header + div>span{font-size:.78rem!important}
+</style>
+<style id="uniform-page-header-feedesk-v1">
+html body #appScreen #tab-fees > .glass-card:first-child > div:first-child{row-gap:16px!important;column-gap:16px!important}
+</style>
+<!-- साइडबार बटन पर क्लिक करते समय नीली आउटलाइन हटाना -->
+<style id="sidebar-no-click-outline-v1">
+html body #sidebar .sidebar-btn,
+html body #sidebar .sidebar-btn:hover,
+html body #sidebar .sidebar-btn:focus,
+html body #sidebar .sidebar-btn:focus-visible,
+html body #sidebar .sidebar-btn:active,
+html body #sidebar .sidebar-btn.active{
+  border:1px solid transparent!important;
+  outline:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+</style>
+<!-- साइडबार बटन दबाने पर हल्का "दबा हुआ" एहसास -->
+<style id="sidebar-press-feel-v1">
+/* दबने पर सिर्फ़ अंदर धँसे: रंग और गहराई में कोई बदलाव नहीं */
+html body #sidebar .sidebar-btn.bps-pressed,
+html body #sidebar .sidebar-btn:not(:disabled):active{
+  transform:scale(.95)!important;
+  filter:none!important;
+  transition:transform .07s ease!important;
+}
+html body #sidebar .sidebar-btn:not(.active).bps-pressed,
+html body #sidebar .sidebar-btn:not(.active):not(:disabled):active{
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body #sidebar .sidebar-btn.active.bps-pressed,
+html body #sidebar .sidebar-btn.active:not(:disabled):active{
+  box-shadow:0 2px 8px rgba(57,120,232,.10)!important;
+}
+@media(hover:none){
+  html body #sidebar .sidebar-btn:not(.active):hover{background:transparent!important;box-shadow:none!important;filter:none!important}
+  html body #sidebar .sidebar-btn:not(.active):is(:hover,:active,:focus,.bps-pressed,.sbi-tap),
+  html body #sidebar .sidebar-btn:not(.active):is(:hover,:active,:focus,.bps-pressed,.sbi-tap) :is(.icon-wrapper,.nav-label,i){color:var(--sidebar-text)!important}
+}
+</style>
+<script id="sidebar-press-feel-script-v1">
+/* मोबाइल पर झटपट टैप में भी असर दिखे, इसलिए कम से कम 160ms तक दबा रहे */
+(function(){
+  var btn=null,since=0;
+  function release(wait){
+    if(!btn)return;
+    var b=btn;btn=null;
+    setTimeout(function(){b.classList.remove('bps-pressed');},wait);
+  }
+  document.addEventListener('pointerdown',function(e){
+    var b=e.target.closest&&e.target.closest('#sidebar .sidebar-btn');
+    if(!b||e.button>0)return;
+    release(0);btn=b;since=Date.now();b.classList.add('bps-pressed');
+  },true);
+  document.addEventListener('pointerup',function(){release(Math.max(0,160-(Date.now()-since)));},true);
+  document.addEventListener('pointercancel',function(){release(0);},true);  /* स्क्रॉल करने पर तुरंत हट जाए */
+})();
+</script>
+<!-- QR Attendance: कैमरा के बटन कैमरा स्क्रीन के अंदर -->
+<style id="qra-camera-overlay-v1">
+#tab-qr-attendance .qra-video-wrap{cursor:pointer;min-height:230px}
+#tab-qr-attendance .qra-video-wrap.on{cursor:default}
+#tab-qr-attendance .qra-placeholder{padding:56px 20px 72px}
+html body #tab-qr-attendance #qraStartBtn{position:absolute!important;left:0;right:0;bottom:16px;margin:0 auto!important;width:max-content!important;height:40px;min-height:40px;padding:0 18px!important;white-space:nowrap;z-index:3}
+html body #tab-qr-attendance .qra-video-wrap.on #qraStartBtn{left:auto;right:10px;bottom:10px;margin:0!important;height:34px;min-height:34px;padding:0 12px!important;font-size:.78rem;background:rgba(15,23,42,.65)!important;color:#fff!important;border:0!important}
+/* कैमरा चुनने का बटन: सिर्फ़ कैमरा चालू होने पर, नीचे बाईं तरफ़ */
+html body #appScreen #tab-qr-attendance .qra-video-wrap .qra-cam-chip{display:none!important;position:absolute;left:10px;bottom:10px;z-index:4;margin:0}
+html body #appScreen #tab-qr-attendance .qra-video-wrap.on .qra-cam-chip{display:block!important}
+html body #appScreen #tab-qr-attendance .qra-video-wrap .qra-cam-chip .bps-dd{display:block!important;min-width:0!important;width:auto!important;max-width:none!important}
+html body #appScreen #tab-qr-attendance .qra-video-wrap .qra-cam-chip .bps-dd>button.exam-overview-picker-btn{display:flex!important;align-items:center;gap:7px;width:auto!important;max-width:170px!important;height:34px!important;min-height:34px!important;margin:0!important;padding:0 11px!important;border-radius:999px!important;background:rgba(15,23,42,.65)!important;color:#fff!important;-webkit-text-fill-color:#fff;border:0!important;box-shadow:none!important;font-size:.78rem!important;font-weight:600}
+html body #appScreen #tab-qr-attendance .qra-video-wrap .qra-cam-chip .bps-dd>button.exam-overview-picker-btn::before{content:"\e0d8";font-family:"Font Awesome 6 Free";font-weight:900;font-size:.75rem}
+html body #appScreen #tab-qr-attendance .qra-video-wrap .qra-cam-chip .bps-dd>button.exam-overview-picker-btn i{color:#fff}
+html body #appScreen #tab-qr-attendance .qra-video-wrap .qra-cam-chip .exam-overview-picker-menu{top:auto!important;bottom:calc(100% + 7px)!important;left:0!important;right:auto!important;width:max-content!important;min-width:180px!important;max-width:240px!important}
+html body #appScreen #tab-qr-attendance .qra-video-wrap .qra-cam-chip .bps-dd-list{max-height:150px!important}
+html body #appScreen #tab-qr-attendance .qra-video-wrap .qra-cam-chip .exam-overview-filter-option{white-space:normal!important;text-align:left}
+html body #tab-qr-attendance #qraTorchBtn{position:absolute;right:10px;top:10px;z-index:3;width:34px;height:34px;min-height:34px;border-radius:999px}
+</style>
+<script id="qra-camera-overlay-script-v1">
+/* कैमरा बंद हो तो स्क्रीन पर कहीं भी क्लिक करके चालू करें */
+(function(){
+  document.addEventListener('click',function(e){
+    var w=e.target.closest&&e.target.closest('#qraVideoWrap');
+    if(!w||w.classList.contains('on')||e.target.closest('button,select,label'))return;
+    if(window.qraToggleCamera)window.qraToggleCamera();
+  });
+})();
 </script>
