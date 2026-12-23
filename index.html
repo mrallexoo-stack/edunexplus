@@ -4563,7 +4563,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                 </div>
                 <div class="qra-layout">
 <div class="qra-side qra-left">
-<div class="glass-card qra-cam-card" style="padding:18px;">
+<div class="glass-card qra-cam-card" style="padding:8px 18px 18px;">
                         <div class="qra-section-title" style="margin:0 0 10px;"><i class="fa-solid fa-camera"></i> Live Camera Scanner</div>
                         <div class="qra-video-wrap" id="qraVideoWrap">
                             <video id="qraVideo" playsinline muted autoplay></video>
@@ -4585,7 +4585,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                     </div>
 </div>
 <div class="qra-side qra-right">
-<div class="glass-card" style="padding:18px;">
+<div class="glass-card" style="padding:8px 18px 18px;">
                             <div class="qra-section-title" style="justify-content:space-between;margin:0 0 10px;"><span><i class="fa-solid fa-list-check"></i> Recent Scans <small id="qraLogCount"></small></span></div>
                             <div id="qraResult" class="qra-result qra-idle"><div class="qra-result-empty"><i class="fa-solid fa-expand"></i><span>Scan result will appear here.</span></div></div>
                             
@@ -7172,12 +7172,16 @@ function showSuccessPopup(title, message, callback, receiptHtml) {
     const isFeeDeposit = /fee submitted|fee deposited|fee waived/i.test(String(title || ''));
     const feeStudentId = (isFeeDeposit && typeof currentFeeStudent !== 'undefined' && currentFeeStudent) ? String(currentFeeStudent.id || '') : '';
     popup.dataset.feeStudentId = feeStudentId;
+    const admStudentId = /student added successfully/i.test(String(title || '')) ? String(window.bpsLastAdmissionId || '') : '';
+    popup.dataset.admStudentId = admStudentId;
+    if (admStudentId) prepareAdmissionPdf(admStudentId); // ready before the tap, so the share sheet can open
+    const sendId = feeStudentId || admStudentId;
     const okBtn = document.getElementById('successOkBtn');
     if (okBtn) {
-        okBtn.innerHTML = feeStudentId ? '<i class="fa-brands fa-whatsapp"></i> Send' : '<i class="fa-solid fa-check"></i> OK';
-        okBtn.classList.toggle('ok-btn-whatsapp', !!feeStudentId);
+        okBtn.innerHTML = sendId ? '<i class="fa-brands fa-whatsapp"></i> Send' : '<i class="fa-solid fa-check"></i> OK';
+        okBtn.classList.toggle('ok-btn-whatsapp', !!sendId);
         const green = { 'background': '#25D366', 'background-image': 'none', 'color': '#fff', 'border-color': '#25D366', 'box-shadow': '0 6px 16px rgba(37,211,102,.30)' };
-        Object.keys(green).forEach(k => { if (feeStudentId) okBtn.style.setProperty(k, green[k], 'important'); else okBtn.style.removeProperty(k); });
+        Object.keys(green).forEach(k => { if (sendId) okBtn.style.setProperty(k, green[k], 'important'); else okBtn.style.removeProperty(k); });
     }
     const feePrintBtn = document.getElementById('successPrintBtn');
     if (feePrintBtn) feePrintBtn.style.display = (/fee submitted/i.test(String(title || '')) && typeof pendingFeeReceiptHtml !== 'undefined' && pendingFeeReceiptHtml) ? 'inline-flex' : 'none';
@@ -7196,6 +7200,11 @@ function bpsSuccessOkClick() {
             dep = { amount: Number(last.amount) || 0, discount: Number(last.discount) || 0, mode: last.mode || last.paymentMode || '', receiptNo: last.receiptNo || last.receipt || '', date: new Date().toLocaleDateString('en-IN') };
         }
         try { sendStudentFeeDetailsWhatsApp(studentId, dep); } catch (error) { console.error('WhatsApp send failed:', error); showToast('Fee saved, but WhatsApp message could not be opened.', 'error'); }
+    }
+    const admId = popup ? popup.dataset.admStudentId : '';
+    if (admId) {
+        popup.dataset.admStudentId = '';
+        sendAdmissionWhatsApp(admId).catch(error => { console.error('WhatsApp send failed:', error); showToast('Student saved, but WhatsApp could not be opened.', 'error'); });
     }
     closeSuccessPopup();
 }
@@ -7864,8 +7873,7 @@ function buildAdmissionPages(d) {
         + footer(2);
     return page(p1) + page(p2);
 }
-function showAdmissionForm(student, showConfirmEdit = false, blankMode = false) {
-    const content = document.getElementById('summaryContent');
+function admissionPagesFor(student, blankMode = false) {
     const photoHtml = !blankMode && student.photo ? `<img src="${student.photo}" alt="Student Photo">` : '<div class="photo-placeholder"></div>';
     const emptyValue = blankMode ? '' : 'N/A';
     const totalFee = (student.schoolFee||0) + (student.transportFee||0) + (student.examFee||0) + (student.regFee||0);
@@ -7893,6 +7901,11 @@ function showAdmissionForm(student, showConfirmEdit = false, blankMode = false) 
         fees: { previous: money(student.previousDue), reg: money(student.regFee), exam: money(student.examFee), school: money(student.schoolFee),
                 transport: money(student.transportFee), total: blankMode ? '' : totalFee, paid: blankMode ? '' : paid }
     });
+    return pages;
+}
+function showAdmissionForm(student, showConfirmEdit = false, blankMode = false) {
+    const content = document.getElementById('summaryContent');
+    const pages = admissionPagesFor(student, blankMode);
     content.innerHTML = `<div id="admissionFormContent" style="display:flex;flex-direction:column;gap:12px;background:#e2e8f0;padding:8px;border-radius:8px">${pages}</div>`;
     document.querySelector('#summaryPopup .modal-header h3').textContent = 'Student Details';
     document.querySelector('#summaryPopup .summary-bottom-actions').style.display = 'flex';
@@ -8624,6 +8637,116 @@ function bpsLoadFeePhoto(src) {
             img.src = src;
         } catch (e) { resolve(null); }
     });
+}
+// New admission: the printed Admission Form as a PDF, plus a message to the parent on WhatsApp.
+async function buildAdmissionPdf(student) {
+    const box = document.createElement('div');
+    box.innerHTML = admissionPagesFor(student);
+    const W = 1488, H = 2105; // A4 at 180 dpi
+    const images = [];
+    for (const svg of box.querySelectorAll('svg.adm-page')) {
+        svg.setAttribute('width', W); svg.setAttribute('height', H); svg.style.height = H + 'px'; svg.style.width = W + 'px';
+        const img = new Image();
+        await new Promise((ok, fail) => { img.onload = ok; img.onerror = fail; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)); });
+        await new Promise(r => setTimeout(r, 150)); // lets the photo inside the SVG paint (Safari)
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.drawImage(img, 0, 0, W, H);
+        images.push(Uint8Array.from(atob(c.toDataURL('image/jpeg', 0.92).split(',')[1]), ch => ch.charCodeAt(0)));
+    }
+    // Minimal PDF writer: one full-page JPEG per A4 page.
+    const enc = new TextEncoder(), parts = [], offsets = [];
+    let size = 0;
+    const put = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); size += b.length; };
+    const obj = (n, head, stream) => {
+        offsets[n] = size; put(n + ' 0 obj\n' + head);
+        if (stream) { put('\nstream\n'); put(stream); put('\nendstream'); }
+        put('\nendobj\n');
+    };
+    put('%PDF-1.4\n');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Count ' + images.length + ' /Kids [' + images.map((_, i) => (3 + i * 3) + ' 0 R').join(' ') + '] >>');
+    images.forEach((jpg, i) => {
+        const p = 3 + i * 3, draw = 'q 595.5 0 0 842.25 0 0 cm /I Do Q';
+        obj(p, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.5 842.25] /Resources << /XObject << /I ' + (p + 2) + ' 0 R >> >> /Contents ' + (p + 1) + ' 0 R >>');
+        obj(p + 1, '<< /Length ' + draw.length + ' >>', draw);
+        obj(p + 2, '<< /Type /XObject /Subtype /Image /Width ' + W + ' /Height ' + H + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>', jpg);
+    });
+    const xref = size, count = offsets.length;
+    put('xref\n0 ' + count + '\n0000000000 65535 f \n');
+    for (let n = 1; n < count; n++) put(String(offsets[n]).padStart(10, '0') + ' 00000 n \n');
+    put('trailer\n<< /Size ' + count + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+    const name = String(student.name || 'Student').replace(/[^A-Za-z0-9 ]/g, '').trim();
+    return new File(parts, 'Admission Form ' + name + ' ' + (student.id || '') + '.pdf', { type: 'application/pdf' });
+}
+let bpsAdmissionPdf = { id: '', file: null };
+function prepareAdmissionPdf(studentId) {
+    const s = DB.getStudents().find(st => String(st.id) === String(studentId));
+    const file = s ? buildAdmissionPdf(s).catch(error => { console.warn('Admission PDF could not be created:', error); return null; }) : Promise.resolve(null);
+    bpsAdmissionPdf = { id: String(studentId), file };
+}
+function admissionWhatsAppMessage(s) {
+    const school = DB.getSchoolDetails() || {};
+    const fees = [['Registration Fee', s.regFee], ['Exam Fee', s.examFee], ['School Fee', s.schoolFee], ['Transport Fee', s.transportFee]];
+    const total = fees.reduce((sum, f) => sum + (Number(f[1]) || 0), 0);
+    return [
+        '*' + String(school.name || 'School').toUpperCase() + '*',
+        String(school.address || ''),
+        '━━━━━━━━━━━━━━━━━━━━',
+        '🎓 *ADMISSION CONFIRMED*',
+        '',
+        'Dear Parent,',
+        'Congratulations! Your ward has been admitted successfully. Welcome to our school family.',
+        '',
+        '*Student Name:* ' + (s.name || '-'),
+        "*Father's Name:* " + (s.father || '-'),
+        "*Mother's Name:* " + (s.mother || '-'),
+        '*Class:* ' + ([s.class, s.section].filter(Boolean).join(' - ') || '-'),
+        '*Student ID:* ' + (s.id || '-'),
+        '*Date of Birth:* ' + (studentDobToDisplay(s.dob) || '-'),
+        '*Session:* ' + ((DB.getSelectedSession && DB.getSelectedSession()) || s.sessionUp || '-'),
+        '━━━━━━━━━━━━━━━━━━━━',
+        ...fees.filter(f => Number(f[1])).map(f => f[0] + ': ₹' + Number(f[1]).toLocaleString('en-IN')),
+        '*Total Fee: ₹' + total.toLocaleString('en-IN') + '*',
+        '━━━━━━━━━━━━━━━━━━━━',
+        'The Admission Form (PDF) is attached. Please keep it for your records.',
+        '',
+        'Regards,',
+        '*' + (String(school.principal || '').trim() || 'Principal') + '*',
+        'School Administration'
+    ].join('\n');
+}
+async function sendAdmissionWhatsApp(studentId) {
+    const s = DB.getStudents().find(st => String(st.id) === String(studentId));
+    if (!s) { showToast('Student not found', 'error'); return; }
+    let phone = [s.fatherMobile, s.mobile, s.motherMobile].map(v => String(v || '').replace(/\D/g, '')).find(v => v.length >= 10) || '';
+    if (phone.length === 10) phone = '91' + phone;
+    if (!phone) { showToast('Mobile number is not added. Please add a parent mobile number in Student Enrollment.', 'error'); return; }
+    const number = phone.replace(/^91(?=\d{10}$)/, '');
+    const message = admissionWhatsAppMessage(s);
+    if (bpsAdmissionPdf.id !== String(studentId)) prepareAdmissionPdf(studentId);
+    const pdf = await bpsAdmissionPdf.file;
+    const openChat = () => {
+        const a = document.createElement('a'); a.href = 'whatsapp://send?phone=' + phone + '&text=' + encodeURIComponent(message);
+        a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove();
+    };
+    const downloadAndOpen = () => {
+        if (pdf) {
+            const a = document.createElement('a'); a.href = URL.createObjectURL(pdf); a.download = pdf.name;
+            document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+            showToast('PDF downloaded. Attach it in the WhatsApp chat of ' + number + '.', 'info');
+        } else showToast('PDF could not be created. Only the message is opening.', 'error');
+        openChat();
+    };
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    if (pdf && isMobile && navigator.share && navigator.canShare && navigator.canShare({ files: [pdf] })) {
+        // Some WhatsApp versions drop the caption on documents, so keep the message on the clipboard too.
+        try { navigator.clipboard.writeText(message).catch(() => {}); } catch (e) {}
+        showToast('Choose WhatsApp, select parent ' + number + ' and press Send.', 'info');
+        try { await navigator.share({ files: [pdf], text: message }); }
+        catch (error) { if (!error || error.name !== 'AbortError') downloadAndOpen(); }
+        return;
+    }
+    downloadAndOpen();
 }
 function sendStudentFeeDetailsWhatsApp(studentId, deposit, _photoImg) {
     const student = DB.getStudents().find(item => String(item.id) === String(studentId));
@@ -13007,6 +13130,7 @@ function commitPersonalStudent(e) {
             const newStudent = { id: newId, ...data, paidSchool: 0, paidTransport: 0, paidExam: 0, paidReg: 0, admissionNo: '' };
             students.push(newStudent);
             DB.setStudents(students);
+            window.bpsLastAdmissionId = newId;
             if (useTransport === 'Yes' && route) {
                 let assignments = DB.getTransportAssignments();
                 if (!assignments.find(a => String(a.studentId) === String(newId))) { assignments.push({ studentId: newId, route, joiningDate, status: 'Active', statusDate: joiningDate, transportFee }); DB.setTransportAssignments(assignments); }
@@ -26543,7 +26667,7 @@ html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease f
 })();
 </script>
 <style id="bps-qr-attendance-style">
-.qra-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+.qra-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px 20px;align-items:start}
 .qra-side{display:flex;flex-direction:column;gap:20px;min-width:0}
 .qra-video-wrap{position:relative;width:100%;aspect-ratio:4/3;max-height:62vh;background:#fff;border:1.5px solid var(--border);box-sizing:border-box;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .qra-video-wrap video{width:100%;height:100%;object-fit:cover;display:none}
@@ -26593,7 +26717,9 @@ body.dark-mode .qra-placeholder{color:#cbd5e1}
 .qra-result.ok .qra-badge{background:#16a34a;color:#fff}
 .qra-result.warn .qra-badge{background:#d97706;color:#fff}
 .qra-result.err .qra-badge{background:#dc2626;color:#fff}
-.qra-log{height:150px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.qra-log{height:150px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-top:10px}
+html body #appScreen #tab-qr-attendance #qraLog{scrollbar-width:none!important;-ms-overflow-style:none}
+html body #appScreen #tab-qr-attendance #qraLog::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 .qra-log-empty{color:var(--text-secondary);font-size:.84rem;padding:6px 0}
 .qra-log-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;font-size:.8rem}
 .qra-log-row .t{font-variant-numeric:tabular-nums;color:var(--text-secondary);flex:0 0 auto}
@@ -26606,7 +26732,7 @@ body.dark-mode .qra-placeholder{color:#cbd5e1}
 .qra-finish{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .qra-finish .btn{min-height:40px}
 @media(max-width:900px){.qra-layout{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){#tab-qr-attendance .glass-card{padding:14px!important}}
+@media(max-width:600px){#tab-qr-attendance .glass-card{padding:14px!important}#tab-qr-attendance .qra-side>.glass-card{padding:6px 14px 10px!important}}
 @media(max-width:768px){.qra-video-wrap{aspect-ratio:4/3;max-height:38vh}#tab-qr-attendance .qra-manual,#tab-qr-attendance .qra-manual + .qra-hint{display:none}}
 </style>
 <style id="bps-qr-spacing-focus">
