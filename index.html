@@ -4556,10 +4556,9 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                             <div style="width:100%;"><select id="teacherAttCategorySelect" aria-label="Select Staff" onchange="loadTeacherAttendanceGrid()" style="width:100%;box-sizing:border-box;min-height:40px;"><option value="all">All Staff</option><option value="teachers">Teachers</option><option value="drivers">Drivers</option><option value="staff">Staff</option><option value="other">Other Staff</option></select></div>
                         </div>
                     </div>
-                    <div class="attendance-search-row"><div class="attendance-search-field"><i class="fa-solid fa-search"></i><input type="text" id="teacherAttendanceSearchInput" placeholder="Search by name or ID..." aria-label="Search staff attendance by name or ID" onkeydown="if(event.key==='Enter'){loadTeacherAttendanceGrid();event.preventDefault();}"></div><button type="button" class="btn btn-gray attendance-search-btn" onclick="loadTeacherAttendanceGrid()"><i class="fa-solid fa-search"></i> Search</button><button type="button" class="btn btn-gray attendance-search-btn" onclick="clearAttendanceSearch('teacher')">Clear</button></div>
+                    <div class="attendance-search-row"><div class="attendance-search-field"><i class="fa-solid fa-search"></i><input type="text" id="teacherAttendanceSearchInput" placeholder="Search by name or ID..." aria-label="Search staff attendance by name or ID" onkeydown="if(event.key==='Enter'){loadTeacherAttendanceGrid();event.preventDefault();}"></div><button type="button" class="btn btn-gray attendance-search-btn" onclick="loadTeacherAttendanceGrid()"><i class="fa-solid fa-search"></i> Search</button><button type="button" class="btn btn-gray attendance-search-btn" onclick="clearAttendanceSearch('teacher')">Clear</button><div class="attendance-list-toolbar" style="display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:12px;"><span id="teacherAttTodayDate" class="att-mini-date"></span><div class="attendance-calendar-control"><input type="month" id="teacherAttMonthSelect" aria-label="Select attendance month" onchange="loadTeacherAttendanceGrid()" class="attendance-hidden-month-input"><button type="button" class="attendance-calendar-btn" aria-label="Select attendance month" title="Select attendance month" onclick="openAttendanceMonthPicker('teacherAttMonthSelect')"><i class="fa-regular fa-calendar"></i></button></div><span class="att-more-wrap" style="display:inline-flex;"><button type="button" class="bps-more attendance-calendar-btn" title="Attendance actions" aria-label="Attendance actions" aria-haspopup="menu" aria-expanded="false" style="width:40px;height:40px;border:1px solid var(--border);background:var(--card-bg,#fff);font-size:20px;"><span aria-hidden="true">&#8943;</span></button><span class="bps-menu-src"><button type="button" role="menuitem" class="bps-mi" onclick="markTeacherAttendance()"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Mark Attendance</span></button><button type="button" role="menuitem" class="bps-mi" onclick="bpsAttEditOpen('teacher')"><i class="fa-solid fa-pen" aria-hidden="true"></i><span>Edit Attendance</span></button><button type="button" role="menuitem" class="bps-mi" onclick="bpsAttSheetPrint('teacher')"><i class="fa-solid fa-print" aria-hidden="true"></i><span>Print Attendance Sheet</span></button></span></span></div></div>
                 </div>
                 <div class="glass-card attendance-list-tile" style="padding:24px;">
-                    <div class="attendance-list-toolbar" style="display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:12px;"><span id="teacherAttTodayDate" class="attendance-toolbar-date"></span><div class="attendance-calendar-control"><input type="month" id="teacherAttMonthSelect" aria-label="Select attendance month" onchange="loadTeacherAttendanceGrid()" class="attendance-hidden-month-input"><button type="button" class="attendance-calendar-btn" aria-label="Select attendance month" title="Select attendance month" onclick="openAttendanceMonthPicker('teacherAttMonthSelect')"><i class="fa-regular fa-calendar"></i></button></div><span class="att-more-wrap" style="display:inline-flex;"><button type="button" class="bps-more attendance-calendar-btn" title="Attendance actions" aria-label="Attendance actions" aria-haspopup="menu" aria-expanded="false" style="width:40px;height:40px;border:1px solid var(--border);background:var(--card-bg,#fff);font-size:20px;"><span aria-hidden="true">&#8943;</span></button><span class="bps-menu-src"><button type="button" role="menuitem" class="bps-mi" onclick="markTeacherAttendance()"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Mark Attendance</span></button><button type="button" role="menuitem" class="bps-mi" onclick="bpsAttEditOpen('teacher')"><i class="fa-solid fa-pen" aria-hidden="true"></i><span>Edit Attendance</span></button><button type="button" role="menuitem" class="bps-mi" onclick="bpsAttSheetPrint('teacher')"><i class="fa-solid fa-print" aria-hidden="true"></i><span>Print Attendance Sheet</span></button></span></span></div>
                     <div id="teacherAttGridContainer" class="attendance-grid" style="overflow-x:auto;"></div>
                 </div>
             </div>
@@ -4618,10 +4617,9 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
                             <div style="width:100%;"><select id="studentAttClassSelect" aria-label="Select Class" onchange="loadStudentAttendanceGrid()" style="width:100%;box-sizing:border-box;min-height:40px;"><option value="">Select Class</option></select></div>
                         </div>
                     </div>
-                    <div class="attendance-search-row"><div class="attendance-search-field"><i class="fa-solid fa-search"></i><input type="text" id="studentAttendanceSearchInput" placeholder="Search by name or ID..." aria-label="Search student attendance by name or ID" onkeydown="if(event.key==='Enter'){loadStudentAttendanceGrid();event.preventDefault();}"></div><button type="button" class="btn btn-gray attendance-search-btn" onclick="loadStudentAttendanceGrid()"><i class="fa-solid fa-search"></i> Search</button><button type="button" class="btn btn-gray attendance-search-btn" onclick="clearAttendanceSearch('student')">Clear</button></div>
+                    <div class="attendance-search-row"><div class="attendance-search-field"><i class="fa-solid fa-search"></i><input type="text" id="studentAttendanceSearchInput" placeholder="Search by name or ID..." aria-label="Search student attendance by name or ID" onkeydown="if(event.key==='Enter'){loadStudentAttendanceGrid();event.preventDefault();}"></div><button type="button" class="btn btn-gray attendance-search-btn" onclick="loadStudentAttendanceGrid()"><i class="fa-solid fa-search"></i> Search</button><button type="button" class="btn btn-gray attendance-search-btn" onclick="clearAttendanceSearch('student')">Clear</button><div class="attendance-list-toolbar" style="display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:12px;"><span id="studentAttTodayDate" class="att-mini-date"></span><div class="attendance-calendar-control"><input type="month" id="studentAttMonthSelect" aria-label="Select attendance month" onchange="loadStudentAttendanceGrid()" class="attendance-hidden-month-input"><button type="button" class="attendance-calendar-btn" aria-label="Select attendance month" title="Select attendance month" onclick="openAttendanceMonthPicker('studentAttMonthSelect')"><i class="fa-regular fa-calendar"></i></button></div><span class="att-more-wrap" style="display:inline-flex;"><button type="button" class="bps-more attendance-calendar-btn" title="Attendance actions" aria-label="Attendance actions" aria-haspopup="menu" aria-expanded="false" style="width:40px;height:40px;border:1px solid var(--border);background:var(--card-bg,#fff);font-size:20px;"><span aria-hidden="true">&#8943;</span></button><span class="bps-menu-src"><button type="button" role="menuitem" class="bps-mi" onclick="handleStudentAttendanceAction()"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Mark Attendance</span></button><button type="button" role="menuitem" class="bps-mi" onclick="bpsAttEditOpen('student')"><i class="fa-solid fa-pen" aria-hidden="true"></i><span>Edit Attendance</span></button><button type="button" role="menuitem" class="bps-mi" onclick="bpsAttSheetPrint('student')"><i class="fa-solid fa-print" aria-hidden="true"></i><span>Print Attendance Sheet</span></button></span></span></div></div>
                 </div>
                 <div class="glass-card attendance-list-tile" style="padding:24px;">
-                    <div class="attendance-list-toolbar" style="display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:12px;"><span id="studentAttTodayDate" class="attendance-toolbar-date"></span><div class="attendance-calendar-control"><input type="month" id="studentAttMonthSelect" aria-label="Select attendance month" onchange="loadStudentAttendanceGrid()" class="attendance-hidden-month-input"><button type="button" class="attendance-calendar-btn" aria-label="Select attendance month" title="Select attendance month" onclick="openAttendanceMonthPicker('studentAttMonthSelect')"><i class="fa-regular fa-calendar"></i></button></div><span class="att-more-wrap" style="display:inline-flex;"><button type="button" class="bps-more attendance-calendar-btn" title="Attendance actions" aria-label="Attendance actions" aria-haspopup="menu" aria-expanded="false" style="width:40px;height:40px;border:1px solid var(--border);background:var(--card-bg,#fff);font-size:20px;"><span aria-hidden="true">&#8943;</span></button><span class="bps-menu-src"><button type="button" role="menuitem" class="bps-mi" onclick="handleStudentAttendanceAction()"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Mark Attendance</span></button><button type="button" role="menuitem" class="bps-mi" onclick="bpsAttEditOpen('student')"><i class="fa-solid fa-pen" aria-hidden="true"></i><span>Edit Attendance</span></button><button type="button" role="menuitem" class="bps-mi" onclick="bpsAttSheetPrint('student')"><i class="fa-solid fa-print" aria-hidden="true"></i><span>Print Attendance Sheet</span></button></span></span></div>
                     <div id="studentAttGridContainer" class="attendance-grid" style="overflow-x:auto;"></div>
                 </div>
             </div>
@@ -11691,7 +11689,7 @@ function loadTeacherAttendanceGrid() {
     if (teachers.length === 0) { container.innerHTML = '<p style="color:var(--text-secondary);text-align:center;padding:24px 0;">No staff found.</p>'; return; }
     if (displayedTeachers.length === 0) { container.innerHTML = '<p style="color:var(--text-secondary);text-align:center;padding:24px 0;">No staff matched your search.</p>'; return; }
     const today = new Date();
-    const dateDisplay = today.toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    const dateDisplay = today.toLocaleDateString('en-IN', { day:'numeric', month:'short' });
     const daysInMonth = new Date(year, month, 0).getDate();
     const dayNames = ['S','M','T','W','T','F','S'];
     const allAtt = DB.getAttendance();
@@ -11910,7 +11908,7 @@ function loadStudentAttendanceGrid() {
     updateAttendanceCountSummary('student');
     const searchQuery = (document.getElementById('studentAttendanceSearchInput')?.value || '').trim().toLowerCase();
     const today = new Date();
-    const dateDisplay = today.toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    const dateDisplay = today.toLocaleDateString('en-IN', { day:'numeric', month:'short' });
     const dateLabel = document.getElementById('studentAttTodayDate'); if (dateLabel) dateLabel.textContent = dateDisplay;
     if (!cls && !searchQuery) {
         container.innerHTML = `<p style="color:var(--text-secondary);text-align:center;padding:20px 0;">Select a class to view student attendance.</p>`;
@@ -27474,7 +27472,9 @@ html body #sidebar.sidebar:not(#_):not(#_){height:100vh!important;height:100dvh!
 html body #sidebar .sidebar-nav:not(#_):not(#_){min-height:0!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;}
 }
 /* 1) Attendance list: header row + sticky No./Name tiles take the screen colour instead of a separate white/dark tile */
-html body :is(#tab-student-attendance #studentAttGridContainer,#tab-tch-attendance #teacherAttGridContainer) :is(thead,thead tr,thead th:not(:nth-child(-n+2))):not(#_):not(#_){background:transparent!important;}
+html body :is(#tab-student-attendance #studentAttGridContainer,#tab-tch-attendance #teacherAttGridContainer) :is(thead,thead tr,thead th:not(:nth-child(-n+2))):not(#_):not(#_){background:#fff!important;}
+html body :is(#tab-student-attendance #studentAttGridContainer,#tab-tch-attendance #teacherAttGridContainer) thead th[style*="F3F0FF"]:not(#_):not(#_):not(#_){background:#F3F0FF!important;}
+html.erp-dark body :is(#tab-student-attendance #studentAttGridContainer,#tab-tch-attendance #teacherAttGridContainer) thead th:not(#_):not(#_):not(#_):not(#_){background:#171e2d!important;}
 html body :is(#tab-student-attendance #studentAttGridContainer,#tab-tch-attendance #teacherAttGridContainer) :is(thead th:nth-child(-n+2),tbody td:nth-child(-n+2)):not(#_):not(#_){background-color:#fff!important;background-image:linear-gradient(#fff 0%,#fff 50%,#f5faff 78%,#e9f2ff 100%)!important;background-repeat:no-repeat!important;}
 html.erp-dark body :is(#tab-student-attendance #studentAttGridContainer,#tab-tch-attendance #teacherAttGridContainer) :is(thead th:nth-child(-n+2),tbody td:nth-child(-n+2)):not(#_):not(#_){background-color:#171e2d!important;background-image:linear-gradient(#171e2d 0%,#171e2d 50%,#121723 78%,#1b283b 100%)!important;background-repeat:no-repeat!important;}
 /* 2) Mark / Edit attendance popup: compact Present/Absent select on the right, name + roll + father on the left */
@@ -32544,6 +32544,7 @@ html body #teacherAttGridContainer{ padding-bottom:0 !important; }
   document.addEventListener('mousedown', function (e) {
     if (e.button !== 0 || !e.target.closest) return;
     var h = e.target.closest(SEL);
+    if (h) h = e.target.closest('.bps-list') || h;
     if (h && h.scrollWidth > h.clientWidth) d = { h: h, x: e.pageX, l: h.scrollLeft, m: false };
   });
   document.addEventListener('mousemove', function (e) {
@@ -32901,10 +32902,29 @@ html body #appScreen .bps-sum-row:empty{display:none!important}
       el.classList.add('bps-sum-row');
       header.parentNode.insertBefore(el,header.nextSibling);
     });
+    /* अटेंडेंस: कैलेंडर + ⋯ को Total/Present/Absent वाली लाइन में दाईं तरफ रखना */
+    ['teacher','student'].forEach(function(kind){
+      var sum=document.getElementById(kind+'AttendanceSummary');
+      var month=document.getElementById(kind+'AttMonthSelect');
+      var bar=month&&month.closest('.attendance-list-toolbar');
+      if(!sum||!bar||sum.parentNode.classList.contains('bps-att-sum'))return;
+      var row=document.createElement('div');row.className='bps-att-sum';
+      sum.parentNode.insertBefore(row,sum);
+      row.appendChild(sum);row.appendChild(bar);
+    });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 })();
 </script>
+<style id="attendance-sum-row-actions">
+html body #appScreen .bps-att-sum{display:flex;align-items:center;gap:8px;width:100%}
+html body #appScreen .bps-att-sum>.bps-sum-row{flex:1 1 auto;min-width:0;width:auto!important}
+html body #appScreen .bps-att-sum>.attendance-list-toolbar:not(#_){flex:0 0 auto!important;width:auto!important;margin:0 0 0 auto!important;padding:0!important;min-height:0!important;flex-wrap:nowrap!important;gap:4px!important}
+html body #appScreen .bps-att-sum .att-mini-date{display:none}
+html body #appScreen .bps-att-sum .attendance-calendar-btn:not(#_):not(#_){width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;flex:0 0 34px!important}
+html body #appScreen .bps-att-sum .attendance-hidden-month-input:not(#_):not(#_){width:1px!important;min-width:0!important;height:1px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;opacity:0!important;box-shadow:none!important;background:transparent!important}
+@media(max-width:420px){html body #appScreen .bps-att-sum>.bps-sum-row:not(#_):not(#_){column-gap:7px!important;font-size:.71rem!important}html body #appScreen .bps-att-sum .att-count-item{gap:3px}html body #appScreen .bps-att-sum:not(#_){gap:4px}html body #appScreen .bps-att-sum>.attendance-list-toolbar:not(#_):not(#_){gap:0!important}}
+</style>
 <style id="uniform-page-header-divider-v1">
 /* Expense Tracker: पट्टी Total वाली लाइन के नीचे */
 html body #appScreen #tab-expenses .page-header::after{display:none!important}
@@ -33014,49 +33034,114 @@ html body #tab-qr-attendance #qraTorchBtn{position:absolute;right:10px;top:10px;
   });
 })();
 </script>
-<style id="bps-fixed-page-header-v1">
-/* हर फ़ंक्शन का हेडर अपनी जगह रुका रहे, सिर्फ़ उसके नीचे की लिस्ट स्क्रॉल हो */
-html body #appScreen .page-content .bps-stick-host{overflow:visible!important}
-html body #appScreen .page-content .tab-content .bps-stick{position:sticky!important;top:var(--bps-top,0px)!important;z-index:40!important;translate:none!important}
-html body #appScreen .page-content .tab-content .bps-stick:not(#_x):not(#_y):not(#_z):not(#_w){background-color:var(--card-bg,#fff)!important}
-html body #appScreen .page-content .tab-content .bps-stick-part{background:var(--card-bg,#fff)!important;box-shadow:0 -14px 0 var(--card-bg,#fff),0 8px 0 var(--card-bg,#fff)!important}
+<style id="bps-fixed-page-header-v2">
+/* हेडर अपनी जगह स्थिर; सिर्फ़ लिस्ट अपने डिब्बे में स्क्रॉल होती है */
+html body #appScreen .page-content .tab-content .bps-list{max-height:var(--bps-h)!important;overflow:auto!important;overscroll-behavior:contain;min-height:0!important}
+html body #appScreen .page-content .tab-content .bps-list table thead th{position:sticky!important;top:0!important;z-index:7!important;box-shadow:inset 0 -1px 0 var(--border,#e2e8f0)}
+html body #appScreen .page-content .tab-content .bps-list table thead th:not([style*="background"]){background-color:var(--card-bg,#fff)!important}
+html body #appScreen .page-content .tab-content .bps-list table thead th[style*="left:"]{z-index:9!important}
 </style>
-<script id="bps-fixed-page-header-script-v1">
+<style id="ruler-and-attendance-fix-v1">
+/* 1) मुख्य स्क्रीन का रूलर हटाया (स्क्रॉल चालू है) */
+html body #appScreen > .page-content:not(#_):not(#_){scrollbar-width:none!important;scrollbar-gutter:auto!important;-ms-overflow-style:none!important}
+html body #appScreen > .page-content:not(#_):not(#_)::-webkit-scrollbar{display:none!important;width:0!important}
+/* 2) लिस्ट का रूलर: पारदर्शी बैकग्राउंड */
+html body .bps-unclip:not(#_){overflow:visible!important}
+html body .bps-list:not(#_):not(#_){scrollbar-width:auto!important;scrollbar-color:auto!important}
+html body .bps-list:not(#_):not(#_)::-webkit-scrollbar{width:9px!important;background:transparent!important}
+html body .bps-list:not(#_):not(#_)::-webkit-scrollbar-track,
+html body .bps-list:not(#_):not(#_)::-webkit-scrollbar-corner{background:transparent!important}
+html body .bps-list:not(#_):not(#_)::-webkit-scrollbar-thumb{background:#64748b!important;border:2px solid transparent!important;background-clip:padding-box!important;border-radius:10px!important}
+@supports (-moz-appearance:none){html body .bps-list:not(#_):not(#_){scrollbar-width:thin!important;scrollbar-color:#64748b transparent!important}}
+/* 3) अटेंडेंस: नीचे वाला आड़ा रूलर नहीं */
+html body :is(#studentAttGridContainer,#teacherAttGridContainer):not(#_) *::-webkit-scrollbar,
+html body .bps-list:is(#studentAttGridContainer,#teacherAttGridContainer):not(#_):not(#_)::-webkit-scrollbar{height:0!important}
+html body :is(#studentAttGridContainer,#teacherAttGridContainer):not(#_) *{scrollbar-color:auto!important;scrollbar-width:auto!important}
+@supports (-moz-appearance:none){html body :is(#studentAttGridContainer,#teacherAttGridContainer):not(#_) *,html body .bps-list:is(#studentAttGridContainer,#teacherAttGridContainer):not(#_):not(#_){scrollbar-width:none!important}}
+/* 4) तारीख/दिन वाला हेडर ठोस रहे, नाम उसके पीछे न दिखें */
+html body :is(#studentAttGridContainer,#teacherAttGridContainer) table thead th:not(#_):not(#_):not(#_){position:sticky!important;top:0!important;background-color:#fff!important}
+html body :is(#studentAttGridContainer,#teacherAttGridContainer) table thead th[style*="F3F0FF"]:not(#_):not(#_):not(#_){background-color:#F3F0FF!important}
+html.erp-dark body :is(#studentAttGridContainer,#teacherAttGridContainer) table thead th:not(#_):not(#_):not(#_){background-color:#171e2d!important}
+/* 5) खोज वाली पट्टी में: छोटी तारीख + कैलेंडर + एक्शन */
+html body .attendance-search-row .attendance-list-toolbar:not(#_){margin:0 0 0 auto!important;flex-wrap:nowrap!important;width:auto!important;flex:0 0 auto!important}
+html body .att-mini-date{font-size:.78rem;font-weight:700;white-space:nowrap;color:var(--text-primary)}
+</style>
+
+<script id="bps-fixed-page-header-script-v2">
 (function(){
-  var SUM='.bps-sum-row,.student-count-header,.fee-entry-summary,#classFeeSetupCount';
+  var HEAD='.page-header,.page-header-text,.bps-trash-head,h2';
   var queued=false;
-  function shown(e){return e.offsetHeight>0;}
-  function set(e,part,top){
-    e.classList.add('bps-stick');e.classList.toggle('bps-stick-part',part);
-    var v=top+'px';if(e.style.getPropertyValue('--bps-top')!==v)e.style.setProperty('--bps-top',v);
+  function shown(e){return e.offsetHeight>0&&!/^(STYLE|SCRIPT)$/.test(e.tagName)&&!/fixed|absolute/.test(getComputedStyle(e).position);}
+  /* पेज का सबसे लंबा हिस्सा नीचे तक खोजें - वही लिस्ट है */
+  function findList(tab){
+    var el=tab;
+    for(;;){
+      var kids=Array.prototype.filter.call(el.children,shown);
+      if(!kids.length)return el;
+      if(kids.some(function(k){return k.tagName==='TABLE'&&k.offsetHeight>el.offsetHeight*0.5;}))return el;
+      var big=kids.reduce(function(a,b){return b.offsetHeight>a.offsetHeight?b:a;});
+      var hasHead=el===tab||el.querySelector(HEAD);
+      if(!hasHead&&big.offsetHeight<el.offsetHeight*0.6)return el;
+      if(big.matches(HEAD)||big.tagName==='TABLE')return el;
+      /* हेडर वाले डिब्बे में कई बड़े हिस्से हों तो उन्हें एक लिस्ट में समेटें */
+      if(hasHead&&el!==tab&&big.offsetHeight<el.offsetHeight*0.6)return wrapRest(el)||el;
+      el=big;
+    }
+  }
+  function wrapRest(card){
+    var kids=Array.prototype.slice.call(card.children),i=0;
+    while(i<kids.length&&!(kids[i].matches(HEAD)||kids[i].querySelector(HEAD)))i++;
+    var rest=kids.slice(i+1);if(!rest.length)return null;
+    var box=document.createElement('div');box.className='bps-list-box';
+    card.insertBefore(box,rest[0]);rest.forEach(function(k){box.appendChild(k);});
+    return box;
   }
   function apply(){
     queued=false;
     var sc=document.querySelector('#appScreen .page-content');
     var tab=sc&&sc.querySelector('.tab-content.active');
-    if(!tab||tab.id==='tab-dash')return;
-    var card=tab.querySelector(':scope > .glass-card');
-    var head=card&&card.querySelector('.page-header,.page-header-text,h2');
-    if(!head)return;
-    while(head.parentElement!==card)head=head.parentElement;
-    var kids=Array.prototype.slice.call(card.children),i=kids.indexOf(head),group=kids.slice(0,i+1);
-    for(var j=i+1;j<kids.length;j++){
-      var k=kids[j];
-      if(k.matches(SUM)||!shown(k)||(k.offsetHeight<=48&&!k.querySelector('table,input'))||/^(STYLE|SCRIPT)$/.test(k.tagName))group.push(k);else break;
+    if(!tab||tab.id==='tab-dash'||!tab.offsetHeight)return;
+    var list=tab.querySelector('.bps-list');
+    if(list&&!list.offsetHeight){list.classList.remove('bps-list');unstick(list);list=null;}
+    var style=getComputedStyle(sc),pad=parseFloat(style.paddingBottom)||0;
+    if(!list){
+      if(tab.getBoundingClientRect().bottom-sc.getBoundingClientRect().top+sc.scrollTop+pad<=sc.clientHeight+2)return;
+      list=findList(tab);if(!list||list===tab||list.querySelector('.page-header'))return;
     }
-    var rest=kids.slice(group.length).some(shown);
-    /* हेडर वाला पूरा टाइल छोटा हो और उसके नीचे अलग टाइल में लिस्ट हो, तो पूरा टाइल रोकें */
-    if(!rest&&card.offsetHeight<=sc.clientHeight*0.6){set(card,false,0);return;}
-    card.classList.add('bps-stick-host');card.classList.remove('bps-stick');
-    var top=14;
-    group.filter(shown).forEach(function(e){set(e,true,top);top+=e.offsetHeight+8;});
+    var r=list.getBoundingClientRect(),top=r.top-sc.getBoundingClientRect().top+sc.scrollTop;
+    var below=Math.max(0,tab.getBoundingClientRect().bottom-r.bottom);
+    var h=Math.floor(sc.clientHeight-top-below-pad);
+    /* बहुत छोटी स्क्रीन पर पूरा पेज ही सामान्य रूप से स्क्रॉल हो */
+    if(h<160){list.classList.remove('bps-list');unstick(list);return;}
+    var v=h+'px';if(list.style.getPropertyValue('--bps-h')!==v)list.style.setProperty('--bps-h',v);
+    if(!list.classList.contains('bps-list'))list.classList.add('bps-list');
+    stick(list,sc);
+    if(sc.scrollTop)sc.scrollTop=0;
+  }
+  /* लिस्ट का रूलर स्क्रीन के दाएँ किनारे से चिपकाएँ; अंदर का कंटेंट अपनी जगह रहे */
+  function stick(list,sc){
+    for(var p=list.parentElement;p&&p!==sc;p=p.parentElement)if(!p.classList.contains('bps-unclip'))p.classList.add('bps-unclip');
+    var old=list._bpsGap||0;
+    var gap=Math.max(0,Math.round(sc.getBoundingClientRect().left+sc.clientLeft+sc.clientWidth-(list.getBoundingClientRect().right-old)));
+    if(gap===old)return;
+    list._bpsGap=gap;
+    var st=list.style;
+    st.setProperty('width','calc(100% + '+gap+'px)','important');
+    st.setProperty('max-width','none','important');
+    st.setProperty('margin-right',-gap+'px','important');
+    st.setProperty('padding-right',Math.max(0,gap-9)+'px','important');
+    st.setProperty('box-sizing','border-box','important');
+  }
+  function unstick(list){
+    if(!list._bpsGap)return;
+    list._bpsGap=0;
+    ['width','max-width','margin-right','padding-right','box-sizing'].forEach(function(n){list.style.removeProperty(n);});
   }
   function queue(){if(!queued){queued=true;requestAnimationFrame(apply);}}
   function start(){
     var sc=document.querySelector('#appScreen .page-content');if(!sc)return;
-    new MutationObserver(queue).observe(sc,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+    new MutationObserver(queue).observe(sc,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
     window.addEventListener('resize',queue);
-    sc.addEventListener('scroll',queue,{passive:true});
     queue();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
