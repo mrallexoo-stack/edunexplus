@@ -815,7 +815,7 @@ html.erp-dark{color-scheme:dark;background:#0b1220}
 html.erp-dark body{background-color:#0b1220}
 .theme-toggle-btn{width:38px;height:38px;min-width:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:0;margin-right:10px;cursor:pointer;background:var(--primary-light,#eff6ff);color:var(--primary,#0756a5);border:1px solid var(--primary-border,#bfdbfe);box-shadow:0 1px 2px rgba(15,23,42,.06);transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease}
 .theme-toggle-btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(15,23,42,.14)}
-.theme-toggle-btn:active{transform:scale(.95)}
+.theme-toggle-btn:active{transform:none}
 .theme-toggle-btn:focus-visible{outline:2px solid var(--primary,#0756a5);outline-offset:2px}
 .theme-toggle-btn svg{width:18px;height:18px;display:block}
 .theme-toggle-btn .tt-moon{fill:currentColor}
@@ -996,7 +996,7 @@ body{ min-height: 100vh; color: var(--text-primary);
             transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.25s ease;
             box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25); position: relative; overflow: hidden;}
 .btn-login:hover{ background: #1D4ED8; box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35); transform: translateY(-1px);}
-.btn-login:active{ transform: translateY(0) scale(0.985); box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2);}
+.btn-login:active{ transform: translateY(0); box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2);}
 .btn-login:focus-visible{ outline: 3px solid rgba(37, 99, 235, 0.4); outline-offset: 2px;}
 .btn-login:disabled{ opacity: 0.7; cursor: not-allowed; transform: none;}
 .btn-login .spinner{
@@ -1129,7 +1129,7 @@ body{ min-height: 100vh; color: var(--text-primary);
 .page-header-text h2 i{ color: var(--primary); font-size: 1.3rem;}
 .page-header-text p{ font-size: 0.82rem; color: var(--text-secondary); margin: 4px 0 0;}
 .btn{ display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; padding: 0 18px; border-radius: var(--radius-btn); font-size: 0.82rem; font-weight: 600; font-family: inherit; border: 1px solid transparent; cursor: pointer; transition: all var(--transition); white-space: nowrap; text-decoration: none; line-height: 1;}
-.btn:active{ transform: scale(0.98);}
+.btn:active{ transform:none;}
 .btn-primary{ background: var(--primary); color: #fff; border-color: var(--primary);}
 .btn-primary:hover{ background: var(--primary-dark); border-color: var(--primary-dark); box-shadow: 0 4px 12px rgba(37,99,235,0.28);}
 .btn-secondary{ background: var(--card-bg); color: var(--primary); border-color: var(--primary-border);}
@@ -1144,7 +1144,7 @@ body{ min-height: 100vh; color: var(--text-primary);
 .btn-gray:hover{ background: var(--sidebar-hover); color: var(--text-primary);}
 .btn-sm{ height: 32px; padding: 0 12px; font-size: 0.75rem;}
 .action-btn-sm{ display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 7px; font-size: 0.73rem; font-weight: 600; font-family: inherit; border: 1px solid transparent; cursor: pointer; transition: all var(--transition); white-space: nowrap; line-height: 1;}
-.action-btn-sm:active{ transform: scale(0.97);}
+.action-btn-sm:active{ transform:none;}
 .action-btn-sm.add{ background: var(--primary); color: #fff; border-color: var(--primary);}
 .action-btn-sm.add:hover{ background: var(--primary-dark); box-shadow: 0 3px 10px rgba(37,99,235,0.25);}
 .action-btn-sm.edit{ background: var(--card-bg); color: var(--primary); border-color: var(--primary-border);}
@@ -1617,7 +1617,7 @@ body{ background:linear-gradient(180deg,#f3f8fe 0%,#eef4fb 100%);}
 .quick-action-card:hover:before{ transform:scaleX(1);}
 .quick-action-card:hover:after{ transform:scale(1.35);}
 .quick-action-icon{ display:grid;place-items:center;width:47px;height:47px;border-radius:14px;background:var(--action-bg);color:var(--action);font-size:1.2rem;margin-bottom:14px;transition:transform .25s ease;position:relative;z-index:1;}
-.quick-action-card:hover .quick-action-icon{ transform:translateY(-2px) rotate(-3deg) scale(1.06);}
+
 .quick-action-title{ font-size:.87rem;font-weight:800;line-height:1.35;position:relative;z-index:1;}
 .quick-action-desc{ font-size:.7rem;line-height:1.5;color:#718198;margin-top:5px;position:relative;z-index:1;}
 .quick-action-arrow{ align-self:flex-end;margin-top:12px;color:var(--action);font-size:.78rem;position:relative;z-index:1;}
@@ -1915,7 +1915,7 @@ body:has(#appScreen:not(.hidden)) #appScreen:not(.hidden) > .page-content::after
 <style id="row-profile-actions-style">
 #tab-student-personal .page-header #studentPersonalActions,#tab-teacher-management .page-header #teacherManagementActions{display:none!important}
 .row-icon-btn{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:8px;background:var(--surface);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease;color:var(--text-primary)}
-.row-icon-btn:hover{transform:translateY(-1px);box-shadow:0 3px 9px rgba(15,23,42,.12)}
+.row-icon-btn:hover{box-shadow:0 3px 9px rgba(15,23,42,.12)}
 .row-edit-btn:hover{background:var(--primary-light);color:var(--primary)}
 .row-delete-btn{color:var(--danger)}
 .row-delete-btn:hover{background:rgba(220,38,38,.09)}
@@ -5411,9 +5411,13 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
                 </div>
             </div>
             <div id="tab-trash-bin" class="tab-content">
+                <div class="glass-card" style="padding:24px;margin-bottom:20px;">
+                    <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:0;">
+                        <div class="page-header-text" style="flex:1;min-width:0;"><h2><i class="fa-solid fa-recycle"></i> Trash Bin</h2><p>Everything you delete in the ERP comes here first. Restore it or delete it forever.</p></div>
+                        <span class="bps-more-wrap" style="display:inline-flex;align-items:center;flex:none;"><button type="button" class="bps-more" title="More actions" aria-label="More actions" aria-haspopup="menu" aria-expanded="false" style="width:36px;height:34px;border:1px solid var(--border);background:var(--card-bg,#fff);font-size:20px;"><span aria-hidden="true">&#8943;</span></button><span class="bps-menu-src"><button type="button" role="menuitem" class="bps-mi bps-mi-del" onclick="bpsTrashEmpty()"><i class="fa-solid fa-trash" aria-hidden="true"></i><span>Empty Trash</span></button></span></span>
+                    </div>
+                </div>
                 <div class="glass-card" style="padding:24px;">
-                    <div class="bps-trash-top"><div class="bps-trash-head"><h2><i class="fa-solid fa-recycle"></i> Trash Bin</h2><p>Everything you delete in the ERP comes here first. Restore it or delete it forever.</p></div>
-                    <button type="button" class="bps-trash-btn empty" id="bpsTrashEmptyBtn" onclick="bpsTrashEmpty()"><i class="fa-solid fa-trash"></i> Empty Trash</button></div>
                     <div class="bps-trash-note"><i class="fa-regular fa-clock"></i><span>Items stay here for <b>30 days</b>. After that they are permanently deleted automatically.</span></div>
                     <div id="bpsTrashList" class="bps-trash-list"></div>
                 </div>
@@ -7390,7 +7394,7 @@ body { background:var(--page-bg) !important; color:var(--text-primary); }
 :where(.btn-primary,.btn-login,.action-btn-sm.add,.action-btn-sm.download,.action-btn-sm.excel,.action-btn-sm.pdf,.detail-btn,.slip-btn):not(:disabled):hover { background:#e1edff !important; color:#204f9d !important; }
 :where(.btn-success,.pay-salary-btn,.deposit-fee-btn):not(:disabled):hover { background:#ddf4e5 !important; }
 :where(.btn-danger,.action-btn-sm.del):not(:disabled):hover { background:#ffe3e6 !important; }
-:where(button,input[type="button"],input[type="submit"],input[type="reset"],.btn,.action-btn,.action-btn-sm,.square-btn,.activate-btn,.deposit-fee-btn,.detail-btn,.pay-salary-btn,.slip-btn,.btn-login):not(:disabled):active { transform:scale(.985); }
+:where(button,input[type="button"],input[type="submit"],input[type="reset"],.btn,.action-btn,.action-btn-sm,.square-btn,.activate-btn,.deposit-fee-btn,.detail-btn,.pay-salary-btn,.slip-btn,.btn-login):not(:disabled):active { transform:none; }
 /* Sidebar remains readable but uses a light active state instead of a dark block. */
 .sidebar-btn { min-height:42px !important; height:42px !important; border-radius:9px !important; }
 .sidebar-btn.active { background:#eaf2ff !important; color:#245fc2 !important; box-shadow:inset 3px 0 #4c83e8 !important; font-weight:700 !important; }
@@ -17826,7 +17830,7 @@ function showStyledUnsavedConfirm(message, onDecision) {
         document.body.appendChild(overlay);
         const style = document.createElement('style');
         style.id = 'bpsUnsavedConfirmStyles';
-        style.textContent = `#bpsUnsavedConfirmOverlay{position:fixed;inset:var(--header-height,76px) 0 0 var(--sidebar-width,272px);z-index:1000000;display:flex;align-items:center;justify-content:center;padding:16px;background:transparent!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}#bpsUnsavedConfirmOverlay.bps-show{opacity:1;visibility:visible}#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-card{width:min(90vw,360px);max-width:360px;background:rgba(255,255,255,.96);color:#334155;border:1px solid rgba(255,255,255,.8);border-radius:20px;padding:20px 20px 18px;box-shadow:0 20px 55px rgba(15,23,42,.18);transform:translateY(14px) scale(.98);transition:transform .22s ease;font-family:inherit;text-align:center;max-height:88vh;overflow-y:auto}#bpsUnsavedConfirmOverlay.bps-show .bps-unsaved-confirm-card{transform:translateY(0) scale(1)}#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-header{display:flex;flex-direction:column;align-items:center;gap:12px;margin:0 0 12px;padding:0;border:0}#bpsUnsavedConfirmOverlay .bps-unsaved-warning-icon{width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(239,68,68,.12);color:#dc5555;border:0;position:relative;animation:bpsConfirmPulse 2s ease-out infinite}#bpsUnsavedConfirmOverlay .bps-unsaved-warning-icon:before{content:"";position:absolute;inset:-6px;border:2px solid rgba(239,68,68,.22);border-radius:50%;animation:bpsConfirmRing 2s ease-out infinite}#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-title{font-size:22px;line-height:1.3;font-weight:800;color:#334155;margin:0}#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-message{text-align:center;font-size:14px;line-height:1.5;color:#526174;white-space:pre-line;margin:0 auto 18px;max-width:310px}#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-actions{display:flex;gap:10px;justify-content:center;padding-top:0}#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-actions button{display:inline-flex;align-items:center;justify-content:center;min-width:100px;height:40px;border-radius:10px;padding:0 18px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s ease;border:1px solid transparent}#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-actions button:active{transform:scale(.98)}#bpsUnsavedConfirmOverlay .bps-unsaved-no{background:#edf1f6;border:1px solid #e2e8f0;color:#334155}#bpsUnsavedConfirmOverlay .bps-unsaved-no:hover{background:#e2e8f0}#bpsUnsavedConfirmOverlay .bps-unsaved-yes{background:#28548f;border:1px solid #28548f;color:#fff}#bpsUnsavedConfirmOverlay .bps-unsaved-yes:hover{background:#214779}@media(max-width:480px){#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-card{width:min(92vw,340px);padding:18px 16px;border-radius:18px}#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-actions{justify-content:stretch}#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-actions button{flex:1;min-width:0}}`;
+        style.textContent = `#bpsUnsavedConfirmOverlay{position:fixed;inset:var(--header-height,76px) 0 0 var(--sidebar-width,272px);z-index:1000000;display:flex;align-items:center;justify-content:center;padding:16px;background:transparent!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}#bpsUnsavedConfirmOverlay.bps-show{opacity:1;visibility:visible}#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-card{width:min(90vw,360px);max-width:360px;background:rgba(255,255,255,.96);color:#334155;border:1px solid rgba(255,255,255,.8);border-radius:20px;padding:20px 20px 18px;box-shadow:0 20px 55px rgba(15,23,42,.18);transform:translateY(14px) scale(.98);transition:transform .22s ease;font-family:inherit;text-align:center;max-height:88vh;overflow-y:auto}#bpsUnsavedConfirmOverlay.bps-show .bps-unsaved-confirm-card{transform:translateY(0) scale(1)}#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-header{display:flex;flex-direction:column;align-items:center;gap:12px;margin:0 0 12px;padding:0;border:0}#bpsUnsavedConfirmOverlay .bps-unsaved-warning-icon{width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(239,68,68,.12);color:#dc5555;border:0;position:relative;animation:bpsConfirmPulse 2s ease-out infinite}#bpsUnsavedConfirmOverlay .bps-unsaved-warning-icon:before{content:"";position:absolute;inset:-6px;border:2px solid rgba(239,68,68,.22);border-radius:50%;animation:bpsConfirmRing 2s ease-out infinite}#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-title{font-size:22px;line-height:1.3;font-weight:800;color:#334155;margin:0}#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-message{text-align:center;font-size:14px;line-height:1.5;color:#526174;white-space:pre-line;margin:0 auto 18px;max-width:310px}#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-actions{display:flex;gap:10px;justify-content:center;padding-top:0}#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-actions button{display:inline-flex;align-items:center;justify-content:center;min-width:100px;height:40px;border-radius:10px;padding:0 18px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s ease;border:1px solid transparent}#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-actions button:active{transform:scale(.99)}#bpsUnsavedConfirmOverlay .bps-unsaved-no{background:#edf1f6;border:1px solid #e2e8f0;color:#334155}#bpsUnsavedConfirmOverlay .bps-unsaved-no:hover{background:#e2e8f0}#bpsUnsavedConfirmOverlay .bps-unsaved-yes{background:#28548f;border:1px solid #28548f;color:#fff}#bpsUnsavedConfirmOverlay .bps-unsaved-yes:hover{background:#214779}@media(max-width:480px){#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-card{width:min(92vw,340px);padding:18px 16px;border-radius:18px}#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-actions{justify-content:stretch}#bpsUnsavedConfirmOverlay .bps-unsaved-confirm-actions button{flex:1;min-width:0}}`;
         style.textContent += `@media(prefers-reduced-motion:reduce){#bpsUnsavedConfirmOverlay .bps-unsaved-warning-icon,#bpsUnsavedConfirmOverlay .bps-unsaved-warning-icon:before{animation:none!important}}`;
         style.textContent += `@media(max-width:768px){#bpsUnsavedConfirmOverlay{inset:var(--header-height,70px) 0 0 0}}`;
         document.head.appendChild(style);
@@ -19191,11 +19195,11 @@ applyTodayCollectionVisibility();
   transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease !important;
   -webkit-tap-highlight-color: transparent;}
 :where(button, input[type="button"], input[type="submit"], input[type="reset"], .btn, .action-btn, .action-btn-sm, .square-btn, .activate-btn, .deposit-fee-btn, .detail-btn, .pay-salary-btn, .slip-btn, .sidebar-btn, .quick-action-card):not(:disabled):not([aria-disabled="true"]):hover{
-  transform: translateY(-1px) !important;
   filter: brightness(1.025);
   box-shadow: 0 3px 9px rgba(15, 23, 42, .10) !important;}
+.sidebar-btn:not(:disabled):not([aria-disabled="true"]):hover{ transform: translateY(-1px) !important;}
 :where(button, input[type="button"], input[type="submit"], input[type="reset"], .btn, .action-btn, .action-btn-sm, .square-btn, .activate-btn, .deposit-fee-btn, .detail-btn, .pay-salary-btn, .slip-btn, .sidebar-btn, .quick-action-card):not(:disabled):active{
-  transform: translateY(0) scale(.985) !important;
+  transform: translateY(0) !important;
   filter: brightness(.99);
   box-shadow: 0 1px 3px rgba(15, 23, 42, .08) !important;}
 :where(button, input[type="button"], input[type="submit"], input[type="reset"], .btn, .action-btn, .action-btn-sm, .square-btn, .activate-btn, .deposit-fee-btn, .detail-btn, .pay-salary-btn, .slip-btn, .quick-action-card):not(.sidebar-btn):focus-visible{
@@ -21625,7 +21629,7 @@ html body #loginScreen:not(.login-settled) *::after{transition:none!important}
 #tab-student-personal .student-count-badge.boys .fa-person{ color: #2563eb !important; font-size: 1rem;}
 #tab-student-personal .student-count-badge.girls .fa-person-dress{ color: #db2777 !important; font-size: 1rem;}
 #tab-student-personal .student-list-icon-action{ width: auto !important; min-width: 0 !important; height: auto !important; min-height: 0 !important; padding: 2px 4px !important; margin: 0 3px !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; font-size: 16px !important; line-height: 1 !important;}
-#tab-student-personal .student-list-icon-action:hover{ background: transparent !important; box-shadow: none !important; transform: translateY(-1px);}
+#tab-student-personal .student-list-icon-action:hover{ background: transparent !important; box-shadow: none !important; }
 #tab-student-personal .student-list-icon-action.row-edit-btn{ color: var(--primary, #2563eb) !important;}
 #tab-student-personal .student-list-icon-action.row-leftout-btn{ color: #b45309 !important;}
 </style>
@@ -21780,6 +21784,7 @@ html body .sidebar .sidebar-btn.active,
 html body .sidebar-btn.active{
   background: linear-gradient(135deg, #ffffff 0%, #f5faff 45%, #e9f2ff 100%) !important;
   background-color: #f5faff !important;
+  background-origin: border-box !important; /* ग्रेडियंट 1px बॉर्डर तक पूरा भरे, किनारे पर सफ़ेद लाइन न बने */
   color: #245fc2 !important;
   border: 1px solid transparent !important;
   box-shadow: 0 2px 8px rgba(57, 120, 232, 0.10) !important;
@@ -25391,7 +25396,7 @@ html body #mainHeader #schoolAddressHeader#schoolAddressHeader{
   border:0 none !important; border-width:0 !important; border-image:none !important; border-image-source:none !important; border-image-width:0 !important;
   background:none !important;
   color:var(--text-secondary,#607089) !important; -webkit-text-fill-color:var(--text-secondary,#607089) !important;
-  font-family:inherit !important; font-style:italic !important; font-weight:500 !important;
+  font-family:inherit !important; font-style:normal !important; font-weight:500 !important;
   font-size:.78rem !important; line-height:1.3 !important;
   white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important;}
 html body #mainHeader #schoolAddressHeader#schoolAddressHeader i{ color:#f88800 !important; -webkit-text-fill-color:#f88800 !important; margin-right:5px !important;}
@@ -27918,7 +27923,6 @@ body.dark-mode #tab-trash-bin .bps-trash-title{color:#e5e7eb}
   function render(){
     var host=document.getElementById('bpsTrashList');if(!host)return;
     var list=purge();
-    var emptyBtn=document.getElementById('bpsTrashEmptyBtn');if(emptyBtn)emptyBtn.disabled=!list.length;
     if(!list.length){host.innerHTML='<div class="bps-trash-empty"><i class="fa-solid fa-recycle"></i>Trash is empty.<br><small>Anything you delete in the ERP will appear here for 30 days.</small></div>';return;}
     host.innerHTML=list.map(function(e,i){
       var sub=e.names&&e.names.length?e.names.join(', '):(e.message||'');
@@ -27955,7 +27959,7 @@ body.dark-mode #tab-trash-bin .bps-trash-title{color:#e5e7eb}
     });
   };
   window.bpsTrashEmpty=function(){
-    if(!readTrash().length)return;
+    if(!readTrash().length){if(typeof showToast==='function')showToast('Trash is already empty.','info');return;}
     showConfirm('Empty Trash','Empty Trash permanently?',function(){
       writeTrash([]);play('Trash emptied.',true,'Deleting…');render();
     });
@@ -32695,13 +32699,17 @@ html body .exam-sub-tabs .exam-overview-picker-menu{left:auto !important;right:0
   };
 })();
 </script>
+<style id="bps-press-same-as-sidebar-v1">
+/* साइडबार जैसा: सिर्फ़ धँसे, रंग/रोशनी न बदले */
+html body :is(button,input[type="button"],input[type="submit"],input[type="reset"],[role="button"],summary,.btn,.quick-action-card):not(.sidebar-btn):active{filter:none!important}
+</style>
 <script id="bps-button-press">
 /* ERP के सभी बटन: दबाते ही बटन सिकुड़ता है और छोड़ते ही वापस उभरता है, ताकि साफ़ लगे कि बटन दबा है.
    (सिर्फ़ `scale` प्रॉपर्टी बदली जाती है, इसलिए बटनों के मौजूदा hover/transform/transition पर कोई असर नहीं पड़ता) */
 (function(){
   'use strict';
   if(!Element.prototype.animate)return;
-  var SEL='button,input[type="button"],input[type="submit"],input[type="reset"],[role="button"],.btn,.quick-action-card';
+  var SEL='button,input[type="button"],input[type="submit"],input[type="reset"],[role="button"],summary,.btn,.quick-action-card';
   var SKIP='.sidebar-btn,.bps-no-press,[disabled],[aria-disabled="true"],.bps-tab-ghost';   /* साइडबार के बटनों का अपना आइकन-एनिमेशन है */
   var reduce=window.matchMedia('(prefers-reduced-motion:reduce)');
   var cur=null;
@@ -32712,18 +32720,18 @@ html body .exam-sub-tabs .exam-overview-picker-menu{left:auto !important;right:0
   }
   function depth(el){
     var r=el.getBoundingClientRect(), m=Math.max(r.width,r.height);
-    return m<=48?.82:m<=140?.9:m<=300?.94:.975;      /* छोटे आइकन-बटन ज़्यादा, बड़े बटन कम दबते हैं */
+    return .98;      /* साइडबार के बटन जितना ही */
   }
   function press(el){
     var r=el.getBoundingClientRect(); if(!r.width||!r.height)return null;
     var s=depth(el);
-    return {el:el,s:s,t0:performance.now(),a:el.animate([{scale:'1'},{scale:String(s)}],{duration:90,easing:'ease-out',fill:'forwards'})};
+    return {el:el,s:s,t0:performance.now(),a:el.animate([{scale:'1'},{scale:String(s)}],{duration:70,easing:'ease',fill:'forwards'})};
   }
   function lift(c,instant){
-    var wait=instant?0:Math.max(0,110-(performance.now()-c.t0));   /* बहुत तेज़ टैप में भी दबना दिखे */
+    var wait=instant?0:Math.max(0,160-(performance.now()-c.t0));   /* बहुत तेज़ टैप में भी दबना दिखे */
     setTimeout(function(){
       c.a.cancel();
-      if(c.el.isConnected)c.el.animate([{scale:String(c.s)},{scale:'1'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'});
+      if(c.el.isConnected)c.el.animate([{scale:String(c.s)},{scale:'1'}],{duration:70,easing:'ease'});
     },wait);
   }
   function end(instant){ if(cur){var c=cur;cur=null;lift(c,instant);} }
@@ -32943,7 +32951,7 @@ html body #sidebar .sidebar-btn.active{
 /* दबने पर सिर्फ़ अंदर धँसे: रंग और गहराई में कोई बदलाव नहीं */
 html body #sidebar .sidebar-btn.bps-pressed,
 html body #sidebar .sidebar-btn:not(:disabled):active{
-  transform:scale(.95)!important;
+  transform:scale(.98)!important;
   filter:none!important;
   transition:transform .07s ease!important;
 }
