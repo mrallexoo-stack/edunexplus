@@ -4151,6 +4151,21 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
     <div class="loading-text">Please Wait...</div>
 </div>
 
+<style id="login-red-box-shake">
+html body #loginScreen#loginScreen#loginScreen .login-card .login-form-group.has-error .login-input-wrapper,
+html body #loginScreen#loginScreen#loginScreen .login-card .login-form-group.has-error .login-input-wrapper:focus-within{
+  border:1.5px solid #dc2626 !important; border-radius:12px !important; outline:0 !important;}
+html body #loginScreen#loginScreen#loginScreen .login-card .login-form-group.has-error .login-input-wrapper:focus-within{
+  box-shadow:0 0 0 4px rgba(220,38,38,.18) !important;}
+html body #loginScreen#loginScreen#loginScreen .login-card .login-form-group.has-error .login-input-wrapper:not(:focus-within){box-shadow:none !important;}
+html body #loginScreen#loginScreen#loginScreen .login-card .login-form-group.has-error .login-input-wrapper input#loginUsername,
+html body #loginScreen#loginScreen#loginScreen .login-card .login-form-group.has-error .login-input-wrapper input#loginPassword{
+  border:0 !important; box-shadow:none !important; outline:0 !important; background:transparent !important; padding:0 12px 0 0 !important;}
+#loginScreen .login-form-group.login-shake .login-input-wrapper{animation:loginShake .45s ease-in-out;}
+@keyframes loginShake{
+  0%,100%{transform:translateX(0)} 15%{transform:translateX(-8px)} 30%{transform:translateX(7px)}
+  45%{transform:translateX(-6px)} 60%{transform:translateX(4px)} 75%{transform:translateX(-2px)}}
+</style>
 <div id="loginScreen">
     <div class="login-split">
         <div class="lc-art" aria-hidden="true"><svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
@@ -6555,6 +6570,21 @@ function hideLoading() {
     if (label) label.textContent = 'Please Wait...';
 }
 
+// Marks only the wrong login field(s) red and shakes them.
+function markLoginErrors(userWrong, passWrong) {
+    [['usernameGroup', userWrong], ['passwordGroup', passWrong]].forEach(([id, wrong]) => {
+        const group = document.getElementById(id);
+        if (!group) return;
+        group.classList.remove('has-error', 'login-shake');
+        if (!wrong) return;
+        void group.offsetWidth; // restart the shake on every wrong attempt
+        group.classList.add('has-error', 'login-shake');
+    });
+    if (!userWrong && !passWrong) return;
+    try { navigator.vibrate?.(120); } catch (e) {}
+    document.getElementById(userWrong ? 'loginUsername' : 'loginPassword')?.focus();
+}
+
 async function handleLogin() {
     const usernameInput = document.getElementById('loginUsername');
     const passwordInput = document.getElementById('loginPassword');
@@ -6586,20 +6616,22 @@ async function handleLogin() {
 
     clearFieldError(usernameGroup, usernameError);
     clearFieldError(passwordGroup, passwordError);
-    if (!u) {
-        showFieldError(usernameGroup, usernameError, 'Please enter your mobile number or admin username.');
-        usernameInput?.focus(); return false;
-    }
-    if (!p.trim()) {
-        showFieldError(passwordGroup, passwordError, 'Please enter your password.');
-        passwordInput?.focus(); return false;
+    if (!u || !p.trim()) {
+        if (!u) showFieldError(usernameGroup, usernameError, 'Please enter your mobile number or admin username.');
+        if (!p.trim()) showFieldError(passwordGroup, passwordError, 'Please enter your password.');
+        markLoginErrors(!u, !p.trim());
+        return false;
     }
 
     // First login in this tab: connect Google Drive now, load the data, then finish logging in.
     if (window.erpDrive && !window.erpDrive.isLoaded()) {
         if (p !== storedPass && !bpsMatchAppUser(u, p)) {
-            usernameGroup?.classList.add('has-error');
-            passwordGroup?.classList.add('has-error');
+            const uDigits = u.replace(/\D/g, '');
+            const isPhone = /^[+\d\s().-]+$/.test(u) && uDigits.length >= 10;
+            // Teacher mobile numbers live in Drive, so a phone number cannot be checked yet.
+            const userKnown = u.toLocaleLowerCase() === storedUser.toLocaleLowerCase() ||
+                !!window.bpsFindAppUser?.(u) || isPhone;
+            markLoginErrors(!userKnown, true);
             return false;
         }
         try {
@@ -6635,6 +6667,7 @@ async function handleLogin() {
         (/^[+\d\s().-]+$/.test(u) && digits.length > 0 && storedUserDigits.length > 0 && digits === storedUserDigits);
 
     const appUser = isAdminUser ? null : bpsMatchAppUser(u, p);
+    const knownAppUser = !isAdminUser && !!window.bpsFindAppUser?.(u);
     let matchedTeacher = null;
     if (!isAdminUser && !appUser) {
         matchedTeacher = (DB.getTeachers() || []).find(t => {
@@ -6645,13 +6678,14 @@ async function handleLogin() {
         });
     }
     if (!appUser && ((!isAdminUser && !matchedTeacher) || p !== storedPass)) {
-        // For invalid credentials, mark both fields red without showing a separate error sentence.
+        // Mark only what is actually wrong, without showing a separate error sentence.
         if (window.__erpJustLoaded) { window.__erpJustLoaded = false; hideLoading(); }
-        usernameGroup?.classList.add('has-error');
-        passwordGroup?.classList.add('has-error');
-        if (usernameError) usernameError.style.display = 'none';
-        if (passwordError) passwordError.style.display = 'none';
-        usernameInput?.focus();
+        const userKnown = isAdminUser || knownAppUser || !!matchedTeacher;
+        // With an unknown user, the password counts as right if it belongs to any account.
+        const passRight = userKnown
+            ? (!knownAppUser && p === storedPass)
+            : (p === storedPass || Object.values(DB.get('bps_user_credentials', {}) || {}).some(a => a && String(a.password) === p));
+        markLoginErrors(!userKnown, !passRight);
         return false;
     }
 
@@ -6944,11 +6978,8 @@ function initLoginPage() {
     [usernameInput, passwordInput].forEach(input => {
         if (input) { input.addEventListener('input', function() {
             const group = this.closest('.login-form-group');
-            if (group) group.classList.remove('has-error');
+            if (group) group.classList.remove('has-error', 'login-shake');
             if (this.dataset.defaultPlaceholder) this.placeholder = this.dataset.defaultPlaceholder;
-            // Editing either credential clears the paired invalid-credentials highlight.
-            usernameGroup?.classList.remove('has-error');
-            passwordGroup?.classList.remove('has-error');
             // Remember only the username as it is typed; never the password.
             if (this === usernameInput) saveRememberedCredentials();
         }); }
@@ -6961,19 +6992,12 @@ function initLoginPage() {
                 showToast('Login form is incomplete. Please refresh the page.', 'error');
                 return;
             }
-            if (!usernameInput.value.trim()) {
-                usernameGroup?.classList.add('has-error');
-                usernameInput.dataset.defaultPlaceholder ||= 'User and Email';
-                usernameInput.placeholder = 'Please enter user and email';
-                if (usernameError) usernameError.style.display = 'none';
-                usernameInput.focus(); return;
-            }
-            if (!passwordInput.value.trim()) {
-                passwordGroup?.classList.add('has-error');
-                passwordInput.dataset.defaultPlaceholder ||= 'Enter your password';
-                passwordInput.placeholder = 'Please enter your password';
-                if (passwordError) passwordError.style.display = 'none';
-                passwordInput.focus(); return;
+            const noUser = !usernameInput.value.trim(), noPass = !passwordInput.value.trim();
+            if (noUser || noPass) {
+                if (noUser) { usernameInput.dataset.defaultPlaceholder ||= 'User and Email'; usernameInput.placeholder = 'Please enter user and email'; }
+                if (noPass) { passwordInput.dataset.defaultPlaceholder ||= 'Password'; passwordInput.placeholder = 'Please enter your password'; }
+                markLoginErrors(noUser, noPass);
+                return;
             }
             const loginBtn = document.getElementById('loginBtn');
             const buttonText = loginBtn?.querySelector('.btn-text');
