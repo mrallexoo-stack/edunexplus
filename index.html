@@ -4027,13 +4027,25 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
       for(var n=t;n&&n!==el;n=n.parentElement)for(var x=n.nextElementSibling;x;x=x.nextElementSibling)out.push(x);
       return out;
     }
+    /* बिना लिस्ट वाला पेज: हेडर और Total वाली लाइन न हिलें, सिर्फ़ उनके नीचे का हिस्सा खिंचे */
+    var h=el.classList.contains('tab-content')&&el.querySelector('.page-header');
+    if(h){
+      var rest=[];
+      for(var m=h;m&&m!==el;m=m.parentElement)for(var y=m.nextElementSibling;y;y=y.nextElementSibling)
+        if(!y.matches('style,script,.modal,.bps-sum-row,.bps-att-sum,.student-count-header,.fee-entry-summary'))rest.push(y);
+      return rest;
+    }
     return [el];
   }
   /* हर फ़्रेम पर खुद चलाया जाता है (CSS transition नहीं): सारे हिस्से (बटन, "SYSTEM" जैसे सेक्शन-नाम) एक साथ, एक ही मान से हिलते हैं;
      खिंचाव और वापसी दोनों एक्सपोनेंशियल-स्मूथ हैं (शुरू में तेज़, अंत में धीमे) */
   var cur=0, goal=0, rate=.22, raf=0, last=0, els=[];
-  function write(v){var t=v>0.01?'0 '+(-v).toFixed(2)+'px':'';els.forEach(function(x){x.style.translate=t;});}
-  function clean(){els.forEach(function(x){x.style.translate='';x.style.transition='';x.style.willChange='';});els=[];target=null;pull=0;cur=0;goal=0;raf=0;}
+  function write(v){
+    var t=v>0.01?'0 '+(-v).toFixed(2)+'px':'';els.forEach(function(x){x.style.translate=t;});
+    var f=els[0];if(f&&target&&target.id!=='sidebarNav'&&f.tagName!=='TBODY'&&(f!==target||f.classList.contains('bps-list')))f.style.clipPath=v>0.01?'inset('+v.toFixed(2)+'px -20px -60px -20px)':'';
+    else if(f&&f.tagName==='TBODY')f.style.clipPath=v>0.01?'inset('+v.toFixed(2)+'px 0 -60px 0)':'';
+  }
+  function clean(){els.forEach(function(x){x.style.translate='';x.style.transition='';x.style.willChange='';x.style.clipPath='';});els=[];target=null;pull=0;cur=0;goal=0;raf=0;}
   function frame(now){
     var dt=Math.min(40,now-(last||now-16.7)); last=now;
     cur+=(goal-cur)*(1-Math.pow(1-rate,dt/16.7));
@@ -4043,7 +4055,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
   }
   function run(){if(!raf){last=0;raf=requestAnimationFrame(frame);}}
   function apply(el,p){
-    if(target&&target!==el){els.forEach(function(x){x.style.translate='';x.style.transition='';x.style.willChange='';});cur=0;}
+    if(target&&target!==el){els.forEach(function(x){x.style.translate='';x.style.transition='';x.style.willChange='';x.style.clipPath='';});cur=0;}
     if(target!==el){els=parts(el);els.forEach(function(x){x.style.transition='none';x.style.willChange='translate';});}
     target=el; pull=p;
     goal=0.5*MAX*(1-Math.exp(-p/(MAX*2.2))); rate=.4; run();   /* 0.5 = खिंचाव आधा */
@@ -32642,6 +32654,10 @@ html body #appScreen > .page-content > #tab-class-fee-setup > .glass-card:nth-ch
 }
 @media (max-width:480px){html body #appScreen > .page-content > #tab-qr-attendance > .attendance-header-tile:not(#_):not(#_){padding-bottom:7px !important;}}
 </style>
+<style id="qr-header-line-gap">
+html body #appScreen > .page-content > #tab-qr-attendance > .attendance-header-tile:not(#_):not(#_):not(#_){padding-bottom:2px!important}
+html body #appScreen #tab-qr-attendance .attendance-header-tile .page-header:not(#_):not(#_){margin-bottom:0!important}
+</style>
 <style id="exam-dropdown-unclip-v1">
 /* Exam tab bars that hold a dropdown must not clip it (the horizontal-scroll rule was cutting the list off) */
 html body .exam-sub-tabs.exam-sub-tabs:has(.exam-overview-picker){overflow:visible !important;flex-wrap:wrap !important;padding-bottom:0 !important;}
@@ -33026,6 +33042,7 @@ html body #tab-qr-attendance #qraTorchBtn{position:absolute;right:10px;top:10px;
 <style id="bps-fixed-page-header-v2">
 /* हेडर अपनी जगह स्थिर; सिर्फ़ लिस्ट अपने डिब्बे में स्क्रॉल होती है */
 html body #appScreen .page-content .tab-content .bps-list{max-height:var(--bps-h)!important;overflow:auto!important;overscroll-behavior:contain;min-height:0!important}
+html body #appScreen .page-content .tab-content .bps-list-box.bps-list{position:relative}
 html body #appScreen .page-content .tab-content .bps-list:has(table thead){overscroll-behavior:none!important}
 html body #appScreen .page-content .tab-content .bps-list table thead th{position:sticky!important;top:0!important;z-index:7!important;box-shadow:inset 0 -1px 0 var(--border,#e2e8f0)}
 html body #appScreen .page-content .tab-content .bps-list table thead th:not([style*="background"]){background-color:var(--card-bg,#fff)!important}
@@ -33086,23 +33103,50 @@ html body .att-mini-date{font-size:.78rem;font-weight:700;white-space:nowrap;col
     card.insertBefore(box,rest[0]);rest.forEach(function(k){box.appendChild(k);});
     return box;
   }
+  /* टेबल के बिना वाले पेज (QR, School Info, Password, Download & Print...): हेडर रुका रहे, उसके नीचे का सब एक डिब्बे में स्क्रॉल हो */
+  var FIXED='.bps-sum-row,.bps-att-sum,.student-count-header,.fee-entry-summary';
+  function makeBox(parent,rest){
+    if(!rest.length)return null;
+    var box=document.createElement('div');box.className='bps-list-box';
+    parent.insertBefore(box,rest[0]);rest.forEach(function(k){box.appendChild(k);});
+    return box;
+  }
+  function after(node){
+    var out=[];for(var x=node.nextElementSibling;x;x=x.nextElementSibling)if(!/^(STYLE|SCRIPT)$/.test(x.tagName)&&!x.matches(FIXED)&&!x.matches('.modal'))out.push(x);
+    return out;
+  }
+  function pageBox(tab){
+    var old=Array.prototype.filter.call(tab.querySelectorAll('.bps-list-box'),function(b){return b.offsetHeight>0;})[0];
+    if(old)return old;
+    var h=tab.querySelector('.page-header')||tab.querySelector(HEAD);if(!h)return null;
+    var card=h;while(card.parentElement!==tab)card=card.parentElement;
+    if(card!==h){
+      var inner=h;while(inner.parentElement!==card)inner=inner.parentElement;
+      var rest=after(inner);
+      if(rest.some(shown))return makeBox(card,rest);
+    }
+    return makeBox(tab,after(card));
+  }
   function apply(){
     queued=false;
     var sc=document.querySelector('#appScreen .page-content');
     var tab=sc&&sc.querySelector('.tab-content.active');
-    if(!tab||tab.id==='tab-dash'||tab.id==='tab-qr-attendance'||!tab.offsetHeight)return;
+    if(!tab||tab.id==='tab-dash'||!tab.offsetHeight)return;
     var list=tab.querySelector('.bps-list');
     if(list&&!list.offsetHeight){list.classList.remove('bps-list');unstick(list);list=null;}
     var style=getComputedStyle(sc),pad=parseFloat(style.paddingBottom)||0;
     if(!list){
       if(tab.getBoundingClientRect().bottom-sc.getBoundingClientRect().top+sc.scrollTop+pad<=sc.clientHeight+2)return;
-      list=findList(tab);if(!list||list===tab||list.querySelector('.page-header'))return;
+      var table=Array.prototype.some.call(tab.querySelectorAll('table thead'),function(x){return x.offsetHeight>0;});
+      list=table?findList(tab):null;
+      if(!list||list===tab||list.querySelector('.page-header'))list=pageBox(tab);
+      if(!list)return;
     }
     var r=list.getBoundingClientRect(),top=r.top-sc.getBoundingClientRect().top+sc.scrollTop;
     var below=Math.max(0,tab.getBoundingClientRect().bottom-r.bottom);
     var h=Math.floor(sc.clientHeight-top-below-pad);
     /* बहुत छोटी स्क्रीन पर पूरा पेज ही सामान्य रूप से स्क्रॉल हो */
-    if(h<160){list.classList.remove('bps-list');unstick(list);return;}
+    if(h<100){list.classList.remove('bps-list');unstick(list);return;}
     var v=h+'px';if(list.style.getPropertyValue('--bps-h')!==v)list.style.setProperty('--bps-h',v);
     if(!list.classList.contains('bps-list'))list.classList.add('bps-list');
     stick(list,sc);
