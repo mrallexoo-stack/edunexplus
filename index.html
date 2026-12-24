@@ -4018,7 +4018,17 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
     if(t.closest('[role="dialog"],.modal,.modal-overlay,.popup-overlay,input,textarea,select'))return false;
     return true;
   }
-  function parts(el){return el.id==='sidebarNav'?Array.prototype.slice.call(el.children):[el];}
+  function parts(el){
+    if(el.id==='sidebarNav')return Array.prototype.slice.call(el.children);
+    /* तय हेडर वाली लिस्ट: हेडर वाली रो अपनी जगह रुकी रहे, सिर्फ़ उसके नीचे की रो और नोट खिंचें */
+    var t=el.classList.contains('bps-list')&&el.querySelector('table');
+    if(t&&t.tHead&&t.tHead.offsetHeight){
+      var out=Array.prototype.slice.call(t.tBodies); if(t.tFoot)out.push(t.tFoot);
+      for(var n=t;n&&n!==el;n=n.parentElement)for(var x=n.nextElementSibling;x;x=x.nextElementSibling)out.push(x);
+      return out;
+    }
+    return [el];
+  }
   /* हर फ़्रेम पर खुद चलाया जाता है (CSS transition नहीं): सारे हिस्से (बटन, "SYSTEM" जैसे सेक्शन-नाम) एक साथ, एक ही मान से हिलते हैं;
      खिंचाव और वापसी दोनों एक्सपोनेंशियल-स्मूथ हैं (शुरू में तेज़, अंत में धीमे) */
   var cur=0, goal=0, rate=.22, raf=0, last=0, els=[];
@@ -4036,14 +4046,20 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
     if(target&&target!==el){els.forEach(function(x){x.style.translate='';x.style.transition='';x.style.willChange='';});cur=0;}
     if(target!==el){els=parts(el);els.forEach(function(x){x.style.transition='none';x.style.willChange='translate';});}
     target=el; pull=p;
-    goal=MAX*(1-Math.exp(-p/(MAX*2.2))); rate=.4; run();
+    goal=0.5*MAX*(1-Math.exp(-p/(MAX*2.2))); rate=.4; run();   /* 0.5 = खिंचाव आधा */
   }
   function release(){
     clearTimeout(timer); base=null; if(!target)return;
     pull=0; goal=0; rate=.24; run();   /* तेज़ पर नरम वापसी */
   }
   function reset(now){ if(raf){cancelAnimationFrame(raf);} clean(); }
-  function pickTarget(t){var sc=innerScroller(t); return sc||(t.closest&&t.closest('#sidebar')?null:pageTarget());}
+  function pickTarget(t){
+    var sc=innerScroller(t); if(sc)return sc;
+    if(t.closest&&t.closest('#sidebar'))return null;
+    var page=pageTarget();
+    /* जिस पेज पर लिस्ट अपने डिब्बे में स्क्रॉल होती है, वहाँ ऊपर का हेडर खींचने पर पेज न हिले */
+    var list=page&&page.querySelector('.bps-list'); return list&&list.offsetHeight?null:page;
+  }
   window.addEventListener('wheel',function(e){
     if(target&&target.contains(e.target)){   /* खिंचाव चालू है: दोबारा जाँच नहीं, सीधे आगे बढ़ाओ */
       if(e.deltaY<0){release();return;}
@@ -11723,7 +11739,7 @@ function loadTeacherAttendanceGrid() {
             }
         }
     });
-    const dateLabel = document.getElementById('teacherAttTodayDate'); if (dateLabel) dateLabel.textContent = dateDisplay;
+    const dateLabel = document.getElementById('teacherAttTodayDate'); if (dateLabel) dateLabel.textContent = today.toLocaleDateString('en-IN', { weekday:'short' }) + ', ' + dateDisplay + ' ' + today.getFullYear();
     let html = `<div style="overflow:visible;position:relative;">`;
     html += `<table style="width:100%;text-align:center;border-collapse:collapse;font-size:0.72rem;min-width:600px;">`;
     html += `<thead><tr style="background:#F8FAFC;color:var(--text-secondary);border-bottom:1px solid var(--border);">`;
@@ -11909,7 +11925,7 @@ function loadStudentAttendanceGrid() {
     const searchQuery = (document.getElementById('studentAttendanceSearchInput')?.value || '').trim().toLowerCase();
     const today = new Date();
     const dateDisplay = today.toLocaleDateString('en-IN', { day:'numeric', month:'short' });
-    const dateLabel = document.getElementById('studentAttTodayDate'); if (dateLabel) dateLabel.textContent = dateDisplay;
+    const dateLabel = document.getElementById('studentAttTodayDate'); if (dateLabel) dateLabel.textContent = today.toLocaleDateString('en-IN', { weekday:'short' }) + ', ' + dateDisplay + ' ' + today.getFullYear();
     if (!cls && !searchQuery) {
         container.innerHTML = `<p style="color:var(--text-secondary);text-align:center;padding:20px 0;">Select a class to view student attendance.</p>`;
         return;
@@ -27433,50 +27449,21 @@ html body #tab-tch-attendance .attendance-list-toolbar .attendance-calendar-btn:
   window.addEventListener('pagehide', function(){ stop(true); });
 })();
 </script>
-<script id="bps-attendance-tile-gradient-sync">
-/* The No./Name tiles in the attendance lists must be opaque (they stay fixed while the days scroll), so they paint the same
-   screen gradient as the page. Each tile's gradient slice is aligned to its position on screen, so no visible seam remains. */
-(function(){
-  var SEL='#studentAttGridContainer :is(thead th:nth-child(-n+2),tbody td:nth-child(-n+2)),#teacherAttGridContainer :is(thead th:nth-child(-n+2),tbody td:nth-child(-n+2))';
-  var pending=false;
-  function gridVisible(){
-    var a=document.getElementById('studentAttGridContainer'),b=document.getElementById('teacherAttGridContainer');
-    return !!((a&&a.offsetParent&&a.querySelector('tbody td'))||(b&&b.offsetParent&&b.querySelector('tbody td')));
-  }
-  function sync(){
-    pending=false;
-    if(!gridVisible()) return;
-    var cells=document.querySelectorAll(SEL); if(!cells.length) return;
-    var h=window.innerHeight||document.documentElement.clientHeight, tops=[],i;
-    for(i=0;i<cells.length;i++) tops.push(cells[i].getBoundingClientRect().top);
-    for(i=0;i<cells.length;i++){ var s=cells[i].style; s.backgroundSize='100% '+h+'px'; s.backgroundPosition='0 '+(-tops[i])+'px'; }
-  }
-  function queue(){ if(pending) return; pending=true; requestAnimationFrame(sync); }
-  window.addEventListener('scroll',queue,{capture:true,passive:true});
-  window.addEventListener('resize',queue);
-  function watch(){
-    ['studentAttGridContainer','teacherAttGridContainer'].forEach(function(id){
-      var el=document.getElementById(id); if(!el||el.__attSync) return; el.__attSync=1;
-      new MutationObserver(queue).observe(el,{childList:true});
-    });
-    queue();
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',watch); else watch();
-  setInterval(function(){ if(!document.hidden && gridVisible()) queue(); },1000); /* covers tab animations / layout shifts */
-})();
-</script>
 <style id="bps-attendance-tile-and-popup-fix">
 /* Mobile: sidebar must fit the *visible* screen (browser toolbars) so the last menu item (About ERP) can always be scrolled into view */
 @media(max-width:1024px){
 html body #sidebar.sidebar:not(#_):not(#_){height:100vh!important;height:100dvh!important;max-height:100dvh;}
 html body #sidebar .sidebar-nav:not(#_):not(#_){min-height:0!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;}
 }
-/* 1) Attendance list: header row + sticky No./Name tiles take the screen colour instead of a separate white/dark tile */
-html body :is(#tab-student-attendance #studentAttGridContainer,#tab-tch-attendance #teacherAttGridContainer) :is(thead,thead tr,thead th:not(:nth-child(-n+2))):not(#_):not(#_){background:#fff!important;}
-html body :is(#tab-student-attendance #studentAttGridContainer,#tab-tch-attendance #teacherAttGridContainer) thead th[style*="F3F0FF"]:not(#_):not(#_):not(#_){background:#F3F0FF!important;}
-html.erp-dark body :is(#tab-student-attendance #studentAttGridContainer,#tab-tch-attendance #teacherAttGridContainer) thead th:not(#_):not(#_):not(#_):not(#_){background:#171e2d!important;}
-html body :is(#tab-student-attendance #studentAttGridContainer,#tab-tch-attendance #teacherAttGridContainer) :is(thead th:nth-child(-n+2),tbody td:nth-child(-n+2)):not(#_):not(#_){background-color:#fff!important;background-image:linear-gradient(#fff 0%,#fff 50%,#f5faff 78%,#e9f2ff 100%)!important;background-repeat:no-repeat!important;}
-html.erp-dark body :is(#tab-student-attendance #studentAttGridContainer,#tab-tch-attendance #teacherAttGridContainer) :is(thead th:nth-child(-n+2),tbody td:nth-child(-n+2)):not(#_):not(#_){background-color:#171e2d!important;background-image:linear-gradient(#171e2d 0%,#171e2d 50%,#121723 78%,#1b283b 100%)!important;background-repeat:no-repeat!important;}
+/* 1) अटेंडेंस लिस्ट बाकी पेजों जैसी दिखे: खाने सादे सफ़ेद, और स्क्रीन वाला हल्का शेड पूरे पेज के ऊपर एक साथ (multiply)।
+   इसलिए हेडर, No./Name और तारीखों पर रंग हमेशा एक जैसा रहता है, कोई अलग पट्टी नहीं बनती */
+html body :is(#tab-student-attendance #studentAttGridContainer,#tab-tch-attendance #teacherAttGridContainer) :is(thead,thead tr,thead th,tbody,tbody tr,tbody td):not(#_):not(#_){background-color:#fff!important;background-image:none!important}
+html body :is(#tab-student-attendance #studentAttGridContainer,#tab-tch-attendance #teacherAttGridContainer) :is(thead th,tbody td)[style*="F3F0FF"]:not(#_):not(#_):not(#_){background-color:#F3F0FF!important}
+html.erp-dark body :is(#tab-student-attendance #studentAttGridContainer,#tab-tch-attendance #teacherAttGridContainer) :is(thead,thead tr,thead th,tbody,tbody tr,tbody td):not(#_):not(#_):not(#_){background-color:#171e2d!important}
+html:not(.erp-dark) body #mainContent#mainContent:has(:is(#tab-student-attendance,#tab-tch-attendance).active):not(#_):not(#_){background:#fff!important;background-image:none!important;position:relative!important;isolation:isolate}
+html:not(.erp-dark) body #mainContent#mainContent:has(:is(#tab-student-attendance,#tab-tch-attendance).active) #appScreen:not(#_):not(#_){background:#fff!important;background-image:none!important}
+html:not(.erp-dark) body #mainContent#mainContent:has(:is(#tab-student-attendance,#tab-tch-attendance).active)::after{content:""!important;display:block!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;z-index:40!important;pointer-events:none!important;mix-blend-mode:multiply!important;opacity:1!important;background:linear-gradient(180deg,#fff 0%,#fff 50%,#f5faff 78%,#e9f2ff 100%)!important}
+@media print{html:not(.erp-dark) body #mainContent#mainContent:has(:is(#tab-student-attendance,#tab-tch-attendance).active)::after{display:none}}
 /* 2) Mark / Edit attendance popup: compact Present/Absent select on the right, name + roll + father on the left */
 .att-pop-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)}
 .att-pop-row:last-of-type{border-bottom:0}
@@ -32920,10 +32907,12 @@ html body #appScreen .bps-sum-row:empty{display:none!important}
 html body #appScreen .bps-att-sum{display:flex;align-items:center;gap:8px;width:100%}
 html body #appScreen .bps-att-sum>.bps-sum-row{flex:1 1 auto;min-width:0;width:auto!important}
 html body #appScreen .bps-att-sum>.attendance-list-toolbar:not(#_){flex:0 0 auto!important;width:auto!important;margin:0 0 0 auto!important;padding:0!important;min-height:0!important;flex-wrap:nowrap!important;gap:4px!important}
-html body #appScreen .bps-att-sum .att-mini-date{display:none}
+html body #appScreen .bps-att-sum .att-mini-date{display:block;order:0;margin-right:2px;white-space:nowrap;font-size:.7rem;font-weight:700;color:var(--text-secondary)}
+@media(max-width:480px){html body #appScreen .bps-att-sum .att-count-item i{display:none}html body #appScreen .bps-att-sum .att-mini-date{font-size:.64rem;margin-right:1px}html body #appScreen .bps-att-sum .attendance-calendar-btn:not(#_):not(#_):not(#_){width:28px!important;min-width:28px!important;flex:0 0 28px!important}html body #appScreen .bps-att-sum>.bps-sum-row:not(#_):not(#_):not(#_){column-gap:5px!important;font-size:.65rem!important}}
 html body #appScreen .bps-att-sum .attendance-calendar-btn:not(#_):not(#_){width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;flex:0 0 34px!important}
 html body #appScreen .bps-att-sum .attendance-hidden-month-input:not(#_):not(#_){width:1px!important;min-width:0!important;height:1px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;opacity:0!important;box-shadow:none!important;background:transparent!important}
 @media(max-width:420px){html body #appScreen .bps-att-sum>.bps-sum-row:not(#_):not(#_){column-gap:7px!important;font-size:.71rem!important}html body #appScreen .bps-att-sum .att-count-item{gap:3px}html body #appScreen .bps-att-sum:not(#_){gap:4px}html body #appScreen .bps-att-sum>.attendance-list-toolbar:not(#_):not(#_){gap:0!important}}
+@media(max-width:380px){html body #appScreen .bps-att-sum>.bps-sum-row:not(#_):not(#_):not(#_){column-gap:5px!important;font-size:.66rem!important}html body #appScreen .bps-att-sum .attendance-calendar-btn:not(#_):not(#_):not(#_){width:30px!important;min-width:30px!important;flex:0 0 30px!important}}
 </style>
 <style id="uniform-page-header-divider-v1">
 /* Expense Tracker: पट्टी Total वाली लाइन के नीचे */
@@ -33037,6 +33026,7 @@ html body #tab-qr-attendance #qraTorchBtn{position:absolute;right:10px;top:10px;
 <style id="bps-fixed-page-header-v2">
 /* हेडर अपनी जगह स्थिर; सिर्फ़ लिस्ट अपने डिब्बे में स्क्रॉल होती है */
 html body #appScreen .page-content .tab-content .bps-list{max-height:var(--bps-h)!important;overflow:auto!important;overscroll-behavior:contain;min-height:0!important}
+html body #appScreen .page-content .tab-content .bps-list:has(table thead){overscroll-behavior:none!important}
 html body #appScreen .page-content .tab-content .bps-list table thead th{position:sticky!important;top:0!important;z-index:7!important;box-shadow:inset 0 -1px 0 var(--border,#e2e8f0)}
 html body #appScreen .page-content .tab-content .bps-list table thead th:not([style*="background"]){background-color:var(--card-bg,#fff)!important}
 html body #appScreen .page-content .tab-content .bps-list table thead th[style*="left:"]{z-index:9!important}
@@ -33100,7 +33090,7 @@ html body .att-mini-date{font-size:.78rem;font-weight:700;white-space:nowrap;col
     queued=false;
     var sc=document.querySelector('#appScreen .page-content');
     var tab=sc&&sc.querySelector('.tab-content.active');
-    if(!tab||tab.id==='tab-dash'||!tab.offsetHeight)return;
+    if(!tab||tab.id==='tab-dash'||tab.id==='tab-qr-attendance'||!tab.offsetHeight)return;
     var list=tab.querySelector('.bps-list');
     if(list&&!list.offsetHeight){list.classList.remove('bps-list');unstick(list);list=null;}
     var style=getComputedStyle(sc),pad=parseFloat(style.paddingBottom)||0;
