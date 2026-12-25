@@ -1876,10 +1876,7 @@ body:has(#appScreen:not(.hidden)) #loginScreen{ display: none !important;}
 html,body,
 html:has(#appScreen:not(.hidden)),
 body:has(#appScreen:not(.hidden)){scrollbar-gutter:auto !important;}
-body:has(#appScreen:not(.hidden)) #appScreen:not(.hidden) > .page-content{overflow-y:scroll !important;}
-/* Kam content wali screen par bhi scroll-bar ka roller (thumb) full height me dikhe:
-   1px ka invisible overflow hamesha rehta hai, isliye thumb gayab nahi hota. */
-body:has(#appScreen:not(.hidden)) #appScreen:not(.hidden) > .page-content::after{content:"";position:absolute;top:0;left:0;width:1px;height:calc(100% + 1px);pointer-events:none;visibility:hidden;}
+body:has(#appScreen:not(.hidden)) #appScreen:not(.hidden) > .page-content{overflow-y:auto !important;}
 </style>
 
 <style id="settings-action-button-sizing-fix">
@@ -3706,8 +3703,8 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
 </script>
 <script id="list-expand-script">
 (function(){
-  var LISTS='.tab-content table,#droppedStudentsList,#issuedCertificateList,#inactiveStaffList,#routeGroupsContainer,#transportSetupRoutesContainer,.marks-class-card,#studentAttGridContainer,[id$="DateSheetList"],[id$="ReexamList"],[id$="DutyArrangementList"],#ttSubjectClassesList,#gdBackupList,#bpsTrashList,#qraLog,[id$="SeatingPlanList"],[id$="AdmitCardList"],[id$="MarksList"],[id$="ResultList"],[id$="AttendanceArrangementList"],[id$="LeftedExamList"],#upUserList,#teacherAttGridContainer,#teacherManagementTableWrapper,#ttAssignGrid,#dsIssueStuList,#tab-download-print .download-print-row,#tab-finance > .glass-card,#tab-settings > .glass-card > div:not(.page-header)';
-  var LOAD_MS=700;   /* पहली बार लोडर कितनी देर दिखे, उसके बाद लिस्ट खुले */
+  var LISTS='.tab-content table,#droppedStudentsList,#issuedCertificateList,#inactiveStaffList,#routeGroupsContainer,#transportSetupRoutesContainer,.marks-class-card,#studentAttGridContainer,[id$="DateSheetList"],[id$="ReexamList"],[id$="DutyArrangementList"],#ttSubjectClassesList,#gdBackupList,#bpsTrashList,#qraLog,[id$="SeatingPlanList"],[id$="AdmitCardList"],[id$="MarksList"],[id$="ResultList"],[id$="AttendanceArrangementList"],[id$="LeftedExamList"],#upUserList,#teacherAttGridContainer,#teacherManagementTableWrapper,#ttAssignGrid,#dsIssueStuList,#tab-download-print .download-print-row,#tab-settings > .glass-card > div:not(.page-header)';
+  var LOAD_MS=300;   /* पहली बार लोडर कितनी देर दिखे, उसके बाद लिस्ट खुले */
   var LABELS={'qr-attendance':'Scans','student-personal':'Students','students':'Students','student-progression':'Students','dropped-students':'Students','student-attendance':'Students',
     'teacher-management':'Staff','inactive-staff':'Staff','teachers-payout':'Staff','tch-attendance':'Staff',
     'finance':'Accounts','expenses':'Expenses','history':'History','transport-student':'Routes','transport-setup':'Routes','user-password':'Users','leaving-certificate':'Certificates',
@@ -3725,7 +3722,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
        पूरी लिस्ट पर एनिमेशन नहीं। cover = पीछे वाला लोडर (लिस्ट आते ही फ़ेड-आउट) */
     var EASE='cubic-bezier(.2,.8,.2,1)';
     function rowsOf(el){
-      var r=el.querySelectorAll('tbody tr, .up-row');
+      var r=el.querySelectorAll('thead, tbody tr, .up-row, .up-sec, .route-group-header');   /* लिस्ट का हेडर भी पंक्तियों के साथ */
       if(r.length)return Array.prototype.slice.call(r);
       var k=[el];
       for(var n=0;n<3&&k.length===1;n++){
@@ -3733,15 +3730,24 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
       }
       return k.length>1?k:[el];
     }
+    /* क्रम: पहले ऊपर का हेडर, उसके बाद लिस्ट। हर tab का हेडर कब पूरा होगा, वह यहाँ रहता है */
+    var headerEnd=new WeakMap();
+    function headerWait(el){
+      var t=el.closest('.tab-content'), end=t&&headerEnd.get(t);
+      return end?Math.max(0,end-performance.now()):0;
+    }
     function open(el,cover){
       function done(){ if(cover)cover.remove(); }
       if(window.matchMedia('(prefers-reduced-motion:reduce)').matches||!el.animate){done();return;}
       if(cover){var f=cover.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});f.finished.then(done,done);}
-      var vh=window.innerHeight, i=0;
+      var vh=window.innerHeight, i=0, wait=headerWait(el);
+      /* Accounts & Ledger: हर सेक्शन एक बड़ी पंक्ति है (Net Fees → Due Fees → Received → Payouts → Discount), इसलिए अंतर थोड़ा ज़्यादा ताकि क्रम साफ़ दिखे */
+      var fin=!!(el.parentElement&&el.parentElement.id==='tab-finance'), step=fin?350:45, dur=fin?550:450, rise=fin?36:16;
       rowsOf(el).forEach(function(r){
-        if(!r.getClientRects().length||r.getBoundingClientRect().top>vh+80)return;   /* स्क्रीन से बहुत नीचे वाली पंक्तियाँ सीधे दिखें */
-        r.animate([{opacity:0,transform:'translate3d(0,16px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],
-          {duration:450,easing:EASE,delay:Math.min(i,18)*45,fill:'backwards'});
+        if(!r.getClientRects().length||(!fin&&r.getBoundingClientRect().top>vh+80))return;   /* स्क्रीन से बहुत नीचे वाली पंक्तियाँ सीधे दिखें */
+        if(window.__bpsRise)window.__bpsRise();
+        r.animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],
+          {duration:dur,easing:EASE,delay:wait+Math.min(i,18)*step,fill:'backwards'});
         i++;
       });
     }
@@ -3899,7 +3905,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
     var animatedRows=new WeakSet();
     function animateFresh(tab){
       if(!tab.getClientRects().length)return;
-      var vh=window.innerHeight, i=0;
+      var vh=window.innerHeight, i=0, wait=headerWait(tab);
       Array.prototype.forEach.call(tab.querySelectorAll(LISTS),function(el){
         if(el.parentElement&&el.parentElement.closest(LISTS))return;
         if(!el.getClientRects().length||!el.textContent.trim())return;
@@ -3911,7 +3917,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
           animatedRows.add(r);
           if(!r.getClientRects().length||r.getBoundingClientRect().top>vh+80)return;
           r.animate([{opacity:0,transform:'translate3d(0,16px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],
-            {duration:450,easing:EASE,delay:Math.min(i,18)*45,fill:'backwards'});
+            {duration:450,easing:EASE,delay:wait+Math.min(i,18)*45,fill:'backwards'});
           i++;
         });
       });
@@ -3954,9 +3960,18 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
     }
     function revealHeader(tab){
       if(!tab.animate||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-      headerBlocks(tab).forEach(function(el,i){
+      var blocks=headerBlocks(tab), total=0;
+      blocks.forEach(function(el,i){
+        var delay=Math.min(i,5)*45; total=Math.max(total,delay+150);   /* हेडर लगभग पहुँचते ही (ease-out) लिस्ट शुरू */
         /* `translate` अलग प्रॉपर्टी है, इसलिए एलिमेंट के अपने transform में दखल नहीं होता */
-        el.animate([{opacity:0,translate:'0 -14px'},{opacity:1,translate:'0 0'}],{duration:420,delay:i*50,easing:EASE,fill:'backwards'});
+        el.animate([{opacity:0,translate:'0 -14px'},{opacity:1,translate:'0 0'}],{duration:360,delay:delay,easing:EASE,fill:'backwards'});
+      });
+      headerEnd.set(tab,performance.now()+total);
+      /* खाली लिस्ट (सिर्फ़ कॉलम-हेडर और "कोई डेटा नहीं") भी हेडर के बाद ही आए */
+      Array.prototype.forEach.call(tab.querySelectorAll(LISTS),function(el){
+        if(el.parentElement&&el.parentElement.closest(LISTS))return;
+        if(!el.getClientRects().length||!isEmpty(el))return;
+        el.animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:450,delay:total,easing:EASE,fill:'backwards'});
       });
     }
     var wasActive=new Map();
@@ -4341,6 +4356,7 @@ html body #loginScreen#loginScreen#loginScreen .login-card .login-form-group.has
                 
                 <div class="header-role-info" aria-label="Current role">
                     <span class="user-role-badge" id="userBadge">Principal (Admin)</span>
+                    <span id="headerPrincipalName" hidden></span>
                 </div>
                 <div class="principal-profile-wrap" id="principalProfileWrap">
                     <button type="button" class="principal-profile-button" title="Admin Profile" aria-label="Open admin profile menu" aria-haspopup="true" aria-expanded="false" onclick="togglePrincipalProfileMenu(event)">
@@ -5447,7 +5463,7 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
                         <div class="settings-section" id="securityManageSection">
                             <h3>Security Manage</h3>
                             <p class="security-manage-note">Applies to every Edit and Delete button in the ERP: Edit Protection ON hides Edit buttons, Delete Protection ON hides Delete buttons, and both ON hides the whole Action column.</p>
-                            <div class="bps-settings-toggles"><label class="bps-password-protection-control" for="gdAutoToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Auto Save to Google Drive</span><small class="bps-toggle-tagline">Every change is saved straight to your Google Drive data file (always on).</small></span><input type="checkbox" id="gdAutoToggle" checked onchange="gdSetAuto(this.checked)"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control" for="bpsPasswordProtectionToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Password Protection</span><small class="bps-toggle-tagline">Asks for the password before any sensitive action can be done.</small></span><input type="checkbox" id="bpsPasswordProtectionToggle" checked onchange="setPasswordProtection(this.checked)"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control" for="bpsMandatoryFieldsToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Mandatory Field</span><small class="bps-toggle-tagline">Makes the required fields compulsory, so forms cannot be saved incomplete.</small></span><input type="checkbox" id="bpsMandatoryFieldsToggle" checked onchange="setMandatoryFields(this.checked)"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control bps-reset-system-control" for="bpsResetSystemToggle" tabindex="0"><span class="bps-toggle-text"><span class="bps-toggle-title">Reset System</span><small class="bps-toggle-tagline">Erases all students, fees, attendance, exam and other records from this ERP and Google Drive. Login, school details and licence are kept.</small></span><input type="checkbox" id="bpsResetSystemToggle" onclick="return false" tabindex="-1"><span class="bps-toggle-track" aria-hidden="true"></span></label></div>
+                            <div class="bps-settings-toggles"><label class="bps-password-protection-control" for="gdAutoToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Auto Save to Google Drive</span><small class="bps-toggle-tagline">Every change is saved straight to your Google Drive data file (always on).</small></span><input type="checkbox" id="gdAutoToggle" checked onchange="gdSetAuto(this.checked)"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control" for="bpsDarkModeToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Dark Mode</span><small class="bps-toggle-tagline">Switches the whole ERP to a dark theme.</small></span><input type="checkbox" id="bpsDarkModeToggle" onchange="setThemeMode(this.checked?'dark':'light', this.parentNode)"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control" for="bpsPasswordProtectionToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Password Protection</span><small class="bps-toggle-tagline">Asks for the password before any sensitive action can be done.</small></span><input type="checkbox" id="bpsPasswordProtectionToggle" checked onchange="setPasswordProtection(this.checked)"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control" for="bpsMandatoryFieldsToggle"><span class="bps-toggle-text"><span class="bps-toggle-title">Mandatory Field</span><small class="bps-toggle-tagline">Makes the required fields compulsory, so forms cannot be saved incomplete.</small></span><input type="checkbox" id="bpsMandatoryFieldsToggle" checked onchange="setMandatoryFields(this.checked)"><span class="bps-toggle-track" aria-hidden="true"></span></label><label class="bps-password-protection-control bps-reset-system-control" for="bpsResetSystemToggle" tabindex="0"><span class="bps-toggle-text"><span class="bps-toggle-title">Reset System</span><small class="bps-toggle-tagline">Erases all students, fees, attendance, exam and other records from this ERP and Google Drive. Login, school details and licence are kept.</small></span><input type="checkbox" id="bpsResetSystemToggle" onclick="return false" tabindex="-1"><span class="bps-toggle-track" aria-hidden="true"></span></label></div>
                         </div>
                     </div>
                 </div>
@@ -6157,8 +6173,8 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
   text-transform: uppercase !important;
   letter-spacing: .02em;}
 </style>
-<div id="dateSheetModal" class="modal">
-    <div class="modal-content" style="max-width:850px;max-height:90vh;overflow:auto;">
+<div id="dateSheetModal" class="modal erp-pop">
+    <div class="modal-content" style="max-width:750px;">
         <div class="modal-header"><h3 id="dateSheetModalTitle">Create Date Sheet</h3><button class="modal-close" onclick="closeModal('dateSheetModal', true)">&times;</button></div>
         <div>
             <div style="margin-bottom:14px;">
@@ -6176,6 +6192,7 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
             <div id="dateSheetSkipSummary" style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;"></div>
             <div id="dateSheetEntries" style="display:none;"></div>
             <div class="modal-footer">
+                <span id="dateSheetCount" class="erp-pop-count"></span>
                 <button onclick="closeModal('dateSheetModal', true)" class="btn btn-gray">Cancel</button>
                 <button onclick="saveDateSheet()" class="btn btn-primary">Save Date Sheet</button>
             </div>
@@ -6189,7 +6206,7 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
 @media(max-width:700px){.seating-class-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:430px){.seating-class-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
-<div id="seatingPlanModal" class="modal">
+<div id="seatingPlanModal" class="modal erp-pop">
     <div class="modal-content" style="max-width:750px;">
         <div class="modal-header"><h3 id="seatingPlanModalTitle">Create Seating Arrangement</h3><button class="modal-close" onclick="closeModal('seatingPlanModal', true)">&times;</button></div>
         <div>
@@ -6210,6 +6227,7 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
             </div>
             <div id="seatingPlanPreview" style="margin-top:16px;border:1px solid var(--border);border-radius:10px;padding:16px;background:var(--card-bg);display:none;"></div>
             <div class="modal-footer">
+                <span id="seatingCount" class="erp-pop-count"></span>
                 <button onclick="closeModal('seatingPlanModal', true)" class="btn btn-gray">Cancel</button>
                 <button onclick="saveSeatingPlan()" class="btn btn-primary">Save Seating Arrangement</button>
             </div>
@@ -6230,8 +6248,8 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
     </div>
 </div>
 
-<div id="marksModal" class="modal">
-    <div class="modal-content" style="max-width:850px;">
+<div id="marksModal" class="modal erp-pop">
+    <div class="modal-content" style="max-width:750px;">
         <div class="modal-header"><h3 id="marksModalTitle">Add Marks</h3><button class="modal-close" onclick="closeModal('marksModal', true)">&times;</button></div>
         <div>
             <div class="form-group" style="margin-bottom:14px;">
@@ -12492,7 +12510,7 @@ const AUTO_CLASS_PRESETS=[
 ];
 function openAutoClassPicker(){
  let m=document.getElementById('autoClassPickerModal');
- if(!m){m=document.createElement('div');m.id='autoClassPickerModal';m.className='modal';m.onclick=e=>{if(e.target===m)closeModal('autoClassPickerModal');};document.body.appendChild(m);}
+ if(!m){m=document.createElement('div');m.id='autoClassPickerModal';m.className='modal erp-pop';m.onclick=e=>{if(e.target===m)closeModal('autoClassPickerModal');};document.body.appendChild(m);}
  const have=new Set(getClassFeeSetup().filter(r=>String(r.section||'A')==='A').map(r=>r.name));
  m.innerHTML=`<div class="modal-content" style="max-width:750px;"><div class="modal-header"><h3>Add Classes Automatically</h3><button class="modal-close" type="button" onclick="closeModal('autoClassPickerModal')">&times;</button></div><div><div style="margin-bottom:14px;"><label>Select Classes</label><div class="seating-class-grid" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:8px;max-height:250px;overflow-y:auto;padding:14px;border:1px solid var(--border);border-radius:10px;">${AUTO_CLASS_PRESETS.map(c=>`<label style="display:flex;align-items:center;gap:9px;font-size:0.84rem;padding:7px 10px;min-height:36px;box-sizing:border-box;white-space:nowrap;border:1px solid var(--border);border-radius:8px;cursor:pointer;margin:0;${have.has(c.name)?'opacity:.5;cursor:default;':''}"><input type="checkbox" class="auto-class-cb" value="${c.name}" style="width:18px;height:18px;min-width:18px;margin:0;flex:0 0 18px;accent-color:var(--primary);" ${have.has(c.name)?'disabled':''} onchange="updateAutoClassCount()"><span style="display:block;line-height:1.25;">${c.name}${have.has(c.name)?' (added)':''}</span></label>`).join('')}<label style="grid-column:1/-1;display:flex;align-items:center;gap:9px;font-size:0.84rem;padding:7px 10px;min-height:36px;box-sizing:border-box;white-space:nowrap;border:1px solid var(--border);border-radius:8px;cursor:pointer;margin:0;"><input type="checkbox" id="autoClassAll" style="width:18px;height:18px;min-width:18px;margin:0;flex:0 0 18px;accent-color:var(--primary);" onchange="document.querySelectorAll('.auto-class-cb:not(:disabled)').forEach(c=>c.checked=this.checked);updateAutoClassCount()"><span>Select All</span></label></div></div><div class="modal-footer"><span id="autoClassCount" style="margin-right:auto;font-size:.82rem;color:var(--text-secondary);"></span><button type="button" class="btn btn-gray" onclick="closeModal('autoClassPickerModal');openClassFeeSetupModal()">Add Manually</button><button type="button" class="btn btn-primary" onclick="confirmAddSelectedAutoClasses()">Add Selected</button></div></div></div>`;
  m.classList.add('active');updateAutoClassCount();
@@ -14512,7 +14530,8 @@ function dateSheetAssignedClasses(examType){
 function dateSheetPopulateClassSelector(selected, excludeAssigned) {
     const classContainer=document.getElementById('dateSheetClassSelector'); classContainer.innerHTML='';
     const assigned=editingDateSheetIndex<0?dateSheetAssignedClasses(currentDateSheetExam):new Set();
-    classContainer.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px 12px;align-items:stretch;';
+    classContainer.className='seating-class-grid';
+    classContainer.style.cssText='display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:8px;max-height:250px;overflow-y:auto;padding:14px;border:1px solid var(--border);border-radius:10px;';
     dateSheetConfiguredClasses().forEach(cls=>{
         const alreadyDone=assigned.has(String(cls).trim().toLocaleLowerCase());
         const label=document.createElement('label'); label.style.cssText='display:flex;align-items:center;justify-content:flex-start;gap:9px;font-size:0.84rem;padding:7px 10px;min-height:36px;box-sizing:border-box;white-space:nowrap;border:1px solid var(--border);border-radius:8px;cursor:pointer;margin:0;';
@@ -14640,15 +14659,13 @@ function renderSeatingPlans(examType, targetId) {
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;"><div style="font-weight:700;min-width:0;">Seating Arrangement - ${escapeHtml(examType.charAt(0).toUpperCase()+examType.slice(1))} Exam</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">${bpsRowMenu(`openSeatingPlanModal('${examType}',true)`, null, `deleteSeatingArrangement('${examType}')`, [{icon:'fa-solid fa-print', label:'Print Seating Slips', call:`printSeatingSlips('${examType}')`}, {icon:'fa-solid fa-list', label:'Print Roll Number List', call:`printSeatingList('${examType}')`}])}</div></div>
         <div style="font-size:0.82rem;color:var(--text-secondary);">Students: ${plan.seats.length} | Rooms: ${Object.keys(rooms).length} | Tables per Room: ${plan.tablesPerRoom} | Students per Table: ${plan.studentsPerTable}</div>
         <div style="margin-top:14px;display:flex;flex-direction:column;gap:18px;">`;
-    Object.keys(rooms).sort((a,b)=>Number(a)-Number(b)).forEach(roomNo => {
-        const list=rooms[roomNo];
-        html += `<section style="padding:8px 0;overflow-x:auto;border:0;border-radius:0;"><div style="font-weight:700;font-size:0.95rem;margin-bottom:8px;text-align:center;">Room Number: ${String(roomNo).padStart(2,'0')}</div><table style="width:100%;border-collapse:collapse;font-size:.82rem;min-width:700px;border:0;"><thead><tr style="background:var(--sidebar-hover);text-align:left;">
+    const list = Object.keys(rooms).sort((a,b)=>Number(a)-Number(b)).flatMap(roomNo => rooms[roomNo]);
+    html += `<section style="padding:8px 0;overflow-x:auto;border:0;border-radius:0;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;min-width:700px;border:0;"><thead><tr style="background:var(--sidebar-hover);text-align:left;">
         <th style="${cellBase}${verticalDivider}text-align:center;">Roll Number</th><th style="${cellBase}${verticalDivider}text-align:center;">Room No.</th><th style="${cellBase}${verticalDivider}text-align:center;">Table No.</th><th style="${cellBase}${verticalDivider}text-align:center;">Shift</th><th style="${cellBase}${verticalDivider}">Student Name</th><th style="${cellBase}${verticalDivider}">Father's Name</th><th style="${cellBase}">Class</th><th style="${cellBase}">Action</th></tr></thead><tbody>`;
         list.forEach(seat=>{
             html+=`<tr><td style="${cellBase}${verticalDivider}text-align:center;font-family:monospace;">${seatingDisplayRoll(seat.roll)}</td><td style="${cellBase}${verticalDivider}text-align:center;">${String(seat.room).padStart(2,'0')}</td><td style="${cellBase}${verticalDivider}text-align:center;">${seat.table}</td><td style="${cellBase}${verticalDivider}text-align:center;">${escapeHtml(seat.shift||'First')}</td><td style="${cellBase}${verticalDivider}">${escapeHtml(seat.name||'-')}</td><td style="${cellBase}${verticalDivider}">${escapeHtml(seat.father||'-')}</td><td style="${cellBase}">${escapeHtml(seat.classKey||seat.class||'-')}</td><td style="${cellBase}">${seatSwapMenu(examType, seat.seatIndex)}</td></tr>`;
         });
         html += '</tbody></table></section>';
-    });
     html += `</div></div>`;
     container.innerHTML = html;
 }
@@ -23925,6 +23942,19 @@ html body #appScreen #tab-dash .student-config-section .dash-grid > .stat-card.d
   }
   function wrAxis(v,step){v=Math.round(v);if(v===0)return '0';if(step%100000===0)return (v/100000)+'L';if(step%1000===0)return (v/1000)+'K';return v.toLocaleString('en-IN');}
   function wrNiceStep(v){if(v<=0)return 20;var e=Math.pow(10,Math.floor(Math.log10(v))),f=v/e;return Math.round((f<=1?1:f<=1.5?1.5:f<=2?2:f<=2.5?2.5:f<=3?3:f<=4?4:f<=5?5:f<=6?6:f<=8?8:10)*e);}
+  function wrCurve(p){
+    var n=p.length,d=[],m=[],i;
+    for(i=0;i<n-1;i++)d[i]=(p[i+1][1]-p[i][1])/(p[i+1][0]-p[i][0]);
+    for(i=0;i<n;i++)m[i]=i===0?d[0]:i===n-1?d[n-2]:(d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2);
+    for(i=0;i<n-1;i++){
+      if(d[i]===0){m[i]=m[i+1]=0;continue;}
+      var a=m[i]/d[i],b=m[i+1]/d[i],q=a*a+b*b;
+      if(q>9){var k=3/Math.sqrt(q);m[i]=k*a*d[i];m[i+1]=k*b*d[i];}
+    }
+    var out='M'+p[0][0].toFixed(1)+','+p[0][1].toFixed(1);
+    for(i=0;i<n-1;i++){var h=(p[i+1][0]-p[i][0])/3;out+=' C'+(p[i][0]+h).toFixed(1)+','+(p[i][1]+m[i]*h).toFixed(1)+' '+(p[i+1][0]-h).toFixed(1)+','+(p[i+1][1]-m[i+1]*h).toFixed(1)+' '+p[i+1][0].toFixed(1)+','+p[i+1][1].toFixed(1);}
+    return out;
+  }
   function wrPct(ds,i){
     if(i<=0)return '';var a=ds[i-1].total,b=ds[i].total;
     if(a===0&&b===0)return '0%';if(a===0)return 'New';
@@ -23950,20 +23980,21 @@ html body #appScreen #tab-dash .student-config-section .dash-grid > .stat-card.d
     var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Fee collection graph" class="fee-wr-svg">'+
       '<defs>'+
       '<filter id="'+id+'sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1e1b4b" flood-opacity=".12"/></filter>'+
+      '<linearGradient id="'+id+'ln" gradientUnits="userSpaceOnUse" x1="'+L+'" y1="0" x2="'+(W-R)+'" y2="0"><stop offset="0" style="stop-color:var(--primary,#2563eb)"/><stop offset="1" style="stop-color:#7c3aed"/></linearGradient>'+
+      '<linearGradient id="'+id+'ar" gradientUnits="userSpaceOnUse" x1="0" y1="'+T+'" x2="0" y2="'+base+'"><stop offset="0" style="stop-color:var(--primary,#2563eb);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--primary,#2563eb);stop-opacity:0"/></linearGradient>'+
       '<clipPath id="'+id+'rv"><rect class="fee-wr-reveal" x="0" y="0" width="'+W+'" height="'+H+'"/></clipPath>'+
       '</defs>';
     // y-axis labels (no grid lines, like the reference)
     svg+='<g class="fee-wr-fade">';
     for(var g=0;g<=5;g++){var yv=max*g/5;svg+='<text x="'+(L-12)+'" y="'+(Y(yv)+4)+'" text-anchor="end" class="fee-wr-ylab">'+wrAxis(yv,ystep)+'</text>';}
     svg+='</g>';
-    // बराबर चौड़ाई वाले कॉलम, ऊपर के कोने गोल; हर कॉलम उस दिन/महीने की असली रकम
+    // स्मूथ कर्व (monotone cubic): हर बिंदु से होकर जाता है, और ज़ीरो के नीचे या असली रकम से ऊपर नहीं उछलता
+    var line=wrCurve(ds.map(function(d,i){return [X(i),Y(d.total)];}));
     svg+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+base+'" y2="'+base+'" style="stroke:var(--border);stroke-width:1;"/>';
+    svg+='<g class="fee-wr-fade"><rect x="'+(ax-bw/2).toFixed(1)+'" y="'+T+'" width="'+bw.toFixed(1)+'" height="'+ch+'" rx="6" style="fill:var(--primary,#2563eb);opacity:.08;"/></g>';
     svg+='<g clip-path="url(#'+id+'rv)">';
-    ds.forEach(function(d,i){
-      if(d.total<=0)return;
-      var h=Math.max(3,base-Y(d.total)),x=X(i)-bw/2,y=base-h,r=Math.min(6,bw/2,h);
-      svg+='<path d="M'+x.toFixed(1)+','+base+' v'+(r-h).toFixed(1)+' q0,'+(-r)+' '+r+','+(-r)+' h'+(bw-2*r).toFixed(1)+' q'+r+',0 '+r+','+r+' V'+base+' Z" style="fill:var(--primary,#2563eb);opacity:'+(i===act?1:0.45)+';"/>';
-    });
+    svg+='<path class="fee-wr-area" d="'+line+' L'+X(n-1).toFixed(1)+','+base+' L'+X(0).toFixed(1)+','+base+' Z" fill="url(#'+id+'ar)"/>';
+    svg+='<path class="fee-wr-line" d="'+line+'" fill="none" stroke="url(#'+id+'ln)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
     svg+='</g>';
     // x labels
     svg+='<g class="fee-wr-fade">';
@@ -23983,6 +24014,7 @@ html body #appScreen #tab-dash .student-config-section .dash-grid > .stat-card.d
     var tw=Math.max(64,Math.max(tipTxt.length,tipSub.length)*7.2+20),th=tipSub?40:28;
     var ty=Math.max(4,ay-th-18),tx=Math.max(4,Math.min(W-tw-4,ax-tw/2));
     svg+='<g class="fee-wr-point">';
+    svg+='<circle cx="'+ax.toFixed(1)+'" cy="'+ay.toFixed(1)+'" r="6" style="fill:var(--fee-wr-card);stroke:var(--primary,#2563eb);stroke-width:3;"/>';
     svg+='<g filter="url(#'+id+'sh)"><rect x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" width="'+tw.toFixed(1)+'" height="'+th+'" rx="5" fill="var(--fee-wr-card)"/></g>';
     svg+='<text x="'+(tx+tw/2).toFixed(1)+'" y="'+(ty+18).toFixed(1)+'" text-anchor="middle" class="fee-wr-tip">'+esc(tipTxt)+'</text>';
     if(tipSub)svg+='<text x="'+(tx+tw/2).toFixed(1)+'" y="'+(ty+33).toFixed(1)+'" text-anchor="middle" class="fee-wr-tipsub">'+esc(tipSub)+'</text>';
@@ -23991,7 +24023,7 @@ html body #appScreen #tab-dash .student-config-section .dash-grid > .stat-card.d
     ds.forEach(function(d,i){svg+='<rect x="'+(X(i)-step/2).toFixed(1)+'" y="0" width="'+step.toFixed(1)+'" height="'+H+'" fill="transparent" data-i="'+i+'" style="cursor:pointer"><title>'+esc(wrFmt(d.date,isMonth)+': '+money(d.total)+' ('+d.count+' entr'+(d.count===1?'y':'ies')+')')+'</title></rect>';});
     lc.innerHTML=svg+'</svg>';
     var el=lc.querySelector('svg');
-    var running=feeWR.introAt&&performance.now()-feeWR.introAt<1200;
+    var running=feeWR.introAt&&performance.now()-feeWR.introAt<1900;
     if(!still||running)wrIntro(el);   /* hover पर दोबारा एनिमेशन नहीं; पर चालू एनिमेशन बीच में न टूटे */
     function pick(ev){var r=ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-i');if(r!=null&&Number(r)!==feeWR.active){feeWR.active=Number(r);drawFeeWR(true);}}
     el.addEventListener('mouseover',pick);el.addEventListener('click',pick);
@@ -24001,14 +24033,14 @@ html body #appScreen #tab-dash .student-config-section .dash-grid > .stat-card.d
      बीच में दोबारा बनने पर (डेटा आने पर) एनिमेशन वहीं से जारी रहता है, शुरू से नहीं. */
   function wrIntro(svg){
     if(!svg||!svg.animate||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-    var now=performance.now(), el=(feeWR.introAt&&now-feeWR.introAt<1200)?now-feeWR.introAt:0;
+    var now=performance.now(), el=(feeWR.introAt&&now-feeWR.introAt<1900)?now-feeWR.introAt:0;
     if(!el)feeWR.introAt=now;
     function o(dur,delay,ease){return {duration:dur,delay:delay-el,easing:ease,fill:'both'};}
     var rv=svg.querySelector('.fee-wr-reveal');
-    if(rv)rv.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],o(900,0,'cubic-bezier(.22,.8,.3,1)'));
+    if(rv)rv.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],o(1500,200,'cubic-bezier(.45,.05,.35,1)'));
     Array.prototype.forEach.call(svg.querySelectorAll('.fee-wr-fade'),function(g){g.animate([{opacity:0},{opacity:1}],o(450,0,'ease-out'));});
     var pt=svg.querySelector('.fee-wr-point');
-    if(pt)pt.animate([{opacity:0},{opacity:1}],o(350,650,'ease-out'));
+    if(pt)pt.animate([{opacity:0},{opacity:1}],o(300,1550,'ease-out'));
   }
   window.replayFeeChart=function(){ feeWR.introAt=0; drawFeeWR(); };
   window.setFeeChartRange=function(r){feeWR.range=r;feeWR.active=null;feeWR.introAt=0;drawFeeWR();};
@@ -25976,25 +26008,7 @@ body.dark-mode #feeRecentSection{--fee-wr-card:#1f2937;--fee-wr-col-top:#273244;
   }
   if (!wrapHtml2canvas()) window.addEventListener('load', wrapHtml2canvas);
 
-  /* One header icon button left of "Principal (Admin)": moon in light mode (click -> dark), sun in dark mode (click -> light). */
-  function mountToggle() {
-    if (document.getElementById('themeSingleBtn')) return;
-    var info = document.querySelector('#mainHeader .header-role-info') || document.querySelector('.header-role-info');
-    if (!info || !info.parentNode) return;
-    var b = document.createElement('button');
-    b.type = 'button'; b.id = 'themeSingleBtn'; b.className = 'theme-icon-btn';
-    b.innerHTML = '<svg class="ti-moon" viewBox="0 0 512 512" aria-hidden="true"><path d="M256.2 79.0A178 178 0 1 0 432.5 269.9A130 130 0 0 1 256.2 79.0Z" fill="currentColor" stroke="currentColor" stroke-width="16" stroke-linejoin="round"/></svg>'
-      + '<svg class="ti-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"/></svg>';
-    b.addEventListener('click', function (e) {
-      e.stopPropagation();
-      window.setThemeMode(active ? 'light' : 'dark', b);
-    });
-    info.parentNode.insertBefore(b, info);
-    updateToggle();
-  }
-
   function init() {
-    mountToggle();
     updateToggle();
     if (saved() === 'dark') { active = false; enable(); }
     else root.classList.remove(ROOT_CLASS);
@@ -28490,6 +28504,57 @@ function bpsFormHead(school){
 }
 </script>
 
+<style id="erp-no-scrollbar-flash">
+/* fade only: moving content down made a scrollbar flash for a moment */
+@keyframes tabFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes dataTabAppear{from{opacity:0}to{opacity:1}}
+@keyframes bpsEmptyIcon{from{opacity:0}to{opacity:.4}}
+@keyframes bpsEmptyRise{from{opacity:0}to{opacity:1}}
+@keyframes bpsTrIn{from{opacity:0}to{opacity:1}}
+@keyframes feeCounterAppear{from{opacity:0}to{opacity:1}}
+</style>
+<style id="erp-rise-no-flash">
+html body #appScreen .page-content.bps-rising{scrollbar-color:transparent transparent!important}
+html body #appScreen .page-content.bps-rising::-webkit-scrollbar-thumb{background:transparent!important}
+html body #appScreen .tab-content [style*="overflow-x"],html body #appScreen .table-wrap{overflow-y:hidden}
+</style>
+<script id="erp-rise-guard">
+(function(){
+  var timer;
+  window.__bpsRise=function(){
+    var p=document.querySelector('#appScreen > .page-content'); if(!p)return;
+    if(!p.classList.contains('bps-rising')){
+      if(p.scrollHeight>p.clientHeight+1)return;
+      p.classList.add('bps-rising');
+    }
+    clearTimeout(timer); timer=setTimeout(function(){p.classList.remove('bps-rising');},2600);
+  };
+})();
+</script>
+<style id="erp-qr-start-white">
+html body #tab-qr-attendance .qra-video-wrap:not(.on) #qraStartBtn{background:#fff!important;color:#64748b!important;border:1px solid #e2e8f0!important;font-weight:400!important;font-size:.88rem!important;box-shadow:none!important}
+html body #tab-qr-attendance .qra-video-wrap:not(.on) #qraStartBtn i{color:#64748b!important}
+html body #tab-finance.active,html body #tab-finance.active>.glass-card{animation:none!important}
+</style>
+<script id="erp-finance-row-animation">
+/* Accounts & Ledger: Net Fees, Due Fees, Received, Payouts, Discount ek ke baad ek */
+(function(){
+  var tab=document.getElementById('tab-finance'); if(!tab)return;
+  var was=false;
+  function check(){
+    var on=tab.classList.contains('active');
+    if(on&&!was&&!window.matchMedia('(prefers-reduced-motion:reduce)').matches){
+      tab.querySelectorAll('.finance-section').forEach(function(row,i){
+        if(window.__bpsRise)window.__bpsRise();
+        if(row.animate)row.animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:450,delay:150+i*450,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
+      });
+    }
+    was=on;
+  }
+  new MutationObserver(check).observe(tab,{attributes:true,attributeFilter:['class']});
+  check();
+})();
+</script>
 </body>
 
 <style id="dashboard-stack-scroll-and-animation-v1">
@@ -32036,6 +32101,26 @@ body.dark-mode #globalActionToast.toast-success,body.dark-mode .toast.toast-succ
   }
 })();
 </script>
+<style id="header-principal-name-style">
+#mainHeader .header-role-info{align-items:flex-end!important}
+html body #mainHeader #headerPrincipalName{display:block;text-align:right;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.68rem;font-weight:500;line-height:1.25;color:var(--text-muted,#94a3b8)}
+html body #mainHeader #headerPrincipalName[hidden]{display:none}
+html.erp-dark body #mainHeader #headerPrincipalName{color:#6f7f98}
+</style>
+<script id="header-principal-name-script">
+/* "Principal (Admin)" के नीचे School Info वाला प्रिंसिपल का नाम */
+(function(){
+  function show(){
+    var el=document.getElementById('headerPrincipalName'), badge=document.getElementById('userBadge');
+    if(!el||!badge)return;
+    var name='';
+    try{ if(/^Principal/i.test(badge.textContent.trim())) name=String((DB.getSchoolDetails()||{}).principal||'').trim(); }catch(e){}
+    if(el.textContent!==name){el.textContent=name;el.title=name;}
+    el.hidden=!name;
+  }
+  show(); setInterval(show,1000);
+})();
+</script>
 <style id="erp-header-size-by-device">
 @media screen and (max-width:599px){ :root{ --header-height:84px !important; } }
 /* tablet */
@@ -33203,5 +33288,28 @@ html body .att-mini-date{font-size:.78rem;font-weight:700;white-space:nowrap;col
     queue();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+
+<style id="erp-popup-style">
+.modal.erp-pop .modal-header{padding-bottom:14px;border-bottom:1px solid var(--border)!important;}
+.modal.erp-pop.active:not(.closing){animation:modalFadeIn .3s ease;}
+.modal.erp-pop.active:not(.closing) .modal-content{animation:erpPopIn .3s cubic-bezier(.2,.8,.2,1);}
+@keyframes erpPopIn{from{opacity:0;transform:translateY(28px) scale(.95)}to{opacity:1;transform:none}}
+.erp-pop-count{margin-right:auto;align-self:center;font-size:.82rem;color:var(--text-secondary);}
+@media (prefers-reduced-motion:reduce){.modal.erp-pop,.modal.erp-pop .modal-content{animation-duration:1ms!important;}}
+</style>
+<script>
+/* Date Sheet / Seating popup: footer में "N selected" */
+(function(){
+  function count(){
+    [['dateSheetCount','#dateSheetClassSelector .class-checkbox'],['seatingCount','#seatingPlanClassSelector .seat-class-checkbox']].forEach(function(p){
+      var el=document.getElementById(p[0]); if(el) el.textContent=document.querySelectorAll(p[1]+':checked').length+' selected';
+    });
+  }
+  document.addEventListener('change',count);
+  ['dateSheetModal','seatingPlanModal'].forEach(function(id){
+    var m=document.getElementById(id); if(m) new MutationObserver(count).observe(m,{attributes:true,attributeFilter:['class']});
+  });
 })();
 </script>
