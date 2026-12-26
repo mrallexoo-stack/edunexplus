@@ -28555,6 +28555,41 @@ html body #tab-finance.active,html body #tab-finance.active>.glass-card{animatio
   check();
 })();
 </script>
+<script id="erp-remote-license">
+/* Firebase license check: block, ek key ek device, last seen */
+(function(){
+  var KEY='AIzaSyChrVtKYZnNnBSElxSp82wuz3FGaTdua-U';
+  var DB='https://firestore.googleapis.com/v1/projects/edunexolus-erp/databases/(default)/documents/licenses/';
+  function deviceId(){
+    var id=localStorage.getItem('enp_device_id');
+    if(!id){id=Array.from(crypto.getRandomValues(new Uint8Array(16)),function(b){return b.toString(16).padStart(2,'0');}).join('');localStorage.setItem('enp_device_id',id);}
+    return id;
+  }
+  async function check(){
+    try{
+      var lic=getLicense(); if(!lic||!window.crypto||!crypto.subtle)return;
+      var d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(lic.key));
+      var url=DB+Array.from(new Uint8Array(d),function(b){return b.toString(16).padStart(2,'0');}).join('');
+      var res=await fetch(url+'?key='+KEY,{cache:'no-store'}); if(!res.ok)return;
+      var f=(await res.json()).fields||{}, me=deviceId();
+      var other=!!(f.deviceId&&f.deviceId.stringValue!==me);
+      var blocked=other||!!(f.blocked&&f.blocked.booleanValue);
+      if(!other){
+        fetch(url+'?key='+KEY+'&currentDocument.exists=true&updateMask.fieldPaths=lastSeen&updateMask.fieldPaths=deviceId',
+          {method:'PATCH',body:JSON.stringify({fields:{lastSeen:{stringValue:new Date().toISOString()},deviceId:{stringValue:me}}})}).catch(function(){});
+      }
+      lic=getLicense(); if(!lic)return;
+      if(blocked&&!lic.blockedExpiry){lic.blockedExpiry=lic.expiresAt;lic.expiresAt=1;}
+      else if(!blocked&&lic.blockedExpiry){lic.expiresAt=lic.blockedExpiry;delete lic.blockedExpiry;}
+      else return;
+      localStorage.setItem(LICENSE_STORE,JSON.stringify(lic));
+      syncLicenseLock(); renderLicenseSection();
+    }catch(e){}
+  }
+  window.addEventListener('load',check);
+  setInterval(check,300000);
+})();
+</script>
 </body>
 
 <style id="dashboard-stack-scroll-and-animation-v1">
