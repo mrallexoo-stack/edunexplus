@@ -4226,7 +4226,7 @@ html body #loginScreen#loginScreen#loginScreen .login-card .login-form-group.has
             </div>
             <div class="hero-footer">
                 
-                <span class="trust">A Trusted Platform for Smart Management <a class="pp-link" href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></span>
+                <span class="trust">A Trusted Platform for Smart Management <a class="pp-link" href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a> <a class="pp-link" href="terms.html" target="_blank" rel="noopener">Terms</a></span>
             </div>
         </section>
         <section class="login-panel" aria-label="Login form">
@@ -28651,6 +28651,9 @@ html body #loginScreen .hero-footer .trust a.pp-link{font-size:.92rem!important;
       :'';
     if(id==='loginScreen')a.className='pp-mobile';
     box.appendChild(a);
+    var t=a.cloneNode(); t.href='terms.html'; t.textContent='Terms of Service';
+    if(id==='loginScreen'){t.style.bottom='28px';}
+    box.appendChild(t);
   });
 })();
 </script>
