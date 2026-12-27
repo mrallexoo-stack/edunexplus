@@ -382,7 +382,7 @@ window.addEventListener('load',go);setTimeout(go,3000);})();
       if (mem.has(K_SD)) cacheSchool(mem.get(K_SD));
       keysCache = null; loaded = true; locked = false;
       wireLoaded();
-      setStatus('saved', 'Drive से डेटा लोड हो गया');
+      setStatus('saved', 'Data loaded from Drive');
       return true;
     })();
     loadingP.then(function () { loadingP = null; }, function () { loadingP = null; });
@@ -502,10 +502,10 @@ window.addEventListener('load',go);setTimeout(go,3000);})();
     /* Saving / loading / saved messages are no longer shown at the bottom-left; only problems that need action (error / reconnect) are shown. */
     if (s.phase === 'pending' || s.phase === 'saving' || s.phase === 'saved') { el.className = 'hide'; return; }
     if (false) { cls = 'wait'; html = ''; }
-    else if (s.phase === 'saving') { cls = 'busy'; html = '<span class="dot"></span>Drive में सेव हो रहा है…'; }
-    else if (s.phase === 'saved') { cls = 'ok'; html = '✓ ' + esc(s.msg || 'Drive में सेव हो गया') + (s.at && !s.msg ? ' · ' + esc(fmtTime(s.at)) : ''); }
-    else if (s.phase === 'auth') { cls = 'bad'; html = 'Google सेशन खत्म हो गया <button data-act="auth">Reconnect</button>'; }
-    else if (s.phase === 'error') { cls = 'bad'; html = '⚠ Drive में सेव नहीं हुआ <button data-act="retry">दोबारा प्रयास करें</button>'; el.title = s.msg || ''; }
+    else if (s.phase === 'saving') { cls = 'busy'; html = '<span class="dot"></span>Saving to Drive…'; }
+    else if (s.phase === 'saved') { cls = 'ok'; html = '✓ ' + esc(s.msg || 'Saved to Drive') + (s.at && !s.msg ? ' · ' + esc(fmtTime(s.at)) : ''); }
+    else if (s.phase === 'auth') { cls = 'bad'; html = 'Google session expired <button data-act="auth">Reconnect</button>'; }
+    else if (s.phase === 'error') { cls = 'bad'; html = '⚠ Not saved to Drive <button data-act="retry">Try again</button>'; el.title = s.msg || ''; }
     else { el.className = 'hide'; return; }
     el.innerHTML = html; el.className = cls;
     clearTimeout(fadeT); if (s.phase === 'saved') fadeT = setTimeout(function () { el.classList.add('hide'); }, 4500);
@@ -522,7 +522,7 @@ window.addEventListener('load',go);setTimeout(go,3000);})();
       if (!g) {
         g = document.createElement('div'); g.id = 'erpGate';
         g.innerHTML = '<div class="card"><h2>Connect Google Drive</h2>' +
-          '<p>यह ERP आपका पूरा डेटा आपकी Google Drive की JSON फ़ाइल में रखता है। आगे बढ़ने के लिए उसी Google अकाउंट से साइन-इन करें।</p>' +
+          '<p>This ERP keeps all your data in a JSON file in your Google Drive. Sign in with the same Google account to continue.</p>' +
           '<button class="go" type="button" id="erpGateBtn">Sign in with Google</button><div class="err" id="erpGateErr"></div>' +
           '<small>Your ERP data is stored in the “EduNex Backup” folder of your Google Drive.</small></div>';
         document.body.appendChild(g);
@@ -540,7 +540,7 @@ window.addEventListener('load',go);setTimeout(go,3000);})();
   }
 
   /* ------------------------------------------------------------------ boot */
-  if (LOCAL_TEST) { console.info('EduNex ERP: टेस्ट मोड चालू (file://) - Google Drive बंद, डेटा सिर्फ़ इस ब्राउज़र में।'); }
+  if (LOCAL_TEST) { console.info('EduNex ERP: test mode on (file://) - Google Drive off, data stays in this browser only.'); }
   else if (tokOk()) { try { bootLoad(); } catch (e) { console.error('Drive load failed:', e); showGate('error', e); } }
   else { /* no Google popup on opening: show the login screen first, connect on Login / Sign up */
     var wasLoggedIn = false;
@@ -572,14 +572,14 @@ window.addEventListener('load',go);setTimeout(go,3000);})();
     W.addEventListener('online', function () { if (dirty && !saving) flush(); });
   }
   if (loaded) {
-    document.addEventListener('DOMContentLoaded', function () { setStatus('saved', 'Drive से डेटा लोड हो गया'); });
+    document.addEventListener('DOMContentLoaded', function () { setStatus('saved', 'Data loaded from Drive'); });
     wireLoaded();
   }
 
   /* ------------------------------------------------------------------ public API (used by Settings / signup / logout) */
   function unlink() {
     return (loaded && !LOCAL_TEST ? flush() : Promise.resolve(true)).then(function (saved) {
-      if (!saved || (!LOCAL_TEST && (dirty || saving))) throw new Error('Pending changes Drive में save नहीं हुए। पहले Reconnect करके save होने दें।');
+      if (!saved || (!LOCAL_TEST && (dirty || saving))) throw new Error('Pending changes are not saved to Drive yet. Please reconnect and let them save first.');
       clearTimeout(timer); clearTimeout(retryT); locked = true; clearTok();
       [K_ST, K_LC, 'bps_registered_email', 'bps_trash_bin', 'bps_loggedIn', 'bps_currentSession', 'bps_saved_login_username', 'bps_saved_login_password', 'bps_remember_login']
         .forEach(function (k) { try { realLS.removeItem(k); } catch (e) {} });
@@ -4192,11 +4192,11 @@ html body #loginScreen#loginScreen#loginScreen .login-card .login-form-group.has
 <pattern id="lcDots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3" fill="#3b82f6" opacity=".35"/></pattern>
 </defs>
 <rect width="1400" height="900" fill="url(#lcSky)"/>
-<rect x="1290" y="60" width="110" height="90" fill="url(#lcDots)"/>
+
 <rect x="30" y="790" width="130" height="90" fill="url(#lcDots)"/>
-<path d="M700 0 C900 60 1100 20 1400 120 L1400 0Z" fill="#fff" opacity=".45"/>
+
 <path d="M980 900 C1100 640 1250 520 1400 480 L1400 900Z" fill="#6aa8ff" opacity=".35"/>
-<path d="M1100 0 C1200 120 1300 160 1400 150 L1400 0Z" fill="#2563eb" opacity=".35"/>
+
 <!-- bottom wave -->
 <path d="M0 828 C220 818 420 838 640 846 C820 852 920 852 1100 866 L1100 900 L0 900Z" fill="url(#lcWaveB)"/>
 </svg></div>
@@ -4204,7 +4204,7 @@ html body #loginScreen#loginScreen#loginScreen .login-card .login-form-group.has
             <div class="hero-content">
                 <div class="hero-welcome-message" role="heading" aria-level="1" style="display:none!important">Welcome you sir</div>
                 <p class="hero-tagline" id="heroTagline">Learn Today | Lead Tomorrow</p>
-                <div class="hero-future-message"><span class="future-blue-intro">Shape the Future of Education</span><span class="future-brand"><span class="future-with">with </span><span class="ex-brand ex-brand-login" role="img" aria-label="EduNex Plus - Learn Today Lead Tomorrow"><span class="ex-main"><span class="ex-row"><span class="ex-word" aria-hidden="true"><span class="ex-t">EduNe</span><span class="ex-x"></span></span><span class="ex-plus" aria-hidden="true">Plus</span></span><span class="ex-tag" aria-hidden="true">Learn Today Lead Tomorrow</span></span></span></span></div>
+                <div class="hero-future-message"><span class="future-blue-intro">Shape the Future of Education</span><span class="future-brand"><span class="future-with">with </span><span class="ex-brand ex-brand-login" role="img" aria-label="EduNex Plus - Learn Today Lead Tomorrow"><img class="ex-cap" alt="" aria-hidden="true" src="data:image/webp;base64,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"><span class="ex-main"><span class="ex-row"><span class="ex-word" aria-hidden="true"><span class="ex-t">EduNe</span><span class="ex-x"></span></span><span class="ex-plus" aria-hidden="true">Plus</span></span><span class="ex-tag" aria-hidden="true">Learn Today Lead Tomorrow</span></span></span></span></div>
                 <!-- Login date and live-time tiles intentionally removed. -->
             </div>
             <div class="hero-clock" id="heroClock" aria-label="Current date and time">
@@ -4226,7 +4226,7 @@ html body #loginScreen#loginScreen#loginScreen .login-card .login-form-group.has
             </div>
             <div class="hero-footer">
                 
-                <span class="trust">A Trusted Platform for Smart Management <a class="pp-link" href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a> <a class="pp-link" href="terms.html" target="_blank" rel="noopener">Terms</a></span>
+                <span class="trust">A Trusted Platform for Modern Schools <a class="pp-link" href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a> <a class="pp-link" href="terms.html" target="_blank" rel="noopener">Terms</a></span>
             </div>
         </section>
         <section class="login-panel" aria-label="Login form">
@@ -4274,7 +4274,7 @@ html body #loginScreen#loginScreen#loginScreen .login-card .login-form-group.has
                         <span class="btn-text">Login</span>
                     </button>
                 </form>
-                <div class="login-signup-prompt">Register your school <a href="#" id="loginSignupLink">Here</a></div>
+                <div class="login-signup-prompt"><a href="#" id="loginSignupLink">Register your school here</a></div>
             </div>
         </section>
     </div>
@@ -5473,6 +5473,7 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
                 <div class="glass-card" style="padding:24px;">
                     <div class="page-header"><div class="page-header-text"><h2><i class="fa-solid fa-circle-info"></i> About ERP</h2><p>Know more about this ERP, its modules and school details.</p></div></div>
                     <div id="yourLicenseSection" class="license-card"></div>
+                    <a id="licenseBuyLink" class="lic-buy" data-plan="" href="https://wa.me/918126079550" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Purchase License ID on WhatsApp</a>
                     <div id="aboutErpPageContent"></div>
                 </div>
             </div>
@@ -6127,6 +6128,11 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
                 <div class="lic-pop-bar"><i id="licenseNoticeBar"></i></div>
             </div>
             <div class="lic-pop-rows" id="licenseNoticeMeta"></div>
+            <div id="licenseNoticePlans" hidden>
+                <a class="lic-plan lic-buy" data-plan="Annual" href="https://wa.me/918126079550" target="_blank" rel="noopener"><i class="fa-solid fa-calendar-check"></i><b>Annual</b><span>Valid for 1 year</span><em><i class="fa-brands fa-whatsapp"></i> Buy on WhatsApp</em></a>
+                <a class="lic-plan lic-buy" data-plan="Permanent" href="https://wa.me/918126079550" target="_blank" rel="noopener"><i class="fa-solid fa-infinity"></i><b>Permanent</b><span>Lifetime validity</span><em><i class="fa-brands fa-whatsapp"></i> Buy on WhatsApp</em></a>
+            </div>
+            <button type="button" class="btn btn-primary" id="licenseNoticeBuy" hidden onclick="closeModal('licenseNoticePopup');switchTab('about')"><i class="fa-solid fa-key"></i> Activate License</button>
         </div>
     </div>
 </div>
@@ -8324,7 +8330,7 @@ function updateLoginLogo() {
     const heroSchoolName = document.getElementById('heroSchoolName');
     if (heroSchoolName) heroSchoolName.innerText = 'EduNex Plus';
     const heroPlatformLine = document.getElementById('heroPlatformLine');
-    if (heroPlatformLine && !heroPlatformLine.querySelector('a')) heroPlatformLine.innerText = 'A Trusted Platform for Smart Management';
+    if (heroPlatformLine && !heroPlatformLine.querySelector('a')) heroPlatformLine.innerText = 'A Trusted Platform for Modern Schools';
     const heroTagline = document.getElementById('heroTagline');
     if (heroTagline) { heroTagline.innerText = 'Learn Today | Lead Tomorrow'; heroTagline.style.display = 'block'; }
     const heroPanel = document.getElementById('heroPanel');
@@ -13443,11 +13449,11 @@ const erpPaint = () => new Promise(r => requestAnimationFrame(() => setTimeout(r
 /* Drive save: upload के bytes = from → 95%, server के जवाब तक 99% से नीचे, saved होने पर ही 100% */
 async function erpFlushWithProgress(set, from) {
     let at = from, sent = false;
-    window.__erpUpProgress = f => { sent = f >= 1; at = Math.max(at, from + f * (95 - from)); set(at, sent ? 'Google Drive update हो रही है...' : 'Google Drive पर upload हो रहा है...'); };
+    window.__erpUpProgress = f => { sent = f >= 1; at = Math.max(at, from + f * (95 - from)); set(at, sent ? 'Updating Google Drive...' : 'Uploading to Google Drive...'); };
     const creep = setInterval(() => { if (sent) { at += (99 - at) * 0.04; set(at); } }, 300);
     try {
         const saved = window.erpDrive ? await window.erpDrive.flush() : true;
-        if (saved) set(100, 'पूरा हो गया');
+        if (saved) set(100, 'Completed');
         return saved;
     } finally { clearInterval(creep); window.__erpUpProgress = null; }
 }
@@ -13493,7 +13499,7 @@ async function exportErpDataJSON(set = () => {}) {
             exportedAt: new Date().toISOString(),
             records: records
         };
-        set(65, 'File बन रही है...'); await erpPaint();
+        set(65, 'Creating file...'); await erpPaint();
         const json = JSON.stringify(backup, null, 2);
         set(90); await erpPaint();
         const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
@@ -13505,7 +13511,7 @@ async function exportErpDataJSON(set = () => {}) {
         link.click();
         link.remove();
         URL.revokeObjectURL(url);
-        set(100, 'पूरा हो गया');
+        set(100, 'Completed');
         showToast('ERP data exported successfully as JSON.', 'success');
         return true;
     } catch (error) {
@@ -13688,14 +13694,9 @@ function licenseState() {
 }
 function isErpLocked() { const st = licenseState(); return st === 'none' || st === 'expired'; }
 function syncLicenseLock() {
-    const locked = isErpLocked();
-    document.body.classList.toggle('erp-locked', locked);
-    document.body.classList.toggle('erp-lock-screen', locked && (window.__erpCurrentTab || 'dash') !== 'about');
-    // Locked: every content screen except About ERP is disabled (no clicks, no keyboard focus).
-    document.querySelectorAll('.tab-content').forEach(t => {
-        if (t.id === 'tab-about') { t.removeAttribute('inert'); return; }
-        if (locked) t.setAttribute('inert', ''); else t.removeAttribute('inert');
-    });
+    // Nothing is greyed out or disabled; saving is stopped separately (see license-view-only-script).
+    document.body.classList.remove('erp-locked', 'erp-lock-screen');
+    document.querySelectorAll('.tab-content[inert]').forEach(t => t.removeAttribute('inert'));
 }
 function showLicenseNotice() {
     const st = licenseState(), lic = getLicense();
@@ -13707,16 +13708,21 @@ function showLicenseNotice() {
     const card = pop.querySelector('.lic-pop');
     const rows = [];
     let tone, icon, badge, title, text, later = true, showCount = true;
+    if (st !== 'paid') {
+        showPlanNotice(st);
+        return;
+    }
+    $('licenseNoticePlans').hidden = true; $('licenseNoticeBuy').hidden = true;
     if (st === 'none' || st === 'expired') {
         tone = 'locked'; icon = 'fa-lock'; later = false; showCount = false;
         badge = st === 'expired' ? 'Expired' : 'Locked';
         title = st === 'expired' ? 'License Expired' : 'ERP Locked';
-        text = 'All functions are locked. Please activate a license key in About ERP > Your License to continue.';
+        text = 'All functions are locked. Please activate a license ID in About ERP > Your License to continue.';
         if (lic) { rows.push(['Plan', LICENSE_TYPES[lic.type].name]); rows.push(['Expired on', fmtLicenseDate(lic.expiresAt)]); }
     } else if (st === 'trial') {
         tone = left <= 5 ? 'soon' : 'trial'; icon = 'fa-hourglass-half'; badge = 'Trial';
         title = 'You are in a Trial';
-        text = 'Please purchase a key for long use. Your trial ends on ' + fmtLicenseDate(lic.expiresAt) + '.';
+        text = 'Please purchase a license ID for long use. Your trial ends on ' + fmtLicenseDate(lic.expiresAt) + '.';
     } else {
         tone = 'soon'; icon = 'fa-bell'; badge = 'Renewal Reminder';
         title = 'License Expiring Soon';
@@ -13743,7 +13749,6 @@ function showLicenseNotice() {
 function applyLicenseGate() {
     // Lock the sidebar / modules right away; the popup follows 2 seconds after login.
     syncLicenseLock();
-    if (isErpLocked()) switchTab(window.__erpCurrentTab || 'dash');
     setTimeout(showLicenseNotice, 2000);
 }
 setInterval(function () { const was = document.body.classList.contains('erp-locked'); syncLicenseLock(); if (!was && isErpLocked()) applyLicenseGate(); }, 60000);
@@ -13771,38 +13776,56 @@ function renderLicenseSection() {
             <div class="lic-stat"><span>${active ? 'Days left' : 'Status'}</span><b>${active ? left : 'Expired'}</b></div>
         </div>`;
     }
-    const sub = active ? 'Your license is active. The key entry reappears when the license expires.'
-              : expired ? 'Your license has expired. Enter a new key to continue.'
-              : 'Enter your license key to activate this ERP.';
+    const sub = active ? 'Your license is active. The license ID box reappears when the license expires.'
+              : expired ? 'Your license has expired. Enter a new license ID to continue.'
+              : 'Enter your license ID to activate this ERP.';
     const keyVal = active ? 'ENP-XXX-XXXX-XXXX-XXXX' : '';  // never expose the real key
     box.innerHTML = `<div class="lic-head">
             <div class="lic-titles"><h3>Your License</h3><p class="license-sub">${sub}</p></div>
             <span class="lic-pill ${state}">${pill}</span>
         </div>
         ${tiles}
-        ${active ? '' : `<label class="lic-label" for="licenseKeyInput">License Key</label>
+        ${active ? '' : `<label class="lic-label" for="licenseKeyInput">License ID</label>
         <div class="license-row">
             <div class="lic-input ${active ? 'is-locked' : ''}">
                 <i class="fa-solid fa-key lic-key-ico"></i>
-                <input type="text" id="licenseKeyInput" placeholder="ENP-XXX-XXXX-XXXX-XXXX" maxlength="30" autocomplete="off" spellcheck="false" value="${keyVal}" ${active ? 'disabled' : ''} onkeydown="if(event.key==='Enter')activateLicenseKey()">
+                <input type="text" id="licenseKeyInput" placeholder="ENP-XXX-XXXX-XXXX-XXXX" maxlength="30" autocomplete="off" spellcheck="false" value="${keyVal}" ${active ? 'disabled' : ''} oninput="enpLicenseTyping()" onkeydown="if(event.key==='Enter')activateLicenseKey()">
                 ${active ? '<i class="fa-solid fa-circle-check lic-ok-ico"></i>' : ''}
             </div>
-            <button type="button" class="btn btn-primary lic-btn" ${active ? 'disabled' : ''} onclick="activateLicenseKey()"><i class="fa-solid ${active ? 'fa-lock' : 'fa-unlock-keyhole'}"></i> ${active ? 'License Active' : 'Activate License'}</button>
+            <button type="button" class="btn btn-primary lic-btn" disabled onclick="activateLicenseKey()"><i class="fa-solid ${active ? 'fa-lock' : 'fa-unlock-keyhole'}"></i> ${active ? 'License Active' : 'Activate License'}</button>
         </div>
         <div id="licenseMsg" class="license-msg"></div>`}`;
 }
-function activateLicenseKey() {
+let enpLicTimer = 0;
+function enpLicenseTyping() {
+    const input = document.getElementById('licenseKeyInput'), msg = document.getElementById('licenseMsg');
+    const btn = document.querySelector('#licenseKeyInput') && input.closest('.license-row').querySelector('.lic-btn');
+    if (!btn || !msg) return;
+    const say = (t, cls) => { msg.textContent = t; msg.className = 'license-msg' + (cls ? ' ' + cls : ''); };
+    clearTimeout(enpLicTimer); btn.disabled = true; say('');
+    const value = input.value.trim(), parsed = parseLicenseKey(value);
+    if (!parsed) { if (value.length >= 22) say('Invalid license ID. Please check and try again.', 'err'); return; }
+    say('Checking License ID\u2026');
+    enpLicTimer = setTimeout(async () => {
+        const r = await window.enpLicenseServer(value, false);
+        if (!input.isConnected || input.value.trim() !== value) return;
+        btn.disabled = !r.ok; say(r.ok ? 'License ID verified.' : r.msg, r.ok ? 'ok' : 'err');
+    }, 400);
+}
+async function activateLicenseKey() {
     const input = document.getElementById('licenseKeyInput');
     if (!input || input.disabled) return;
     const msg = document.getElementById('licenseMsg');
     const setMsg = (t, ok) => { msg.textContent = t; msg.className = 'license-msg ' + (ok ? 'ok' : 'err'); };
     const parsed = parseLicenseKey(input.value);
-    if (!parsed) { setMsg('Invalid license key. Please check and try again.', false); return; }
+    if (!parsed) { setMsg('Invalid license ID. Please check and try again.', false); return; }
     const cur = getLicense();
-    if (cur && cur.key === parsed.key && cur.expiresAt > Date.now()) { setMsg('This key is already active.', false); return; }
+    if (cur && cur.key === parsed.key && cur.expiresAt > Date.now()) { setMsg('This license ID is already active.', false); return; }
     let used = {};
     try { used = JSON.parse(localStorage.getItem(LICENSE_TRIAL_USED) || '{}'); } catch (e) {}
-    if (used[parsed.key] || (parsed.type === 'TRL' && Object.keys(used).length)) { setMsg('This trial key has already been used.', false); return; }
+    if (used[parsed.key] || (parsed.type === 'TRL' && Object.keys(used).length)) { setMsg('This trial license ID has already been used.', false); return; }
+    const check = await window.enpLicenseServer(parsed.key, true);
+    if (!check.ok) { setMsg(check.msg, false); return; }
     const start = new Date(), end = new Date(start);
     LICENSE_TYPES[parsed.type].add(end);
     try {
@@ -26096,29 +26119,29 @@ html.erp-dark .lc-art #lcWaveB stop:last-child{stop-color:#2f6df0!important}
 </style>
 <style id="sidebar-edunex-text-logo">
 /* Sidebar EduNex logo as live text, same font/gradient treatment as the school name. X keeps its original shape. */
-html body :is(#sidebar,#loginScreen) .ex-brand{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin:0;line-height:1;transform:translateY(2px);}
-html body :is(#sidebar,#loginScreen) .ex-row{display:flex;align-items:flex-start;gap:3px;}
-html body :is(#sidebar,#loginScreen) .ex-word{display:inline-block;white-space:nowrap;font-family:'Montserrat','Segoe UI',sans-serif;font-style:italic;font-weight:800;font-size:2.05rem;letter-spacing:-.01em;line-height:1;}
-html body :is(#sidebar,#loginScreen) .ex-t{display:inline-block;line-height:1.05;padding-right:.1em;margin-right:-.1em;background-image:linear-gradient(180deg,#0048a8 15%,#001850 85%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
-html body :is(#sidebar,#loginScreen) .ex-x{display:inline-block;height:.86em;aspect-ratio:1.1034;vertical-align:baseline;margin-left:.02em;background:url(data:image/webp;base64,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) center/contain no-repeat;}
-html body :is(#sidebar,#loginScreen) .ex-plus{margin-top:.2rem;padding:2px 7px 3px;border-radius:7px;background:linear-gradient(180deg,#f88800,#f83800);color:#fff;font-family:'Montserrat','Segoe UI',sans-serif;font-style:italic;font-weight:800;font-size:.62rem;line-height:1.1;}
-html body :is(#sidebar,#loginScreen) .ex-tag{font-family:'Montserrat','Segoe UI',sans-serif;font-style:italic;font-weight:700;font-size:.6rem;letter-spacing:.01em;color:#0a2a66;white-space:nowrap;}
+html body :is(#sidebar,#loginScreen,#signupOverlay,#erpWelcome) .ex-brand{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin:0;line-height:1;transform:translateY(2px);}
+html body :is(#sidebar,#loginScreen,#signupOverlay,#erpWelcome) .ex-row{display:flex;align-items:flex-start;gap:3px;}
+html body :is(#sidebar,#loginScreen,#signupOverlay,#erpWelcome) .ex-word{display:inline-block;white-space:nowrap;font-family:'Montserrat','Segoe UI',sans-serif;font-style:italic;font-weight:800;font-size:2.05rem;letter-spacing:-.01em;line-height:1;}
+html body :is(#sidebar,#loginScreen,#signupOverlay,#erpWelcome) .ex-t{display:inline-block;line-height:1.05;padding-right:.1em;margin-right:-.1em;background-image:linear-gradient(180deg,#0048a8 15%,#001850 85%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
+html body :is(#sidebar,#loginScreen,#signupOverlay,#erpWelcome) .ex-x{display:inline-block;height:.86em;aspect-ratio:1.1034;vertical-align:baseline;margin-left:.02em;background:url(data:image/webp;base64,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) center/contain no-repeat;}
+html body :is(#sidebar,#loginScreen,#signupOverlay,#erpWelcome) .ex-plus{margin-top:.2rem;padding:2px 7px 3px;border-radius:7px;background:linear-gradient(180deg,#f88800,#f83800);color:#fff;font-family:'Montserrat','Segoe UI',sans-serif;font-style:italic;font-weight:800;font-size:.62rem;line-height:1.1;}
+html body :is(#sidebar,#loginScreen,#signupOverlay,#erpWelcome) .ex-tag{font-family:'Montserrat','Segoe UI',sans-serif;font-style:italic;font-weight:700;font-size:.6rem;letter-spacing:.01em;color:#0a2a66;white-space:nowrap;}
 html.erp-dark body :is(#sidebar,#loginScreen) .ex-t{background-image:linear-gradient(180deg,#b9d4ff 15%,#6fa0f2 85%);}
 html.erp-dark body :is(#sidebar,#loginScreen) .ex-x{background-image:url(data:image/webp;base64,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);}
 html.erp-dark body :is(#sidebar,#loginScreen) .ex-tag{color:#b9d4ff;}
-html body :is(#sidebar,#loginScreen) .ex-brand{flex-direction:row;align-items:center;gap:8px;}
-html body :is(#sidebar,#loginScreen) .ex-main{display:flex;flex-direction:column;align-items:flex-start;gap:3px;}
-html body :is(#sidebar,#loginScreen) .ex-icon{flex:0 0 auto;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0048a8,#001850);box-shadow:0 2px 6px rgba(0,40,110,.28);}
-html body :is(#sidebar,#loginScreen) .ex-icon svg{width:22px;height:22px;display:block;}
-html body :is(#sidebar,#loginScreen) .ex-icon svg path{fill:currentColor !important;}
-html body :is(#sidebar,#loginScreen) .ex-icon{color:#fff;}
+html body :is(#sidebar,#loginScreen,#signupOverlay,#erpWelcome) .ex-brand{flex-direction:row;align-items:center;gap:8px;}
+html body :is(#sidebar,#loginScreen,#signupOverlay,#erpWelcome) .ex-main{display:flex;flex-direction:column;align-items:flex-start;gap:3px;}
+html body :is(#sidebar,#loginScreen,#signupOverlay,#erpWelcome) .ex-icon{flex:0 0 auto;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0048a8,#001850);box-shadow:0 2px 6px rgba(0,40,110,.28);}
+html body :is(#sidebar,#loginScreen,#signupOverlay,#erpWelcome) .ex-icon svg{width:22px;height:22px;display:block;}
+html body :is(#sidebar,#loginScreen,#signupOverlay,#erpWelcome) .ex-icon svg path{fill:currentColor !important;}
+html body :is(#sidebar,#loginScreen,#signupOverlay,#erpWelcome) .ex-icon{color:#fff;}
 html.erp-dark body :is(#sidebar,#loginScreen) .ex-icon{background:linear-gradient(135deg,#4b8eea,#2f6fcf);}
-html body :is(#sidebar,#loginScreen) .ex-x{height:.78em;transform:none;margin-bottom:0;vertical-align:baseline;}
+html body :is(#sidebar,#loginScreen,#signupOverlay,#erpWelcome) .ex-x{height:.78em;transform:none;margin-bottom:0;vertical-align:baseline;}
 /* Plus badge vertically centred with EduNex word; tagline centred under logo. Badge shape unchanged. */
-html body :is(#sidebar,#loginScreen) .ex-row{align-items:center;}
-html body :is(#sidebar,#loginScreen) .ex-plus{margin-top:0;}
-html body :is(#sidebar,#loginScreen) .ex-main{align-items:center;}
-html body :is(#sidebar,#loginScreen) .ex-tag{text-align:center;align-self:center;}
+html body :is(#sidebar,#loginScreen,#signupOverlay,#erpWelcome) .ex-row{align-items:center;}
+html body :is(#sidebar,#loginScreen,#signupOverlay,#erpWelcome) .ex-plus{margin-top:0;}
+html body :is(#sidebar,#loginScreen,#signupOverlay,#erpWelcome) .ex-main{align-items:center;}
+html body :is(#sidebar,#loginScreen,#signupOverlay,#erpWelcome) .ex-tag{text-align:center;align-self:center;}
 </style>
 
 
@@ -26446,6 +26469,22 @@ html.erp-dark #suInfoPop .su-info-card{background:#1e293b;color:#f8fafc;}
 html.erp-dark #suInfoPop h4{color:#f8fafc;}
 html.erp-dark #suInfoPop p{color:#94a3b8;}
 </style>
+<style id="signup-key-locked">html body #signupOverlay #suLicense[readonly]{background:#e9eef5!important;color:#64748b!important;-webkit-text-fill-color:#64748b!important;cursor:not-allowed!important;pointer-events:none!important;box-shadow:none!important}</style>
+<style id="signup-account-popup">
+html body #signupOverlay #suAccPop{display:none;position:fixed;inset:0;z-index:30;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.45);backdrop-filter:blur(4px)}
+html body #signupOverlay #suAccPop.show{display:flex}
+html body #signupOverlay .su-acc-card{width:100%;max-width:420px;max-height:92vh;overflow:auto;background:#fff;color:#0f172a;border-radius:18px;padding:26px 24px;text-align:center;box-shadow:0 20px 60px rgba(15,23,42,.3);animation:suAccIn .28s ease both}
+.su-acc-ico{font-size:2.6rem;line-height:1;margin-bottom:10px}
+#suAccPop.found .su-acc-ico{color:#16a34a}#suAccPop.missing .su-acc-ico{color:#dc2626}
+.su-acc-card h4{margin:0 0 6px;font-size:1.35rem;font-weight:800}
+.su-acc-card p{margin:0 0 14px;font-size:.86rem;color:#64748b;line-height:1.5}
+.su-acc-card dl{margin:0 0 18px;text-align:left}
+.su-acc-card dl div{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid #e2e8f0;font-size:.84rem}
+.su-acc-card dt{color:#64748b;font-weight:600;white-space:nowrap}
+.su-acc-card dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
+html body #signupOverlay .su-acc-card .su-btn{width:100%}
+@keyframes suAccIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+</style>
 <style id="signup-fade-out">
 html body #signupOverlay.active.closing{animation:suFadeOut .45s ease forwards !important;pointer-events:none;}
 html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease forwards !important;}
@@ -26456,20 +26495,20 @@ html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease f
   <div class="su-card">
     <button type="button" class="su-x" id="suClose" aria-label="Close">&times;</button>
     <aside class="su-aside">
-      <div class="su-aside-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+      <div class="su-logo" id="signupLogo"></div>
+      <script>(function(){function fill(){var b=document.getElementById('signupLogo'),x=document.querySelector('#sidebar .ex-brand');if(b&&x&&!b.firstElementChild)b.appendChild(x.cloneNode(true));}document.addEventListener('DOMContentLoaded',fill);setTimeout(fill,300);})();</script>
       <h3 id="suTitle">Create Account</h3>
-      <p class="su-sub">Enter your school details, set a password, enter your license key and connect Google Drive.</p>
-      <ul class="su-steps"><li><i class="fa-solid fa-building"></i> School information</li><li><i class="fa-solid fa-key"></i> Password &amp; license key</li><li><i class="fa-brands fa-google"></i> Connect Google Drive</li></ul>
+      <p class="su-sub">Enter your school details, set a password, enter your license ID and connect Google Drive.</p>
+      <ul class="su-steps"><li><i class="fa-solid fa-building"></i> School information</li><li><i class="fa-solid fa-key"></i> Password &amp; license ID</li><li><i class="fa-brands fa-google"></i> Connect Google Drive</li></ul>
       <p class="su-have">Already have an account? <a href="#" id="suHaveAccount">Sign in with Google</a></p>
     </aside>
     <div class="su-main">
     <form id="suForm" novalidate autocomplete="off">
-      <div class="su-sec">School Information</div>
+      <div class="su-sec su-main-head">Register Your School with the Following Information</div>
       <div class="su-grid">
         <div class="su-field su-full"><label for="suSchoolName">School Name</label><input type="text" id="suSchoolName" placeholder="Enter school name" autocomplete="off"></div>
         <div class="su-field su-full"><label for="suSchoolAddress">Address</label><input type="text" id="suSchoolAddress" placeholder="Enter school address" autocomplete="off"></div>
         <div class="su-field"><label for="suSchoolUdise">UDISE Code</label><input type="text" id="suSchoolUdise" placeholder="Enter UDISE code" autocomplete="off"></div>
-        <div class="su-field"><label for="suSchoolSession">Session</label><input type="text" id="suSchoolSession" placeholder="e.g. 2026 — 2027" autocomplete="off"></div>
         <div class="su-field"><label for="suSchoolContact">School Contact</label><input type="text" id="suSchoolContact" placeholder="Enter school contact number" inputmode="tel" autocomplete="off"></div>
         <div class="su-field"><label for="suSchoolEmail">School Email</label><input type="email" id="suSchoolEmail" placeholder="Enter school email" autocomplete="off"></div>
         <div class="su-field su-full"><label for="suSchoolPrincipal">Principal Name</label><input type="text" id="suSchoolPrincipal" placeholder="Enter principal name" autocomplete="off"></div>
@@ -26489,7 +26528,7 @@ html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease f
         <p class="su-hint" id="suConfirmHint"></p>
       </div>
       <div class="su-field">
-        <label for="suLicense">License Key</label>
+        <label for="suLicense">License ID (Demo)</label>
         <input type="text" id="suLicense" placeholder="ENP-XXX-XXXX-XXXX-XXXX" maxlength="30" autocomplete="off" spellcheck="false">
         <p class="su-hint" id="suLicenseHint"></p>
       </div>
@@ -26514,40 +26553,62 @@ html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease f
   function trialUsed(){try{return JSON.parse(localStorage.getItem(LICENSE_TRIAL_USED)||'{}')||{};}catch(e){return {};}}
   function checkLicense(raw){
     var p=parseLicenseKey(raw);
-    if(!p)return {error:'Invalid license key.'};
+    if(!p)return {error:'Invalid license ID.'};
     var cur=getLicense();
     if(cur&&cur.key===p.key&&cur.expiresAt>Date.now())return {key:p,current:true};
     var used=trialUsed();
-    if(used[p.key]||(p.type==='TRL'&&Object.keys(used).length))return {error:'This trial key has already been used.'};
+    if(used[p.key]||(p.type==='TRL'&&Object.keys(used).length))return {error:'This trial license ID has already been used.'};
     return {key:p};
   }
-  var SCHOOL_IDS={suSchoolName:'name',suSchoolAddress:'address',suSchoolUdise:'udise',suSchoolSession:'session',suSchoolContact:'contact',suSchoolEmail:'email',suSchoolPrincipal:'principal',suPrincipalContact:'principalContact',suPrincipalEmail:'principalEmail'};
-  function schoolValues(){var o={};Object.keys(SCHOOL_IDS).forEach(function(id){o[SCHOOL_IDS[id]]=($(id).value||'').trim();});return o;}
+  var SCHOOL_IDS={suSchoolName:'name',suSchoolAddress:'address',suSchoolUdise:'udise',suSchoolContact:'contact',suSchoolEmail:'email',suSchoolPrincipal:'principal',suPrincipalContact:'principalContact',suPrincipalEmail:'principalEmail'};
+  function schoolValues(){var t=new Date(),y=t.getMonth()>=3?t.getFullYear():t.getFullYear()-1;var o={session:y+' \u2014 '+(y+1)};Object.keys(SCHOOL_IDS).forEach(function(id){o[SCHOOL_IDS[id]]=($(id).value||'').trim();});return o;}
   function schoolError(o){
     if(!o.name)return 'Enter the school name.';
     if(!o.address)return 'Enter the school address.';
+    if(!o.udise)return 'Enter the UDISE code.';
     if(!o.session)return 'Enter the session.';
     if(!o.contact)return 'Enter the school contact number.';
-    var re=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if(!o.email)return 'Enter the school email.';
+    if(!o.principal)return 'Enter the principal name.';
+    if(!o.principalContact)return 'Enter the principal contact number.';
+    if(!o.principalEmail)return 'Enter the principal email.';
+    if(o.udise.length!==11)return 'UDISE code must be exactly 11 digits.';
+    if(o.contact.length!==10)return 'School contact must be exactly 10 digits.';
+    if(o.principalContact.length!==10)return 'Principal contact must be exactly 10 digits.';
+    var re=/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
     if(o.email&&!re.test(o.email))return 'School email is not valid.';
     if(o.principalEmail&&!re.test(o.principalEmail))return 'Principal email is not valid.';
     return '';
   }
+  /* हर खाने में सिर्फ़ वही अक्षर/अंक टिकें जो वहाँ मान्य हैं */
+  var LETTERS=/[^\p{L}\p{M} .'&()-]/gu;
+  var CLEAN={suSchoolName:[LETTERS,80],suSchoolAddress:[/[^\p{L}\p{M} ,.-]/gu,150],suSchoolPrincipal:[LETTERS,60],
+    suSchoolUdise:[/\D/g,11],suSchoolContact:[/\D/g,10],suPrincipalContact:[/\D/g,10],suSchoolEmail:[/\s/g,80],suPrincipalEmail:[/\s/g,80]};
+  function clean(){Object.keys(CLEAN).forEach(function(id){var el=$(id),v=el.value.replace(CLEAN[id][0],'').slice(0,CLEAN[id][1]);if(v!==el.value)el.value=v;});}
+  var seen={key:'',res:null};
+  function serverCheck(key){
+    if(seen.key!==key){seen={key:key,res:null};var mine=seen;setTimeout(function(){if(seen!==mine)return;window.enpLicenseServer(key,false).then(function(r){mine.res=r;if(seen===mine){validate();if(!r.ok)seen={key:key,res:r};}});},400);}
+    return seen.res;
+  }
   function validate(){
+    clean();
     var pw=$('suPassword').value, cf=$('suConfirm').value, lk=$('suLicense').value.trim();
     var scErr=schoolError(schoolValues());
     var touched=Object.keys(SCHOOL_IDS).some(function(id){return $(id).value;});
-    hint('suSchoolHint', touched&&scErr?scErr:'School name, address, session and school contact are required.', touched?(scErr?'err':'ok'):'');
+    hint('suSchoolHint', touched&&scErr?scErr:'All fields are required.', touched?(scErr?'err':'ok'):'');
     var pwErr=window.bpsPasswordPolicyError(pw);
     hint('suPasswordHint', pw&&pwErr?pwErr:'Start with a capital letter; add a number and a special character.', pw?(pwErr?'err':'ok'):'');
     hint('suConfirmHint', cf?(cf===pw?'Passwords match.':'Passwords do not match.'):'', cf?(cf===pw?'ok':'err'):'');
     var lic=lk?checkLicense(lk):null;
-    hint('suLicenseHint', lic?(lic.error||LICENSE_TYPES[lic.key.type].name+' license key accepted.'):'', lic?(lic.error?'err':'ok'):'');
-    var ok=!scErr&&!pwErr&&cf===pw&&!!lic&&!lic.error;
+    var srv=lic&&!lic.error?serverCheck(lic.key.key):null;
+    if(srv&&!srv.ok)lic={error:srv.msg};
+    if(lic&&!lic.error&&!srv)hint('suLicenseHint','Checking License ID\u2026','');
+    else hint('suLicenseHint', lic?(lic.error||LICENSE_TYPES[lic.key.type].name+' license ID accepted.'):'', lic?(lic.error?'err':'ok'):'');
+    var ok=!scErr&&!pwErr&&cf===pw&&!!lic&&!lic.error&&!!srv&&srv.ok;
     $('suSubmit').disabled=!ok||busy||!!registered();
     return ok&&!registered();
   }
-  function setBusy(on){busy=on;$('suClose').disabled=on;['suPassword','suConfirm','suLicense'].concat(Object.keys(SCHOOL_IDS)).forEach(function(i){$(i).readOnly=on;});validate();}
+  function setBusy(on){busy=on;$('suClose').disabled=on;['suPassword','suConfirm','suLicense'].concat(Object.keys(SCHOOL_IDS)).forEach(function(i){$(i).readOnly=on||(i==='suLicense'&&keyLocked);});validate();}
   function open(){
     $('suForm').reset();$('suForm').hidden=false;$('suRestore').hidden=true;pending=null;
     $('suPassword').type=$('suConfirm').type='password';
@@ -26567,11 +26628,14 @@ html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease f
     var r=Array.from(crypto.getRandomValues(new Uint8Array(8)),function(n){return al[n%32];}).join('');
     return 'ENP-TRL-'+r.slice(0,4)+'-'+r.slice(4)+'-'+licenseChecksum('TRL'+r);
   }
+  var keyLocked=false;
   function prefillLicense(){
+    keyLocked=false;$('suLicense').readOnly=false;$('suLicense').tabIndex=0;
     if(registered())return;
     var cur=getLicense();
     if(cur&&cur.expiresAt>Date.now())$('suLicense').value=cur.key;
     else if(!Object.keys(trialUsed()).length)$('suLicense').value=demoKey();
+    if($('suLicense').value){keyLocked=true;$('suLicense').readOnly=true;$('suLicense').tabIndex=-1;}
   }
   function lockIfRegistered(){
     var on=!!registered(), o=$('signupOverlay');
@@ -26642,6 +26706,8 @@ html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease f
     var pw=$('suPassword').value, lic=checkLicense($('suLicense').value);
     setBusy(true);msg('Connecting to Google…');
     window.gdSignupConnect(registered()).then(function(email){
+      return window.enpLicenseServer($('suLicense').value,true).then(function(r){if(!r.ok)throw new Error(r.msg);return email;});
+    }).then(function(email){
       /* Google succeeded: only now save the account and the license */
       lic=checkLicense($('suLicense').value); /* check again against the data just loaded from Drive */
       if(lic.error)throw new Error(lic.error);
@@ -26666,7 +26732,14 @@ html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease f
         /* account is ready; only the backup check failed */
         setBusy(false);finish(email);showToast('Could not check Drive backups: '+friendly(e),'error');
       });
-    }).catch(function(e){setBusy(false);msg(friendly(e),true);});
+    }).catch(function(e){
+      if(e&&'accountEmail' in e){
+        msg('Loading your data from Google Drive…');
+        window.erpDrive.loadAsync().then(function(){accountFound(e.accountEmail);}).catch(function(x){setBusy(false);msg(friendly(x),true);});
+        return;
+      }
+      setBusy(false);msg(friendly(e),true);
+    });
   }
   function restore(){
     var keepLic=localStorage.getItem(LICENSE_STORE), keepUsed=trialUsed(), btns=[$('suRestoreYes'),$('suRestoreNo')];
@@ -26680,38 +26753,74 @@ html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease f
   }
   function keepLocal(){var email=pending.email;finish(email);window.gdForceBackup();}
   var haveBusy=false;
+  /* Account Found / Account Not Found पॉपअप */
+  function accountPop(o){
+    var p=$('suAccPop');
+    if(!p){p=document.createElement('div');p.id='suAccPop';p.setAttribute('role','alertdialog');p.setAttribute('aria-modal','true');$('signupOverlay').appendChild(p);}
+    p.innerHTML='<div class="su-acc-card"><div class="su-acc-ico"><i class="fa-solid"></i></div><h4></h4><p></p><dl></dl><button type="button" class="su-btn"></button></div>';
+    p.className=o.found?'show found':'show missing';
+    p.querySelector('.su-acc-ico i').classList.add(o.found?'fa-circle-check':'fa-triangle-exclamation');
+    p.querySelector('h4').textContent=o.title;
+    p.querySelector('p').textContent=o.text;
+    var dl=p.querySelector('dl');
+    (o.rows||[]).forEach(function(r){if(!r[1])return;var d=document.createElement('div'),t=document.createElement('dt'),v=document.createElement('dd');t.textContent=r[0];v.textContent=r[1];d.appendChild(t);d.appendChild(v);dl.appendChild(d);});
+    var b=p.querySelector('button');b.textContent=o.button;
+    b.addEventListener('click',function(){p.className='';if(o.next)o.next();});
+    b.focus();
+  }
+  function schoolRows(email){
+    var d={};try{d=DB.getSchoolDetails()||{};}catch(_){}
+    var name=/^smart school management system$/i.test(d.name||'')?'':d.name;
+    return [['School Name',name],['Address',name?d.address:''],['UDISE Code',d.udise],['Session',name?d.session:''],['Principal',d.principal],['School Contact',d.contact],['Google Account',email]];
+  }
+  function accountFound(email){
+    var cred=null;try{cred=DB.get('bps_account_backup',null);}catch(_){}
+    var ready=!!(cred&&cred.u&&cred.p);
+    haveBusy=false;setBusy(false);msg('');
+    accountPop({found:true,title:'Account Found',rows:schoolRows(email),
+      text:ready?'Your school is already registered.':'Your school data was found, but login details are not saved in it. Please complete Create Account once.',
+      button:ready?'Continue to Login':'Continue Create Account',
+      next:function(){
+        if(!ready){
+          try{var d=DB.getSchoolDetails()||{};Object.keys(SCHOOL_IDS).forEach(function(id){if(d[SCHOOL_IDS[id]])$(id).value=d[SCHOOL_IDS[id]];});}catch(_){}
+          validate();return;
+        }
+        DB.set('bps_username',cred.u);DB.set('bps_password',cred.p);
+        try{if(email)localStorage.setItem(K_REG,email);}catch(_){}
+        try{updateLoginLogo();}catch(_){}try{updateHeaderLogo();}catch(_){}try{initRouteConfig();}catch(_){}
+        try{if(typeof syncLicenseLock==='function')syncLicenseLock();}catch(_){}
+        var u=$('loginUsername'),pw=$('loginPassword');if(u)u.value=cred.u;if(pw)pw.value=cred.p;
+        fadeOut();
+        window.__erpJustLoaded=true;
+        handleLogin();
+      }});
+  }
+  function accountMissing(email){
+    haveBusy=false;setBusy(false);msg('');
+    accountPop({found:false,title:'Account Not Found',rows:[['Google Account',email]],
+      text:'No school is registered with this Google account.',button:'Continue to Create Account',
+      next:function(){$('suSchoolName').focus();}});
+  }
   function haveAccount(e){
     e.preventDefault();
     if(busy||haveBusy)return;
     if(registered()){
-      haveBusy=true;
-      try{document.body.classList.add('bps-logout-card');window.bpsPlayActionAnimation('Checking account',{loadOnly:true,label:'Checking account…',ms:800});}catch(_){}
-      setTimeout(function(){haveBusy=false;document.body.classList.remove('bps-logout-card');infoPop('You have already registered with '+registered()+'.');},850);
+      var email=registered();
+      accountPop({found:true,title:'Account Found',text:'This device is already registered.',rows:schoolRows(email),button:'Continue to Login',
+        next:function(){fadeOut();var u=$('loginUsername');try{if(u&&!u.value)u.value=DB.get('bps_username','')||email;}catch(_){}var p=$('loginPassword');if(p)setTimeout(function(){p.focus();},500);}});
       return;}
     var D=window.erpDrive;
     if(!D){msg('Google Drive is not available.',true);return;}
     haveBusy=true;setBusy(true);msg('Opening your Google account…');
-    var go=D.isLoaded()?Promise.resolve(D.state().email||''):D.signIn(true).then(function(email){
+    var go=D.isLoaded()?Promise.resolve().then(function(){accountFound(D.state().email||'');}):D.signIn(true).then(function(email){
       msg('Checking your Google Drive…');
       return D.probe().then(function(found){
-        if(!found)throw new Error('Your school is not registered with '+(email||'this Google account')+'. Please register again.');
+        if(!found)return accountMissing(email);
         msg('Loading your data from Google Drive…');
-        return D.loadAsync().then(function(){return email;});
+        return D.loadAsync().then(function(){accountFound(email);});
       });
     });
-    go.then(function(email){
-      var cred=null;try{cred=DB.get('bps_account_backup',null);}catch(_){}
-      if(!cred||!cred.u||!cred.p)throw new Error('Your school data was found, but the login details are not saved in it yet. Please log in once on your old device and try again, or register again.');
-      DB.set('bps_username',cred.u);DB.set('bps_password',cred.p);
-      try{if(email)localStorage.setItem(K_REG,email);}catch(_){}
-      try{updateLoginLogo();}catch(_){}try{updateHeaderLogo();}catch(_){}try{initRouteConfig();}catch(_){}
-      try{if(typeof applyLicenseGate==='function')applyLicenseGate();}catch(_){}
-      try{if(typeof syncLicenseLock==='function')syncLicenseLock();}catch(_){}
-      var u=$('loginUsername'),pw=$('loginPassword');if(u)u.value=cred.u;if(pw)pw.value=cred.p;
-      haveBusy=false;setBusy(false);msg('');fadeOut();
-      window.__erpJustLoaded=true;
-      return handleLogin();
-    }).catch(function(e){haveBusy=false;setBusy(false);msg(friendly(e),true);});
+    go.catch(function(e){haveBusy=false;setBusy(false);msg(friendly(e),true);});
   }
   function init(){
     var link=$('loginSignupLink');if(!link)return;
@@ -28569,6 +28678,74 @@ html body #tab-finance.active,html body #tab-finance.active>.glass-card{animatio
   check();
 })();
 </script>
+<style id="license-view-only-style">
+#licenseNoticePlans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#licenseNoticePlans[hidden],#licenseNoticeBuy[hidden]{display:none}
+.lic-plan{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border:1.5px solid var(--primary,#2563eb);border-radius:12px;text-align:center;color:var(--text-primary)}
+.lic-plan i{font-size:1.3rem;color:var(--primary,#2563eb)}
+a.lic-plan{text-decoration:none;cursor:pointer}
+.lic-plan em{font-style:normal;font-size:.76rem;font-weight:700;color:#15803d;margin-top:4px}
+#licenseBuyLink{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;background:#15803d;color:#fff;font-weight:700;text-decoration:none}
+.lic-plan span{font-size:.74rem;color:var(--text-secondary)}
+#licenseNoticeBuy{width:100%;justify-content:center;margin-top:12px}
+</style>
+<script id="license-view-only-script">
+/* Demo / बिना license: सब कुछ खुलता है, पर Save / Submit / Delete नहीं होता */
+function showPlanNotice(st){
+  var $=function(id){return document.getElementById(id);}, pop=$('licenseNoticePopup'); if(!pop)return;
+  var demo=st==='trial';
+  pop.querySelector('.lic-pop').setAttribute('data-tone',demo?'trial':'soon');
+  $('licenseNoticeIcon').innerHTML='<i class="fa-solid fa-key"></i>';
+  $('licenseNoticeBadge').textContent=demo?'Demo':(st==='expired'?'Expired':'Not Activated');
+  $('licenseNoticeTitle').textContent=demo?'You are using the Demo':'License Required';
+  $('licenseNoticeText').textContent='You can open and view everything. To add, save or delete any record, please purchase a license first.';
+  $('licenseNoticeCount').style.display='none'; $('licenseNoticeMeta').innerHTML='';
+  $('licenseNoticePlans').hidden=false; $('licenseNoticeBuy').hidden=false;
+  pop.classList.remove('closing'); pop.classList.add('active');
+}
+(function(){
+  function viewOnly(){return licenseState()!=='paid';}
+  /* WhatsApp पर भेजा जाने वाला संदेश क्लिक के समय भरता है */
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a.lic-buy'); if(!a)return;
+    var school=''; try{school=String((DB.getSchoolDetails()||{}).name||'').trim();}catch(x){}
+    if(/^smart school management system$/i.test(school))school='';
+    var plan=a.getAttribute('data-plan');
+    var text='Hello, I want to purchase '+(plan?'the '+plan+' ':'a ')+'license ID for EduNex Plus ERP.'+(school?' School: '+school:'');
+    a.href='https://wa.me/918126079550?text='+encodeURIComponent(text);
+  },true);
+  function appOpen(){var a=document.getElementById('appScreen'), s=document.getElementById('signupOverlay');return !!a&&!a.classList.contains('hidden')&&!(s&&s.classList.contains('active'));}
+  var last=0;
+  function warn(){
+    if(Date.now()-last<600)return; last=Date.now();
+    showPlanNotice(licenseState());
+    try{showToast('Please purchase a license before saving.','error');}catch(e){}
+  }
+  var SKIP='#loginScreen,#signupOverlay,#tab-about,#licenseNoticePopup,#licenseSuccessPopup,#adminChangePasswordDialog,.erp-global-search-overlay';
+  function stop(e){e.preventDefault();e.stopImmediatePropagation();warn();}
+  window.addEventListener('submit',function(e){
+    if(viewOnly()&&appOpen()&&!e.target.closest(SKIP))stop(e);
+  },true);
+  window.addEventListener('click',function(e){
+    if(!viewOnly()||!appOpen()||!e.target.closest)return;
+    var b=e.target.closest('button,input[type=submit],input[type=button],[role=menuitem]');
+    if(!b||b.closest(SKIP))return;
+    var text=(b.textContent||b.value||'').trim(), fn=b.getAttribute('onclick')||'';
+    if(/^(save|submit|update|delete|confirm|import|restore|promote|mark all)\b/i.test(text)||/^\s*(save|submit|delete|confirm|import|restore|promote)[A-Z_]/.test(fn))stop(e);
+  },true);
+  /* दूसरा पहरा: कोई और रास्ता रिकॉर्ड बदलने की कोशिश करे तो भी सेव न हो */
+  var FREE=/^bps_(username|password|school_details|sessionData_|account_backup|selected|current|theme|dark|login|saved|gdrive|license|auth|remember|last_|financial|mandatory|hide_|registered|trash)/i;
+  var set=DB.set;
+  DB.set=function(key,val){
+    var ev=window.event;
+    if(ev&&ev.isTrusted&&/^(click|submit|change|keydown|drop)$/.test(ev.type)&&/^bps_/.test(key)&&!FREE.test(key)&&viewOnly()&&appOpen()
+       &&localStorage.getItem(key)!==JSON.stringify(val)){
+      warn(); throw new Error('Please purchase a license before saving.');
+    }
+    return set.apply(this,arguments);
+  };
+})();
+</script>
 <script id="erp-remote-license">
 /* Firebase license check: block, ek key ek device, last seen */
 (function(){
@@ -28580,6 +28757,30 @@ html body #tab-finance.active,html body #tab-finance.active>.glass-card{animatio
     return id;
   }
   var lastKey='', lastRun=0;
+  /* ID accept karne se PEHLE server se jaanch. claim=true par ID isi device ke naam ho jati hai. */
+  window.enpLicenseServer=async function(raw,claim){
+    var p=parseLicenseKey(raw); if(!p)return {ok:false,msg:'Invalid License ID.'};
+    var trial=p.type==='TRL';
+    try{
+      var d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p.key));
+      var url=DB_ROOT+'licenses/'+Array.from(new Uint8Array(d),function(b){return b.toString(16).padStart(2,'0');}).join('')+'?key='+KEY;
+      var wait=function(){return window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(10000):undefined;};
+      var res=await fetch(url,{cache:'no-store',signal:wait()});
+      if(res.status===404)return trial?{ok:true}:{ok:false,msg:'This License ID is not registered. Please contact us.'};
+      if(!res.ok)throw new Error('server');
+      var doc=await res.json(), f=doc.fields||{}, me=deviceId();
+      if(f.blocked&&f.blocked.booleanValue)return {ok:false,msg:'This License ID has been blocked. Please contact us.'};
+      if(f.deviceId&&f.deviceId.stringValue&&f.deviceId.stringValue!==me)return {ok:false,msg:'This License ID is already registered on another device.'};
+      if(claim){
+        var w=await fetch(url+'&currentDocument.updateTime='+encodeURIComponent(doc.updateTime)+'&updateMask.fieldPaths=lastSeen&updateMask.fieldPaths=deviceId',
+          {method:'PATCH',signal:wait(),body:JSON.stringify({fields:{lastSeen:{stringValue:new Date().toISOString()},deviceId:{stringValue:me}}})});
+        if(!w.ok)return {ok:false,msg:'Could not register this License ID on this device. Please try again.'};
+      }
+      return {ok:true};
+    }catch(e){
+      return trial?{ok:true}:{ok:false,msg:'Could not verify the License ID. Check your internet connection and try again.'};
+    }
+  };
   /* school ki jankari admin panel tak */
   function details(){
     var sc={}; try{sc=DB.getSchoolDetails()||{};}catch(e){}
@@ -30958,6 +31159,135 @@ html body #studentTableBody button.bps-row-deposit-btn.bps-row-deposit-btn i,
 html body button.pay-salary-btn.pay-salary-btn i,
 html body #studentTableBody button.bps-row-share-btn.bps-row-share-btn i{color:#fff!important;font-size:.95rem!important;display:inline-block!important}
 </style>
+<style id="login-hero-cap">html body #loginScreen .hero-future-message .ex-brand-login .ex-cap{display:block;flex:0 0 auto;height:46px;width:auto;margin:0;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,40,110,.18))}</style><style id="logo-x-size-fix">html body :is(#sidebar,#loginScreen) .ex-brand .ex-word .ex-x:not(#_){font-size:inherit !important;height:.754em !important;vertical-align:baseline !important;margin-top:0 !important;margin-bottom:0 !important;}</style>
+<style id="logo-tagline-sidebar-only">
+html body :is(#loginScreen,#signupOverlay) .ex-brand .ex-tag:not(#_):not(#__){display:none !important;}
+html body #loginScreen:not(.hidden) .hero-future-message .future-brand .ex-brand:not(#_){zoom:1.22 !important;}
+@media(max-width:1024px){html body #loginScreen .login-mobile-logo .ex-brand:not(#_){zoom:1.18 !important;}}
+@media(max-width:480px){html body #loginScreen:not(.hidden) .hero-future-message .future-brand .ex-brand:not(#_){zoom:1 !important;}}
+html body #signupOverlay .su-logo{margin-bottom:18px;}
+html body #signupOverlay .su-logo .ex-brand{zoom:1.1;transform:none;}
+html body #signupOverlay .su-logo .ex-cap{display:block;flex:0 0 auto;height:46px;width:auto;margin:0;object-fit:contain;}
+</style>
+<style id="login-card-gradient">
+html:not(.erp-dark) body #loginScreen:not(.hidden) .login-card:not(#_):not(#__){background:linear-gradient(160deg,#ffffff 0%,#eef5ff 45%,#d6e7ff 100%) !important;border:1px solid #c3dbfa !important;box-shadow:0 18px 50px rgba(29,99,232,.16) !important;}
+</style>
+<style id="signup-line-link">
+html body #loginScreen:not(.hidden) .login-signup-prompt #loginSignupLink:not(#_):not(#__){display:inline-block !important;color:inherit !important;-webkit-text-fill-color:currentColor !important;font-weight:inherit !important;text-decoration:none !important;cursor:pointer;transition:none !important;}
+html body #loginScreen:not(.hidden) .login-signup-prompt #loginSignupLink:not(#_):not(#__):hover,html body #loginScreen:not(.hidden) .login-signup-prompt #loginSignupLink:not(#_):not(#__):focus-visible{color:#2563eb !important;text-decoration:underline !important;text-underline-offset:3px;}
+</style>
+<style id="trust-line-upright">html body #loginScreen .hero-footer .trust:not(#_):not(#__){font-style:normal !important;}</style>
+<style id="feature-tiles-soft-glow">
+html body #loginScreen:not(.hidden) .hero-features .features-grid > .feature-item[role="listitem"]:not(#_):not(#__){cursor:default !important;transition:box-shadow .25s ease,border-color .25s ease !important;}
+html body #loginScreen:not(.hidden) .hero-features .features-grid > .feature-item[role="listitem"]:not(#_):not(#__):hover{background:rgba(255,255,255,.9) !important;background-image:none !important;transform:none !important;color:#17457a !important;border-color:rgba(37,99,235,.35) !important;box-shadow:0 0 14px rgba(59,130,246,.32) !important;text-shadow:none !important;}
+html body #loginScreen:not(.hidden) .hero-features .features-grid > .feature-item[role="listitem"]:not(#_):not(#__):hover span{color:inherit !important;-webkit-text-fill-color:currentColor !important;text-shadow:none !important;}
+html body #loginScreen:not(.hidden) .hero-features .features-grid > .feature-item[role="listitem"]:not(#_):not(#__):hover i{color:#2563eb !important;transform:none !important;}
+</style>
+<style id="card-and-logo-soft-glow">
+html body #loginScreen:not(.hidden) .login-card:not(#_):not(#__):not(#___){transition:box-shadow .25s ease,border-color .25s ease !important;}
+html body #loginScreen:not(.hidden) .login-card:not(#_):not(#__):not(#___):hover{border-color:rgba(37,99,235,.35) !important;box-shadow:0 0 22px rgba(59,130,246,.32) !important;transform:none !important;}
+html body #loginScreen:not(.hidden) :is(.hero-future-message,.login-mobile-logo) .ex-brand:not(#_):not(#__){transition:filter .25s ease !important;}
+html body #loginScreen:not(.hidden) :is(.hero-future-message,.login-mobile-logo) .ex-brand:not(#_):not(#__):hover{filter:drop-shadow(0 0 9px rgba(59,130,246,.55)) !important;}
+</style>
+<style id="signup-head-and-license">
+html body #signupOverlay .su-sec.su-main-head:not(#_){font-size:1.3rem !important;text-transform:none !important;letter-spacing:0 !important;line-height:1.35;margin-bottom:18px !important;padding-bottom:10px !important;}
+html body #signupOverlay #suLicenseHint.ok:not(#_){display:none !important;}
+@media(max-width:600px){html body #signupOverlay .su-sec.su-main-head:not(#_){font-size:1.08rem !important;}}
+</style>
+<style id="signup-two-big-boxes">
+@media(min-width:901px){
+html body #signupOverlay .su-grid:has(#suSchoolName){grid-template-columns:repeat(6,1fr) !important;}
+html body #signupOverlay .su-grid:has(#suSchoolName) > .su-field{grid-column:span 2 !important;}
+html body #signupOverlay .su-grid:has(#suSchoolName) > .su-field:is(:has(#suSchoolName),:has(#suSchoolAddress)){grid-column:span 3 !important;}
+}
+html body #signupOverlay #suForm input:is(#suSchoolName,#suSchoolAddress):not(#_){height:58px !important;font-size:1.02rem !important;}
+</style>
+<style id="erp-welcome-style">
+#erpWelcome{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:rgba(10,25,55,.5);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;transition:opacity .3s ease;font-family:Inter,system-ui,sans-serif;}
+#erpWelcome.show{opacity:1;}
+#erpWelcome .wl-card{width:100%;max-width:460px;max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(165deg,#fff 0%,#f2f7ff 55%,#e1eeff 100%);border:1px solid #c3dbfa;border-radius:22px;box-shadow:0 26px 70px rgba(10,35,90,.35);text-align:center;transform:translateY(18px) scale(.97);transition:transform .35s cubic-bezier(.2,.8,.2,1);}
+#erpWelcome.show .wl-card{transform:none;}
+#erpWelcome .wl-body{padding:28px 28px 26px;}
+#erpWelcome .wl-logo{display:flex;justify-content:center;margin-bottom:20px;}
+html body #erpWelcome .ex-brand .ex-tag:not(#_):not(#__){display:none !important;}
+html body #erpWelcome .ex-brand{zoom:1.1;transform:none;}
+html body #erpWelcome .ex-cap{display:block;height:46px;width:auto;}
+html body #erpWelcome h2{margin:0 0 8px;font-size:1.45rem;font-weight:800;line-height:1.3;color:#102d50 !important;overflow-wrap:anywhere;}
+html body #erpWelcome .wl-sub{margin:0 0 20px;font-size:.9rem;line-height:1.55;color:#456789 !important;}
+#erpWelcome ul{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:9px;text-align:left;}
+#erpWelcome li{display:flex;align-items:center;gap:12px;padding:11px 14px;background:#fff;border:1px solid #dbe8fb;border-radius:12px;font-size:.86rem;font-weight:600;color:#1f3b5f;}
+#erpWelcome li i{flex:0 0 30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#e4f0ff;color:#1760b8;}
+#erpWelcome button{width:100%;min-height:48px;border:0;border-radius:12px;background:linear-gradient(100deg,#2563eb,#1e3a8a);color:#fff;font:700 .95rem Inter,system-ui,sans-serif;cursor:pointer;}
+#erpWelcome button:hover{box-shadow:0 0 16px rgba(59,130,246,.45);}
+@media(max-width:480px){#erpWelcome .wl-body{padding:22px 18px 20px;}html body #erpWelcome h2{font-size:1.25rem;}}
+@media(prefers-reduced-motion:reduce){#erpWelcome,#erpWelcome .wl-card{transition:none;}}
+</style>
+<script id="erp-welcome-script">
+(function(){
+  var timer=null;
+  function appOpen(){var a=document.getElementById('appScreen');return a&&!a.classList.contains('hidden');}
+  function show(){
+    if(!appOpen()||document.getElementById('erpWelcome'))return;
+    var key,school={},role='principal';
+    try{school=DB.getSchoolDetails()||{};}catch(e){}
+    try{
+      role=localStorage.getItem('bps_selected_role')||'principal';
+      key='edunex_welcomed:'+String(school.name||'')+':'+String(localStorage.getItem('bps_auth_user')||role);
+      if(localStorage.getItem(key))return;
+    }catch(e){return;}
+    var el=document.createElement('div');
+    el.id='erpWelcome';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','wlTitle');
+    var tips=role==='principal'
+      ?[['fa-user-graduate','Add your students and staff'],['fa-wallet','Set up fees and track expenses'],['fa-gear','Complete your school profile in Settings']]
+      :[['fa-bars','Open your modules from the side menu'],['fa-gauge','See today\u2019s summary on the dashboard'],['fa-shield-halved','Logout when you finish your work']];
+    el.innerHTML='<div class="wl-card"><div class="wl-body"><div class="wl-logo"></div><h2 id="wlTitle"></h2><p class="wl-sub"></p><ul>'
+      +tips.map(function(t){return '<li><i class="fa-solid '+t[0]+'" aria-hidden="true"></i><span>'+t[1]+'</span></li>';}).join('')
+      +'</ul><button type="button">Get Started</button></div></div>';
+    var n=document.getElementById('greetingName');
+    el.querySelector('h2').textContent='Welcome'+(n&&n.textContent.trim()?', '+n.textContent.trim():'')+'!';
+    el.querySelector('.wl-sub').textContent=(school.name?school.name+' is ready on EduNex Plus. ':'Your school is ready on EduNex Plus. ')+'Here is how to begin.';
+    var logo=document.querySelector('#sidebar .ex-brand');
+    if(logo)el.querySelector('.wl-logo').appendChild(logo.cloneNode(true));
+    document.body.appendChild(el);
+    var btn=el.querySelector('button');
+    function close(){try{localStorage.setItem(key,'1');}catch(e){}document.removeEventListener('keydown',keys,true);el.classList.remove('show');setTimeout(function(){el.remove();},300);}
+    function keys(e){if(e.key==='Escape'){e.preventDefault();close();}else if(e.key==='Tab'){e.preventDefault();btn.focus();}}
+    btn.addEventListener('click',close);document.addEventListener('keydown',keys,true);
+    requestAnimationFrame(function(){el.classList.add('show');btn.focus();});
+  }
+  function check(){
+    clearTimeout(timer);
+    if(appOpen())timer=setTimeout(show,900);
+    else{var w=document.getElementById('erpWelcome');if(w)w.remove();}
+  }
+  function start(){var a=document.getElementById('appScreen');if(!a)return;new MutationObserver(check).observe(a,{attributes:true,attributeFilter:['class']});check();}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+<style id="erp-welcome-large">
+html body #erpWelcome .wl-card{max-width:760px;border-radius:26px;}
+html body #erpWelcome .wl-body{padding:44px 48px 40px;}
+html body #erpWelcome .wl-logo{margin-bottom:26px;}
+html body #erpWelcome .ex-brand{zoom:1.45;}
+html body #erpWelcome h2{font-size:2rem;margin-bottom:10px;}
+html body #erpWelcome .wl-sub{font-size:1.05rem;margin-bottom:30px;}
+html body #erpWelcome ul{grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:30px;text-align:center;}
+html body #erpWelcome li{flex-direction:column;justify-content:flex-start;gap:14px;padding:24px 16px;border-radius:16px;font-size:.95rem;line-height:1.45;box-shadow:0 6px 18px rgba(37,99,235,.08);}
+html body #erpWelcome li i{flex:0 0 52px;width:52px;height:52px;border-radius:15px;font-size:1.25rem;}
+html body #erpWelcome button{display:block;max-width:320px;margin:0 auto;min-height:54px;font-size:1.05rem;}
+@media(max-width:640px){
+html body #erpWelcome .wl-body{padding:28px 20px 24px;}
+html body #erpWelcome .ex-brand{zoom:1.1;}
+html body #erpWelcome h2{font-size:1.45rem;}
+html body #erpWelcome .wl-sub{font-size:.95rem;margin-bottom:20px;}
+html body #erpWelcome ul{grid-template-columns:1fr;gap:10px;margin-bottom:22px;text-align:left;}
+html body #erpWelcome li{flex-direction:row;align-items:center;padding:13px 14px;}
+html body #erpWelcome li i{flex:0 0 40px;width:40px;height:40px;font-size:1rem;}
+html body #erpWelcome button{max-width:none;}
+}
+</style>
+
+
 <script id="nex-capital-entries-and-password-policy">
 /* 1) Every typed alphabetic entry becomes CAPITAL, except password, email/username and website fields.
    2) New passwords: first character a capital letter, at least one number and one special character. */
@@ -31230,9 +31560,9 @@ function bpsResetSecurityTogglesOn(){
   window.gdUnlink=function(){
     /* Password Protection बंद हो तब भी Unlink से पहले पासवर्ड */
     showPasswordModal('Unlink Google Account','Enter your password to unlink this account.',function(){
-    showConfirm('Unlink Google Account','यह account इस device से हट जाएगा। आपका डेटा उसकी Google Drive में सुरक्षित रहेगा। Unlink करें?',function(){
+    showConfirm('Unlink Google Account','This account will be removed from this device. Your data will stay safe in its Google Drive. Unlink?',function(){
       D.unlink().then(function(){ window.location.reload(); })
-        .catch(function(e){ showToast(e.message||'Unlink नहीं हो पाया।','error'); });
+        .catch(function(e){ showToast(e.message||'Could not unlink.','error'); });
     });
   },true);
   };
@@ -31243,8 +31573,12 @@ function bpsResetSecurityTogglesOn(){
   /* Sign up: the Google account is already connected (the ERP cannot start without it) and the Drive data is already loaded */
   window.gdSignupConnect=function(expected){
     return D.ensureAccount(expected).then(function(email){
-      if(!D.isLoaded()){ D.load(); window.__erpReloadAfterSignup=true; }
-      return email;
+      if(D.isLoaded())return email;
+      return D.probe().then(function(found){
+        if(found){ var x=new Error('Account already exists.'); x.accountEmail=email||''; throw x; }
+        D.load(); window.__erpReloadAfterSignup=true;
+        return email;
+      });
     });
   };
   window.gdSignupFindBackup=function(){ return Promise.resolve(null); };
@@ -31376,7 +31710,7 @@ html body :is(
 html body :is(#dateSheetModal,#seatingPlanModal,#admitIssueModal,#marksModal) .modal-content:not(#_):not(#_):not(#_){border-right-width:0 !important;}
 </style>
 <style id="sidebar-tagline-left-align-line">
-html body :is(#sidebar,#loginScreen) .ex-brand .ex-tag:not(#_){display:flex !important;align-items:center;gap:6px;align-self:stretch !important;text-align:left !important;padding:0;margin-left:0;}
+html body :is(#sidebar,#loginScreen,#signupOverlay,#erpWelcome) .ex-brand .ex-tag:not(#_){display:flex !important;align-items:center;gap:6px;align-self:stretch !important;text-align:left !important;padding:0;margin-left:0;}
 /* Sidebar logo: graduation-cap icon in front of the EduNex Plus lockup, keeps its own shape (no box). */
 html body #sidebar .ex-brand .ex-cap{display:block;flex:0 0 auto;height:46px;width:auto;margin:0;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,40,110,.18));}
 </style>
@@ -32977,7 +33311,7 @@ function erpLoadXlsx() {
     return new Promise((ok, no) => {
         const s = document.createElement('script');
         s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
-        s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Excel library load नहीं हुई. Internet check करें।')); };
+        s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Could not load the Excel library. Please check your internet connection.')); };
         document.head.appendChild(s);
     });
 }
@@ -33055,7 +33389,7 @@ function confirmExportErpExcel() {
     showConfirm('Export Excel', 'Export ERP data as an Excel file?', async () => {
         if (window.__erpTransferBusy) return;
         window.__erpTransferBusy = true;
-        showContentLoading('Excel तैयार हो रही है...');
+        showContentLoading('Preparing Excel...');
         const set = startTransferProgress();
         set(2);
         try {
@@ -33064,7 +33398,7 @@ function confirmExportErpExcel() {
             const sheets = erpExcelSheets(), wb = XLSX.utils.book_new();
             for (let i = 0; i < sheets.length; i++) {
                 const [name, build, isMatrix] = sheets[i];
-                set(5 + i / sheets.length * 80, name + ' sheet बन रही है...');
+                set(5 + i / sheets.length * 80, 'Creating ' + name + ' sheet...');
                 await erpPaint();
                 const data = build();
                 const ws = isMatrix ? XLSX.utils.aoa_to_sheet(data) : XLSX.utils.json_to_sheet(data.length ? data : [{ Info: 'No data' }]);
@@ -33072,14 +33406,14 @@ function confirmExportErpExcel() {
                 ws['!cols'] = Array.from({ length: cols }, () => ({ wch: 18 }));
                 XLSX.utils.book_append_sheet(wb, ws, name);
             }
-            set(90, 'File download हो रही है...');
+            set(90, 'Downloading file...');
             await erpPaint();
             XLSX.writeFile(wb, 'EduNex_Plus_ERP_' + new Date().toISOString().slice(0, 10) + '.xlsx', { compression: true });
-            set(100, 'पूरा हो गया');
+            set(100, 'Completed');
             showToast('Excel file exported.', 'success');
         } catch (e) {
             console.error('Excel export failed:', e);
-            showToast(e.message || 'Excel export नहीं हो पाया।', 'error');
+            showToast(e.message || 'Could not export Excel.', 'error');
         } finally {
             setTimeout(() => { hideLoading(); window.__erpTransferBusy = false; }, 500);
         }
