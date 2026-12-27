@@ -28583,16 +28583,18 @@ html body #tab-finance.active,html body #tab-finance.active>.glass-card{animatio
   /* school ki jankari admin panel tak */
   function details(){
     var sc={}; try{sc=DB.getSchoolDetails()||{};}catch(e){}
-    return JSON.stringify([sc.name,sc.principal,sc.principalContact,sc.contact,sc.email,sc.address]);
+    return JSON.stringify([sc.name,sc.principal,sc.principalContact,sc.contact,sc.principalEmail,sc.address,localStorage.getItem('bps_registered_email')]);
   }
   var lastDetails='';
   function report(hashId,key,stamp){
     var sc={}; try{sc=DB.getSchoolDetails()||{};}catch(e){}
     if(!sc.name||/^smart school management system$/i.test(sc.name))return false;
-    var v={key:key,school:sc.name,principal:sc.principal,phone:sc.principalContact,schoolPhone:sc.contact,email:sc.email,address:sc.address,seen:new Date().toISOString()};
+    var v={key:key,school:sc.name,principal:sc.principal,phone:sc.principalContact,schoolPhone:sc.contact,email:sc.principalEmail,address:sc.address,seen:new Date().toISOString(),regEmail:localStorage.getItem('bps_registered_email')||''};
     var f={}; Object.keys(v).forEach(function(k){f[k]={stringValue:String(v[k]||'').slice(0,190)};});
-    var sent=details();
-    fetch(DB_ROOT+'signups/'+hashId+'?key='+KEY,{method:'PATCH',body:JSON.stringify({fields:f})}).then(function(r){
+    var sent=details(), url=DB_ROOT+'signups/'+hashId+'?key='+KEY;
+    var send=function(){return fetch(url,{method:'PATCH',body:JSON.stringify({fields:f})});};
+    send().then(function(r){
+      if(r.status===403){delete f.regEmail;send().catch(function(){});}
       if(r.ok){localStorage.setItem(stamp,String(Date.now()));localStorage.setItem(stamp+'_d',sent);}
     }).catch(function(){});
   }
