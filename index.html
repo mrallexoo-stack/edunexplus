@@ -4226,7 +4226,7 @@ html body #loginScreen#loginScreen#loginScreen .login-card .login-form-group.has
             </div>
             <div class="hero-footer">
                 
-                <span class="trust">A Trusted Platform for Smart Management</span>
+                <span class="trust">A Trusted Platform for Smart Management <a class="pp-link" href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></span>
             </div>
         </section>
         <section class="login-panel" aria-label="Login form">
@@ -8324,7 +8324,7 @@ function updateLoginLogo() {
     const heroSchoolName = document.getElementById('heroSchoolName');
     if (heroSchoolName) heroSchoolName.innerText = 'EduNex Plus';
     const heroPlatformLine = document.getElementById('heroPlatformLine');
-    if (heroPlatformLine) heroPlatformLine.innerText = 'A Trusted Platform for Smart Management';
+    if (heroPlatformLine && !heroPlatformLine.querySelector('a')) heroPlatformLine.innerText = 'A Trusted Platform for Smart Management';
     const heroTagline = document.getElementById('heroTagline');
     if (heroTagline) { heroTagline.innerText = 'Learn Today | Lead Tomorrow'; heroTagline.style.display = 'block'; }
     const heroPanel = document.getElementById('heroPanel');
@@ -28632,6 +28632,26 @@ html body #tab-finance.active,html body #tab-finance.active>.glass-card{animatio
   }
   window.addEventListener('load',tick);
   setInterval(tick,30000);
+})();
+</script>
+<style id="erp-privacy-style">
+/* dash line ki jagah Privacy Policy */
+html body #loginScreen:not(.hidden) .hero-footer .trust::after{display:none!important}
+html body #loginScreen .hero-footer .trust a.pp-link{font-size:.92rem!important;color:#1d4ed8!important;font-style:normal;font-weight:700;text-decoration:underline;pointer-events:auto}
+#loginScreen a.pp-mobile{display:none}
+@media(max-width:900px){#loginScreen a.pp-mobile{display:block;position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:.8rem;color:#0756a5;z-index:5}}
+</style>
+<script id="erp-privacy-link">
+(function(){
+  ['tab-about','loginScreen'].forEach(function(id){
+    var box=document.getElementById(id); if(!box)return;
+    var a=document.createElement('a');
+    a.href='privacy.html'; a.target='_blank'; a.rel='noopener'; a.textContent='Privacy Policy';
+    a.style.cssText=id==='tab-about'?'display:block;text-align:center;padding:16px;font-weight:600;color:#0756a5'
+      :'';
+    if(id==='loginScreen')a.className='pp-mobile';
+    box.appendChild(a);
+  });
 })();
 </script>
 </body>
