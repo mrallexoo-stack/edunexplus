@@ -13656,6 +13656,7 @@ function enableSchoolEditWithPassword() {
 const LICENSE_STORE = 'bps_license';
 const LICENSE_TRIAL_USED = 'bps_license_trial_used';
 const LICENSE_TYPES = {
+    PRM: { name: 'Permanent', add: d => d.setFullYear(d.getFullYear() + 100) },
     TRL: { name: 'Trial', add: d => d.setDate(d.getDate() + 5) },
     MON: { name: 'Monthly', add: d => d.setMonth(d.getMonth() + 1) },
     ANN: { name: 'Annual', add: d => d.setFullYear(d.getFullYear() + 1) }
@@ -13670,14 +13671,14 @@ function licenseChecksum(text) {
     return out;
 }
 function parseLicenseKey(raw) {
-    const m = String(raw || '').trim().toUpperCase().match(/^ENP-(TRL|MON|ANN)-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
+    const m = String(raw || '').trim().toUpperCase().match(/^ENP-(TRL|MON|ANN|PRM)-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
     if (!m) return null;
     return licenseChecksum(m[1] + m[2] + m[3]) === m[4] ? { type: m[1], key: m[0] } : null;
 }
 function getLicense() {
     try { return JSON.parse(localStorage.getItem(LICENSE_STORE) || 'null'); } catch (e) { return null; }
 }
-function fmtLicenseDate(ms) {
+function fmtLicenseDate(ms) { if (new Date(ms).getFullYear() > 2100) return 'Lifetime';
     return new Date(ms).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 function licenseState() {
@@ -26553,11 +26554,24 @@ html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease f
     try{var sd=DB.getSchoolDetails()||{};var df=/^(smart school management system)$/i.test(sd.name||'')?{}:sd;
       Object.keys(SCHOOL_IDS).forEach(function(id){var k=SCHOOL_IDS[id];$(id).value=(df[k]||(k==='session'?sd.session:'')||'');});}catch(e){}
     msg(registered()?'Registered account: '+registered():'');
+    prefillLicense();
     setBusy(false);lockIfRegistered();
     clearTimeout(fadeTimer);$('signupOverlay').classList.remove('closing');
     $('signupOverlay').classList.add('active');
     window.gdPreload(); /* load Google script early so the account window is not blocked */
     setTimeout(function(){if(!$('signupOverlay').contains(document.activeElement))$('suSchoolName').focus();},50);
+  }
+  /* naye account me demo key pehle se bhari aati hai; plan baad me About ERP se activate hota hai */
+  function demoKey(){
+    var al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var r=Array.from(crypto.getRandomValues(new Uint8Array(8)),function(n){return al[n%32];}).join('');
+    return 'ENP-TRL-'+r.slice(0,4)+'-'+r.slice(4)+'-'+licenseChecksum('TRL'+r);
+  }
+  function prefillLicense(){
+    if(registered())return;
+    var cur=getLicense();
+    if(cur&&cur.expiresAt>Date.now())$('suLicense').value=cur.key;
+    else if(!Object.keys(trialUsed()).length)$('suLicense').value=demoKey();
   }
   function lockIfRegistered(){
     var on=!!registered(), o=$('signupOverlay');
@@ -28559,22 +28573,50 @@ html body #tab-finance.active,html body #tab-finance.active>.glass-card{animatio
 /* Firebase license check: block, ek key ek device, last seen */
 (function(){
   var KEY='AIzaSyChrVtKYZnNnBSElxSp82wuz3FGaTdua-U';
-  var DB='https://firestore.googleapis.com/v1/projects/edunexolus-erp/databases/(default)/documents/licenses/';
+  var DB_ROOT='https://firestore.googleapis.com/v1/projects/edunexolus-erp/databases/(default)/documents/';
   function deviceId(){
     var id=localStorage.getItem('enp_device_id');
     if(!id){id=Array.from(crypto.getRandomValues(new Uint8Array(16)),function(b){return b.toString(16).padStart(2,'0');}).join('');localStorage.setItem('enp_device_id',id);}
     return id;
   }
+  var lastKey='', lastRun=0;
+  /* school ki jankari admin panel tak */
+  function details(){
+    var sc={}; try{sc=DB.getSchoolDetails()||{};}catch(e){}
+    return JSON.stringify([sc.name,sc.principal,sc.principalContact,sc.contact,sc.email,sc.address]);
+  }
+  var lastDetails='';
+  function report(hashId,key,stamp){
+    var sc={}; try{sc=DB.getSchoolDetails()||{};}catch(e){}
+    if(!sc.name||/^smart school management system$/i.test(sc.name))return false;
+    var v={key:key,school:sc.name,principal:sc.principal,phone:sc.principalContact,schoolPhone:sc.contact,email:sc.email,address:sc.address,seen:new Date().toISOString()};
+    var f={}; Object.keys(v).forEach(function(k){f[k]={stringValue:String(v[k]||'').slice(0,190)};});
+    var sent=details();
+    fetch(DB_ROOT+'signups/'+hashId+'?key='+KEY,{method:'PATCH',body:JSON.stringify({fields:f})}).then(function(r){
+      if(r.ok){localStorage.setItem(stamp,String(Date.now()));localStorage.setItem(stamp+'_d',sent);}
+    }).catch(function(){});
+  }
+  function tick(){
+    var l=getLicense(); if(!l)return;
+    var d=details();
+    if(l.key!==lastKey||d!==lastDetails||Date.now()-lastRun>300000){lastKey=l.key;lastDetails=d;lastRun=Date.now();check();}
+  }
   async function check(){
     try{
       var lic=getLicense(); if(!lic||!window.crypto||!crypto.subtle)return;
       var d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(lic.key));
-      var url=DB+Array.from(new Uint8Array(d),function(b){return b.toString(16).padStart(2,'0');}).join('');
-      var res=await fetch(url+'?key='+KEY,{cache:'no-store'}); if(!res.ok)return;
+      var hashId=Array.from(new Uint8Array(d),function(b){return b.toString(16).padStart(2,'0');}).join('');
+      var url=DB_ROOT+'licenses/'+hashId;
+      /* writes ghante me ek baar, taaki free limit bachi rahe */
+      var stamp='enp_reported_'+hashId.slice(0,12), due=Date.now()-Number(localStorage.getItem(stamp)||0)>3600000;
+      if(due||localStorage.getItem(stamp+'_d')!==details())report(hashId,lic.key,stamp);
+      var res=await fetch(url+'?key='+KEY,{cache:'no-store'}); if(!res.ok){if(res.status===404)localStorage.removeItem('enp_seen_'+hashId.slice(0,12));return;}
       var f=(await res.json()).fields||{}, me=deviceId();
       var other=!!(f.deviceId&&f.deviceId.stringValue!==me);
       var blocked=other||!!(f.blocked&&f.blocked.booleanValue);
-      if(!other){
+      var seenKey='enp_seen_'+hashId.slice(0,12);
+      if(!other&&Date.now()-Number(localStorage.getItem(seenKey)||0)>3600000){
+        localStorage.setItem(seenKey,String(Date.now()));
         fetch(url+'?key='+KEY+'&currentDocument.exists=true&updateMask.fieldPaths=lastSeen&updateMask.fieldPaths=deviceId',
           {method:'PATCH',body:JSON.stringify({fields:{lastSeen:{stringValue:new Date().toISOString()},deviceId:{stringValue:me}}})}).catch(function(){});
       }
@@ -28586,8 +28628,8 @@ html body #tab-finance.active,html body #tab-finance.active>.glass-card{animatio
       syncLicenseLock(); renderLicenseSection();
     }catch(e){}
   }
-  window.addEventListener('load',check);
-  setInterval(check,300000);
+  window.addEventListener('load',tick);
+  setInterval(tick,30000);
 })();
 </script>
 </body>
