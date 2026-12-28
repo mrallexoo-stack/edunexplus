@@ -5770,7 +5770,7 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
                     <div class="form-group"><label class="required">School Fee (Annual: monthly × 12) (₹)</label><input type="number" id="spSchoolFee" disabled required value="0" min="0" step="1"></div>
                     <div class="form-group"><label class="required">Exam Fee (₹)</label><input type="number" id="spExamFee" disabled required value="0" min="0" step="1"></div>
                     <div class="form-group"><label class="required">Registration Fee (₹)</label><input type="number" id="spRegFee" disabled required value="0" min="0" step="1"></div>
-                    <div class="form-group"><label>Set Fix Fee (Total) (₹)</label><input type="number" id="spFixFee" min="0" step="1" placeholder="Leave blank for full fee" oninput="enpShowConcession()"></div>
+                    <div class="form-group"><label>Set Fix Fee (Total) (₹)</label><input type="text" id="spFixFee" autocomplete="off" maxlength="10" placeholder="Blank = full fee, NA = fee waived" oninput="enpShowConcession()"></div>
                     <div class="form-group"><label>Fee Concession (₹)</label><input type="number" id="spFeeConcession" disabled value="0"></div>
                     <div class="form-group"><label class="required">Session</label><input type="text" id="spSessionUp" disabled required value="2026-2027"></div>
                     <div class="form-group"><label class="required">Previous Due (₹)</label><input type="number" id="spPrevDue" required value="0" min="0" step="1"></div>
@@ -6373,7 +6373,7 @@ const DB = {
     },
     setSchoolDetails(d) { this.set('bps_school_details', d); },
     getStudents() { return this.getSortedByName('bps_students'); },
-    setStudents(s) {
+    setStudents(s) { (s || []).forEach(x => enpApplyFullWaiver(x));
         if (!Array.isArray(s)) throw new Error('Student records are invalid. Please refresh and try again.');
         this.set('bps_students', s);
     },
@@ -10025,7 +10025,7 @@ function promoteStudents(ids) {
             const monthly = classMonthlyFee(nextSetup);
             s.monthlySchoolFee = monthly;
             s.schoolFee = Math.round(monthly * 12);
-            s.fixFee = 0; s.feeConcession = 0;
+            s.fixFee = 0; s.feeConcession = 0; s.fullWaiver = false; s.waived = {};
             s.regFee = Number(nextSetup.registrationFee) || 0;
             s.examFee = Number(nextSetup.examFee) || 0;
         }
@@ -12429,8 +12429,9 @@ function getLedgerSnapshot() {
     const salaryTxns = transactions.filter(t => t.type === 'salary');
     const _ledgerFee = getLedgerFeeSummary();
     const fixConcession = students.reduce((sum, st) => sum + (Number(st.feeConcession) || 0), 0);
-    const totalSchoolFee = _ledgerFee.netSchool + fixConcession; // full fee, before concession
-    const totalTransportFee = _ledgerFee.netTransport;
+    const waivedTransport = students.reduce((sum, st) => sum + (st.fullWaiver ? Number((st.waived || {}).transportFee) || 0 : 0), 0);
+    const totalSchoolFee = _ledgerFee.netSchool + fixConcession - waivedTransport; // full fee, before concession
+    const totalTransportFee = _ledgerFee.netTransport + waivedTransport;
     const totalPreviousFee = _ledgerFee.netPrevious;
     const totalNetFee = totalSchoolFee + totalTransportFee + totalPreviousFee;
     const currentYear = new Date().getFullYear();
@@ -12675,6 +12676,10 @@ function togglePenNumber() {
 function enpFormConcession() {
     const n = id => Number(document.getElementById(id).value) || 0;
     const school = n('spSchoolFee'), others = n('spExamFee') + n('spRegFee') + n('spTransportFee'), fix = n('spFixFee');
+    // NA (Not Applicable) waives the whole fee; blank means full fee.
+    const raw = document.getElementById('spFixFee').value.trim().toUpperCase();
+    if (['NA', 'N/A', 'N.A.'].includes(raw)) return { fix: 0, full: true, concession: school + others, error: '' };
+    if (raw && !(Number(raw) > 0)) return { fix: 0, concession: 0, error: 'Set Fix Fee: enter an amount, NA to waive the full fee, or leave it blank' };
     if (!fix) return { fix: 0, concession: 0, error: '' };
     if (fix > school + others) return { fix, concession: 0, error: 'Fix Fee cannot be more than the total fee ₹' + (school + others) };
     if (fix < others) return { fix, concession: 0, error: 'Fix Fee cannot be less than Exam + Registration + Transport fee ₹' + others };
@@ -12684,6 +12689,16 @@ function enpShowConcession() {
     document.getElementById('spFeeConcession').value = enpFormConcession().concession;
 }
 // Net annual school fee for a student with a fixed total, after class fees change.
+function enpApplyFullWaiver(s) {
+    if (!s || !s.fullWaiver) return s;
+    s.waived = s.waived || {};
+    ['schoolFee', 'examFee', 'regFee', 'transportFee'].forEach(k => {
+        const v = Number(s[k]) || 0;
+        if (v) { s.waived[k] = v; s[k] = 0; }
+    });
+    s.feeConcession = Object.values(s.waived).reduce((a, b) => a + b, 0);
+    return s;
+}
 function enpNetSchool(s, annual, others) {
     const fix = Number(s.fixFee) || 0;
     s.feeConcession = fix ? Math.max(0, Math.min(annual, annual + others - fix)) : 0;
@@ -12990,12 +13005,17 @@ function editPersonalStudent(id) {
     if (student.route) document.getElementById('spRoute').value = student.route;
     document.getElementById('spTransportFee').value = student.transportFee || 0;
     document.getElementById('spSchoolFee').value = (Number(student.schoolFee) || 0) + (Number(student.feeConcession) || 0);
-    document.getElementById('spFixFee').value = student.fixFee || '';
+    document.getElementById('spFixFee').value = student.fullWaiver ? 'NA' : (student.fixFee || '');
     document.getElementById('spExamFee').value = student.examFee || 0;
     document.getElementById('spRegFee').value = student.regFee || 0;
     document.getElementById('spSessionUp').value = student.sessionUp || DB.getSelectedSession();
     document.getElementById('spJoiningDate').value = student.admissionDate || student.joiningDate || (new Date().getFullYear() + '-04-01');
     document.getElementById('spPrevDue').value = student.previousDue || 0;
+    if (student.fullWaiver) {
+        const w = student.waived || {};
+        [['spSchoolFee', 'schoolFee'], ['spExamFee', 'examFee'], ['spRegFee', 'regFee'], ['spTransportFee', 'transportFee']]
+            .forEach(([id, k]) => { document.getElementById(id).value = w[k] || 0; });
+    }
     enpShowConcession();
     document.getElementById('spDob').value = studentDobToDisplay(student.dob || '');
     const photoInput = document.getElementById('spPhoto');
@@ -13129,7 +13149,8 @@ function savePersonalStudent(e) {
     const file = document.getElementById('spPhoto').files?.[0];
     const fc = enpFormConcession();
     if (fc.error) { releaseSubmit(); showToast(fc.error, 'error'); return; }
-    draft.fixFee = fc.fix; draft.feeConcession = fc.concession; draft.schoolFee -= fc.concession;
+    draft.fixFee = fc.fix; draft.fullWaiver = !!fc.full; draft.waived = {}; draft.feeConcession = fc.concession;
+    if (fc.full) enpApplyFullWaiver(draft); else draft.schoolFee -= fc.concession;
     pendingStudentDraft = draft;
     const showDraft = photo => {
         draft.photo = photo || '';
@@ -13256,7 +13277,8 @@ function commitPersonalStudent(e) {
         const fc = enpFormConcession();
         if (fc.error) { showToast(fc.error, 'error'); return; }
         const data = { monthlySchoolFee, penNumber, aadhaar, fatherAadhaar, motherAadhaar, address, fatherOccupation, fatherMobile, motherOccupation, motherMobile, class: cls, section, gender, optionalSubject, secondOptionalSubject, stream, seniorOptionalSubject, name, father, fatherQualification, mother, motherQualification, religion, category, caste, tehsil, district, state, pincode, useTransport, route, transportFee, schoolFee, examFee, regFee, sessionUp, joiningDate, previousDue, dob, mobile, photo: photo || '' };
-        data.fixFee = fc.fix; data.feeConcession = fc.concession; data.schoolFee = (Number(data.schoolFee) || 0) - fc.concession;
+        data.fixFee = fc.fix; data.fullWaiver = !!fc.full; data.waived = {}; data.feeConcession = fc.concession;
+        if (fc.full) enpApplyFullWaiver(data); else data.schoolFee = (Number(data.schoolFee) || 0) - fc.concession;
         let students = DB.getStudents();
         if (editId) {
             const idx = students.findIndex(s => s.id === editId);
