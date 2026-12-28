@@ -5747,13 +5747,13 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
                     <div class="form-group"><label class="required">Father's Aadhaar</label><div class="aadhaar-group"><input type="text" id="spFatherAadhaar1" maxlength="4" required oninput="this.value=this.value.replace(/\D/g,''); moveAadhaarGroup('spFatherAadhaar',1)" placeholder="1234"><span>-</span><input type="text" id="spFatherAadhaar2" maxlength="4" required oninput="this.value=this.value.replace(/\D/g,''); moveAadhaarGroup('spFatherAadhaar',2)" placeholder="5678"><span>-</span><input type="text" id="spFatherAadhaar3" maxlength="4" required oninput="this.value=this.value.replace(/\D/g,'')" placeholder="9012"></div></div>
                     <div class="form-group"><label class="required">Father's Occupation</label><input type="text" id="spFatherOccupation" required></div>
                     <div class="form-group"><label>Father's Qualification</label><input type="text" id="spFatherQualification" value="NOT APPLICABLE"></div>
-                    <div class="form-group"><label class="required">Father's Mobile</label><input type="tel" id="spFatherMobile" required maxlength="10" pattern="[0-9]{10}" oninput="this.value=this.value.replace(/\D/g,'')"></div>
+                    <div class="form-group"><label class="required">Father's Mobile</label><input type="tel" id="spFatherMobile" autocomplete="off" required maxlength="10" pattern="[0-9]{10}" oninput="this.value=this.value.replace(/\D/g,'')"></div>
                     </section><section class="admission-form-section"><div class="section-title">3. MOTHER'S DETAILS</div>
                     <div class="form-group"><label class="required">Mother's Name</label><input type="text" id="spMother" required></div>
                     <div class="form-group"><label class="required">Mother's Aadhaar</label><div class="aadhaar-group"><input type="text" id="spMotherAadhaar1" maxlength="4" required oninput="this.value=this.value.replace(/\D/g,''); moveAadhaarGroup('spMotherAadhaar',1)" placeholder="1234"><span>-</span><input type="text" id="spMotherAadhaar2" maxlength="4" required oninput="this.value=this.value.replace(/\D/g,''); moveAadhaarGroup('spMotherAadhaar',2)" placeholder="5678"><span>-</span><input type="text" id="spMotherAadhaar3" maxlength="4" required oninput="this.value=this.value.replace(/\D/g,'')" placeholder="9012"></div></div>
                     <div class="form-group"><label class="required">Mother's Occupation</label><input type="text" id="spMotherOccupation" required value="HOUSEWIFE"></div>
                     <div class="form-group"><label>Mother's Qualification</label><input type="text" id="spMotherQualification" value="NOT APPLICABLE"></div>
-                    <div class="form-group"><label class="required">Mother's Mobile</label><input type="tel" id="spMotherMobile" required maxlength="10" pattern="[0-9]{10}" oninput="this.value=this.value.replace(/\D/g,'')"></div>
+                    <div class="form-group"><label class="required">Mother's Mobile</label><input type="tel" id="spMotherMobile" autocomplete="off" required maxlength="10" pattern="[0-9]{10}" oninput="this.value=this.value.replace(/\D/g,'')"></div>
                     </section><section class="admission-form-section"><div class="section-title">4. ADDRESS DETAILS</div><div class="form-group"><label class="required">Religion</label><select id="spReligion" required><option value="">-- Select Religion --</option><option value="Hindu">Hindu</option><option value="Muslim">Muslim</option><option value="Sikh">Sikh</option><option value="Christian">Christian</option><option value="Other">Other</option></select></div>
                     <div class="form-group"><label class="required">Category</label><select id="spCategory" required><option value="">-- Select Category --</option><option value="Gen">Gen</option><option value="OBC">OBC</option><option value="SC">SC</option><option value="ST">ST</option></select></div>
                     <div class="form-group"><label class="required">Caste</label><input type="text" id="spCaste" required></div>
@@ -5765,12 +5765,14 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
                     </section><section class="admission-form-section"><div class="section-title">5. TRANSPORT DETAILS</div>
                     <div class="form-group"><label class="required">Use Transport</label><select id="spUseTransport" required onchange="toggleTransportFields()"><option value="No">No</option><option value="Yes">Yes</option></select></div>
                     <div class="form-group"><label id="spRouteLabel">Route</label><select id="spRoute" onchange="autoFillTransportFee()"><option value="">-- Select --</option></select></div>
-                    <div class="form-group"><label class="required">Transport Fee (₹)</label><input type="number" id="spTransportFee" required value="0" min="0" step="1"></div>
+                    <div class="form-group"><label class="required">Transport Fee (₹)</label><input type="number" id="spTransportFee" disabled required value="0" min="0" step="1"></div>
                     </section><section class="admission-form-section"><div class="section-title">6. FEE DETAILS</div>
-                    <div class="form-group"><label class="required">School Fee (Annual: monthly × 12) (₹)</label><input type="number" id="spSchoolFee" required value="0" min="0" step="1"></div>
-                    <div class="form-group"><label class="required">Exam Fee (₹)</label><input type="number" id="spExamFee" required value="0" min="0" step="1"></div>
-                    <div class="form-group"><label class="required">Registration Fee (₹)</label><input type="number" id="spRegFee" required value="0" min="0" step="1"></div>
-                    <div class="form-group"><label class="required">Session</label><input type="text" id="spSessionUp" required value="2026-2027"></div>
+                    <div class="form-group"><label class="required">School Fee (Annual: monthly × 12) (₹)</label><input type="number" id="spSchoolFee" disabled required value="0" min="0" step="1"></div>
+                    <div class="form-group"><label class="required">Exam Fee (₹)</label><input type="number" id="spExamFee" disabled required value="0" min="0" step="1"></div>
+                    <div class="form-group"><label class="required">Registration Fee (₹)</label><input type="number" id="spRegFee" disabled required value="0" min="0" step="1"></div>
+                    <div class="form-group"><label>Set Fix Fee (Total) (₹)</label><input type="number" id="spFixFee" min="0" step="1" placeholder="Leave blank for full fee" oninput="enpShowConcession()"></div>
+                    <div class="form-group"><label>Fee Concession (₹)</label><input type="number" id="spFeeConcession" disabled value="0"></div>
+                    <div class="form-group"><label class="required">Session</label><input type="text" id="spSessionUp" disabled required value="2026-2027"></div>
                     <div class="form-group"><label class="required">Previous Due (₹)</label><input type="number" id="spPrevDue" required value="0" min="0" step="1"></div>
                     <div class="form-group"><label class="required">Admission Date</label><input type="date" id="spJoiningDate" required></div>
                     </section><section class="admission-form-section"><div class="section-title">7. STUDENT PHOTO (OPTIONAL)</div>
@@ -9390,7 +9392,8 @@ function showStudentFeeDetail(studentId) {
         parents: [["Father's Name", student.father || student.fatherName || student.guardianName], ["Mother's Name", student.mother || student.motherName]],
         fields: [
             ['Current Due Fees', money(currentDue), '', '#c2410c'], ['Previous Due Fees', money(previousDue), '', '#6d28d9'],
-            ['Total Due Fees', money(totalDue), '', '#1d4ed8'], ['Total Fees Deposited', money(totalDeposited), '', '#15803d']
+            ['Total Due Fees', money(totalDue), '', '#1d4ed8'], ['Total Fees Deposited', money(totalDeposited), '', '#15803d'],
+            ['Total Fee to Pay', money(currentTotal + previousDue), '', '#1d4ed8'], ['Fee Concession', money(student.feeConcession), '', '#15803d']
         ],
     }, function () {
         // Print = the full fee statement (rendered off-screen, then sent to print).
@@ -9510,6 +9513,7 @@ function showStudentFeeStatement(studentId) {
             ${fRow(3, 'Exam Fee', amt(examFee))}
             ${fRow(4, 'Transport Fee', amt(transportFee))}
             ${fRow(5, 'Previous Due Fees', amt(previousDue))}
+            ${fRow('', 'Fee Concession (already deducted from School Fee)', amt(student.feeConcession), 'green')}
             ${fRow(6, 'Total Fees', money(totalFees), 'bold')}
             ${fRow(7, 'Total Deposit', money(paidFee), 'bold green')}
             ${fRow(8, 'Overdue', money(pendingFee), 'bold red')}
@@ -10021,6 +10025,7 @@ function promoteStudents(ids) {
             const monthly = classMonthlyFee(nextSetup);
             s.monthlySchoolFee = monthly;
             s.schoolFee = Math.round(monthly * 12);
+            s.fixFee = 0; s.feeConcession = 0;
             s.regFee = Number(nextSetup.registrationFee) || 0;
             s.examFee = Number(nextSetup.examFee) || 0;
         }
@@ -10164,7 +10169,7 @@ function completeLeftOutStudent(key) {
         const classSetup = getClassSetupFee((student.class || 'NC') + '|' + (student.section || 'A'));
         const monthlySchool = Number(student.monthlySchoolFee || classMonthlyFee(classSetup) || 0);
         // Freeze recurring charges at the month the student is marked Left Out.
-        if (monthlySchool > 0) student.schoolFee = monthlySchool * monthsOwed;
+        if (monthlySchool > 0) student.schoolFee = monthlySchool * monthsOwed - Math.round((Number(student.feeConcession) || 0) * monthsOwed / 12);
         if (student.useTransport === 'Yes' && student.route) student.transportFee = calculateTransportFee(student.route);
         const totalFee = (Number(student.schoolFee) || 0) + (Number(student.transportFee) || 0) + (Number(student.examFee) || 0) + (Number(student.regFee) || 0);
         const totalPaid = (Number(student.paidSchool) || 0) + (Number(student.paidTransport) || 0) + (Number(student.paidExam) || 0) + (Number(student.paidReg) || 0);
@@ -12423,7 +12428,8 @@ function getLedgerSnapshot() {
     const expenses = transactions.filter(t => t.type === 'expense');
     const salaryTxns = transactions.filter(t => t.type === 'salary');
     const _ledgerFee = getLedgerFeeSummary();
-    const totalSchoolFee = _ledgerFee.netSchool;
+    const fixConcession = students.reduce((sum, st) => sum + (Number(st.feeConcession) || 0), 0);
+    const totalSchoolFee = _ledgerFee.netSchool + fixConcession; // full fee, before concession
     const totalTransportFee = _ledgerFee.netTransport;
     const totalPreviousFee = _ledgerFee.netPrevious;
     const totalNetFee = totalSchoolFee + totalTransportFee + totalPreviousFee;
@@ -12446,7 +12452,7 @@ function getLedgerSnapshot() {
 
     const totalNetReceived = currentTotalReceived + prevReceived;
     const discounts = DB.getDiscounts();
-    const totalDiscount = discounts.reduce((sum, d) => sum + d.amount, 0);
+    const totalDiscount = fixConcession + discounts.reduce((sum, d) => sum + d.amount, 0);
 
     // Financial report shows money actually paid out, not salary accrued/pending.
     // Teacher Payout = salary paid to teaching staff only.
@@ -12464,7 +12470,7 @@ function getLedgerSnapshot() {
     });
     const officialExpense = expenses.reduce((s,t) => s + t.amount, 0);
     const totalPayout = teacherPayout + staffPayout + officialExpense;
-    const availableNet = totalNetReceived - totalPayout - totalDiscount;
+    const availableNet = totalNetReceived - totalPayout; // concession was never received
     return { _ledgerFee, totalSchoolFee, totalTransportFee, totalPreviousFee, totalNetFee, currentSchoolReceived, currentTransportReceived, prevReceived, totalNetReceived, totalDiscount, teacherPayout, staffPayout, officialExpense, totalPayout, availableNet, dueTotal: _ledgerFee.dueTotal };
 }
 function renderFinancials() {
@@ -12513,7 +12519,7 @@ function syncStudentsForFeeHeads(targets){
  const rows=getClassFeeSetup(); const students=DB.getStudents()||[]; let count=0;
  students.forEach(s=>{ const k=feeHeadKey(s.class,s.section); if(!targets.includes('all')&&!targets.includes(k)) return;
    const row=rows.find(r=>feeHeadKey(r.name,r.section)===k); if(!row) return;
-   const monthly=classMonthlyFee(row); s.monthlySchoolFee=monthly; s.schoolFee=monthly*12; count++; });
+   const monthly=classMonthlyFee(row); s.monthlySchoolFee=monthly; s.schoolFee=enpNetSchool(s,monthly*12,(Number(s.examFee)||0)+(Number(s.regFee)||0)+(Number(s.transportFee)||0)); count++; });
  if(count) DB.setStudents(students);
  return count;
 }
@@ -12628,7 +12634,7 @@ function saveClassFeeSetup(e){
    const setup = configuredByKey.get(`${studentClass}::${studentSection}`);
    if (!setup) return;
    const monthly = classMonthlyFee(setup);
-   const annualSchoolFee = Math.round(monthly * 12);
+   const annualSchoolFee = enpNetSchool(student, Math.round(monthly * 12), (Number(setup.examFee) || 0) + (Number(setup.registrationFee) || 0) + (Number(student.transportFee) || 0));
    const registration = Number(setup.registrationFee) || 0;
    const exam = Number(setup.examFee) || 0;
    const changed = Number(student.monthlySchoolFee || 0) !== monthly || Number(student.schoolFee || student.schoolFees || 0) !== annualSchoolFee || Number(student.regFee ?? student.registrationFee ?? 0) !== registration || Number(student.examFee ?? student.examFees ?? 0) !== exam;
@@ -12666,6 +12672,23 @@ function togglePenNumber() {
     const label = input.closest('.form-group')?.querySelector('label');
     if (label) label.classList.toggle('bps-mandatory-hidden', !input.required);
 }
+function enpFormConcession() {
+    const n = id => Number(document.getElementById(id).value) || 0;
+    const school = n('spSchoolFee'), others = n('spExamFee') + n('spRegFee') + n('spTransportFee'), fix = n('spFixFee');
+    if (!fix) return { fix: 0, concession: 0, error: '' };
+    if (fix > school + others) return { fix, concession: 0, error: 'Fix Fee cannot be more than the total fee ₹' + (school + others) };
+    if (fix < others) return { fix, concession: 0, error: 'Fix Fee cannot be less than Exam + Registration + Transport fee ₹' + others };
+    return { fix, concession: school + others - fix, error: '' };
+}
+function enpShowConcession() {
+    document.getElementById('spFeeConcession').value = enpFormConcession().concession;
+}
+// Net annual school fee for a student with a fixed total, after class fees change.
+function enpNetSchool(s, annual, others) {
+    const fix = Number(s.fixFee) || 0;
+    s.feeConcession = fix ? Math.max(0, Math.min(annual, annual + others - fix)) : 0;
+    return annual - s.feeConcession;
+}
 function setFeeDefaultsByClass() {
     const selected = document.getElementById('spClass').value;
     const configured = getClassSetupFee(selected);
@@ -12676,6 +12699,7 @@ function setFeeDefaultsByClass() {
     document.getElementById('spSchoolFee').value = schoolMonthly * 12;
     document.getElementById('spExamFee').value = exam;
     document.getElementById('spRegFee').value = reg;
+    enpShowConcession();
     const monthlyLabel = document.querySelector('label[for="spSchoolFee"]');
     if (monthlyLabel) monthlyLabel.textContent = 'School Fee (Annual: monthly × 12) (₹)';
 }
@@ -12692,6 +12716,7 @@ function autoFillTransportFee() {
     const routeConfig = DB.getRouteConfig();
     const fee = routeConfig[route]?.fee || 0;
     document.getElementById('spTransportFee').value = fee;
+    enpShowConcession();
 }
 function setStudentPhotoPreview(src) {
     const img = document.getElementById('photoPreview'), ph = document.getElementById('photoPlaceholder');
@@ -12924,7 +12949,7 @@ function editPersonalStudent(id) {
     // pre-submit validation for Edit so the save handler always runs and can show
     // the exact missing/invalid field instead of silently blocking the Submit button.
     const studentForm = document.getElementById('studentPersonalForm');
-    if (studentForm) studentForm.noValidate = true;
+    if (studentForm) { studentForm.reset(); studentForm.noValidate = true; }
     document.getElementById('studentPersonalModalTitle').innerText = 'Edit Student';
     document.getElementById('editPersonalStudentId').value = student.id;
     document.getElementById('spPenNumber').value = student.penNumber || '';
@@ -12945,6 +12970,11 @@ function editPersonalStudent(id) {
     const seniorOptionalEl=document.getElementById('spSeniorOptionalSubject'); if(seniorOptionalEl&&student.seniorOptionalSubject)seniorOptionalEl.value=student.seniorOptionalSubject;
     document.getElementById('spName').value = student.name;
     document.getElementById('spFather').value = student.father;
+    document.getElementById('spFatherMobile').value = student.fatherMobile || student.mobile || '';
+    document.getElementById('spMotherMobile').value = student.motherMobile || '';
+    document.getElementById('spFatherOccupation').value = student.fatherOccupation || '';
+    document.getElementById('spMotherOccupation').value = student.motherOccupation || 'HOUSEWIFE';
+    document.getElementById('spAddress').value = student.address || '';
     document.getElementById('spFatherQualification').value = student.fatherQualification || '';
     document.getElementById('spMother').value = student.mother || '';
     document.getElementById('spMotherQualification').value = student.motherQualification || '';
@@ -12959,12 +12989,14 @@ function editPersonalStudent(id) {
     toggleTransportFields(); populateRouteDropdowns();
     if (student.route) document.getElementById('spRoute').value = student.route;
     document.getElementById('spTransportFee').value = student.transportFee || 0;
-    document.getElementById('spSchoolFee').value = student.schoolFee;
+    document.getElementById('spSchoolFee').value = (Number(student.schoolFee) || 0) + (Number(student.feeConcession) || 0);
+    document.getElementById('spFixFee').value = student.fixFee || '';
     document.getElementById('spExamFee').value = student.examFee || 0;
     document.getElementById('spRegFee').value = student.regFee || 0;
     document.getElementById('spSessionUp').value = student.sessionUp || DB.getSelectedSession();
     document.getElementById('spJoiningDate').value = student.admissionDate || student.joiningDate || (new Date().getFullYear() + '-04-01');
     document.getElementById('spPrevDue').value = student.previousDue || 0;
+    enpShowConcession();
     document.getElementById('spDob').value = studentDobToDisplay(student.dob || '');
     const photoInput = document.getElementById('spPhoto');
     photoInput.value = ''; cacheCompressedImage(photoInput, ''); /* a file picked earlier must not carry over to this student */
@@ -13095,6 +13127,9 @@ function savePersonalStudent(e) {
       photo: ''
     };
     const file = document.getElementById('spPhoto').files?.[0];
+    const fc = enpFormConcession();
+    if (fc.error) { releaseSubmit(); showToast(fc.error, 'error'); return; }
+    draft.fixFee = fc.fix; draft.feeConcession = fc.concession; draft.schoolFee -= fc.concession;
     pendingStudentDraft = draft;
     const showDraft = photo => {
         draft.photo = photo || '';
@@ -13218,7 +13253,10 @@ function commitPersonalStudent(e) {
             if (isClassElevenTwelve(cls) && !seniorOptionalSubject) { showToast(stream==='Science'?'Please choose Mathematics or Biology.':'Please set this stream subject first in Subject Setup, then select it.', 'error'); document.getElementById('spSeniorOptionalSubject')?.focus(); return; }
             if (isClassElevenTwelve(cls) && stream!=='Science' && !getConfiguredAdmissionSubjects().some(x=>x.toLowerCase()===seniorOptionalSubject.toLowerCase())) { showToast('Please set this stream subject first in Subject Setup.', 'error'); document.getElementById('spSeniorOptionalSubject')?.focus(); return; }
         }
+        const fc = enpFormConcession();
+        if (fc.error) { showToast(fc.error, 'error'); return; }
         const data = { monthlySchoolFee, penNumber, aadhaar, fatherAadhaar, motherAadhaar, address, fatherOccupation, fatherMobile, motherOccupation, motherMobile, class: cls, section, gender, optionalSubject, secondOptionalSubject, stream, seniorOptionalSubject, name, father, fatherQualification, mother, motherQualification, religion, category, caste, tehsil, district, state, pincode, useTransport, route, transportFee, schoolFee, examFee, regFee, sessionUp, joiningDate, previousDue, dob, mobile, photo: photo || '' };
+        data.fixFee = fc.fix; data.feeConcession = fc.concession; data.schoolFee = (Number(data.schoolFee) || 0) - fc.concession;
         let students = DB.getStudents();
         if (editId) {
             const idx = students.findIndex(s => s.id === editId);
