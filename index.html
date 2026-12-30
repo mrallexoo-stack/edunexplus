@@ -1,8 +1,105 @@
+<!--
+====================================================================================================================================================================================
+====================================================================================================================================================================================
+
+                                                                 !!!   W A R N I N G   -   S T O P   H E R E   !!!
+
+                                 EduNex Plus  -  School Management Software (ERP)      |      Copyright (c) 2026 EduNex Plus. All Rights Reserved.
+
+====================================================================================================================================================================================
+
+            THIS SOURCE CODE IS PRIVATE, PROPRIETARY AND CONFIDENTIAL PROPERTY OF EDUNEX PLUS. BEING ABLE TO VIEW THIS CODE DOES NOT GIVE YOU ANY PERMISSION TO USE IT.
+                    If you do not have written permission from EduNex Plus, close this page immediately and delete every copy of this file that you have saved.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                              THE FOLLOWING ACTS ARE STRICTLY PROHIBITED AND ILLEGAL WITHOUT PRIOR WRITTEN PERMISSION
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+     [X]  Copying, downloading or storing this source code, in whole or in part             [X]  Editing, modifying, translating or rewriting any part of this code
+
+     [X]  Running or installing this software in any school, institute or business          [X]  Selling, renting, sub-licensing, sharing or publishing this software
+
+     [X]  Removing or changing the name, logo, branding or copyright notice                 [X]  Bypassing or breaking the login, password, licence or security system
+
+     [X]  Reverse engineering or extracting the logic, design or database structure         [X]  Creating any other software copied or derived from this code
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                   LEGAL ACTION MAY BE TAKEN AGAINST ANY VIOLATOR
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    Copyright Act, 1957 (Sections 63 and 63B): infringement of copyright and knowing use of an infringing copy of a computer program are punishable with imprisonment and fine.
+
+         Information Technology Act, 2000 (Sections 43 and 66): unauthorised access, copying or alteration may lead to payment of compensation, imprisonment and / or fine.
+
+                Civil proceedings may also be filed for damages, account of profits, legal costs and a permanent injunction, in addition to any criminal complaint.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                         Third-party libraries included in this file remain the property of their respective owners and are governed by their own licences.
+
+                                                           UNAUTHORISED USE IS AT YOUR OWN LEGAL RISK.   -   EduNex Plus
+
+====================================================================================================================================================================================
+====================================================================================================================================================================================
+-->
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
 <script>
-/* ऐप/टैब बंद होकर दोबारा खुले (या फ़ोन ने बैकग्राउंड में बंद कर दिया हो) तो पासवर्ड फिर माँगना है; सिर्फ़ रीफ़्रेश पर लॉगिन बना रहे */
+/* Password is never saved as plain text: only a salted hash (cannot be read back) */
+(function(){
+  var K=[],H=[],n=2,c=0;
+  function frac(x){return ((x-Math.floor(x))*4294967296)|0;}
+  while(c<64){var p=true;for(var d=2;d*d<=n;d++)if(n%d===0){p=false;break;}
+    if(p){if(c<8)H.push(frac(Math.sqrt(n)));K.push(frac(Math.cbrt(n)));c++;}n++;}
+  function r(x,s){return (x>>>s)|(x<<(32-s));}
+  function sha(str){
+    var b=Array.from(new TextEncoder().encode(str)),len=b.length*8;
+    b.push(128);while(b.length%64!==56)b.push(0);
+    for(var i=7;i>=0;i--)b.push(Math.floor(len/Math.pow(2,8*i))&255);
+    var h=H.slice(),w=new Array(64);
+    for(var o=0;o<b.length;o+=64){
+      for(var t=0;t<64;t++)w[t]=t<16?(b[o+4*t]<<24|b[o+4*t+1]<<16|b[o+4*t+2]<<8|b[o+4*t+3]):
+        (w[t-16]+(r(w[t-15],7)^r(w[t-15],18)^(w[t-15]>>>3))+w[t-7]+(r(w[t-2],17)^r(w[t-2],19)^(w[t-2]>>>10)))|0;
+      var v=h.slice();
+      for(t=0;t<64;t++){
+        var T1=(v[7]+(r(v[4],6)^r(v[4],11)^r(v[4],25))+((v[4]&v[5])^(~v[4]&v[6]))+K[t]+w[t])|0;
+        var T2=((r(v[0],2)^r(v[0],13)^r(v[0],22))+((v[0]&v[1])^(v[0]&v[2])^(v[1]&v[2])))|0;
+        v.pop();v.unshift((T1+T2)|0);v[4]=(v[4]+T1)|0;
+      }
+      h=h.map(function(x,j){return (x+v[j])|0;});
+    }
+    return h.map(function(x){return ('0000000'+(x>>>0).toString(16)).slice(-8);}).join('');
+  }
+  function stretch(pw,salt){var x=sha(salt+'|'+pw);for(var i=0;i<3000;i++)x=sha(x+salt);return x;}
+  function isHash(s){return /^h1\$[0-9a-f]{32}\$[0-9a-f]{64}$/.test(String(s));}
+  window.bpsHash=function(pw){
+    if(isHash(pw))return String(pw);
+    var salt=Array.from(crypto.getRandomValues(new Uint8Array(16)),function(b){return ('0'+b.toString(16)).slice(-2);}).join('');
+    return 'h1$'+salt+'$'+stretch(String(pw),salt);
+  };
+  window.bpsPassOk=function(input,stored){
+    stored=String(stored==null?'':stored);
+    if(!isHash(stored))return String(input)===stored;
+    var a=stored.split('$');return stretch(String(input),a[1])===a[2];
+  };
+  window.BPS_DEF_USER=atob('RWR1TmV4UGx1cw==');
+  window.BPS_DEF_PASS='h1$4273bd0c8df08b8017dc9a7165bdb6f2$e1b4262d060c168fc307178002ce9c57516923c31fcd2fb41aceae3133df7f23';
+  /* Convert any previously saved plain-text password into a hash */
+  window.bpsSecurePasswords=function(){
+    try{
+      var p=DB.get('bps_password','');if(p&&!isHash(p))DB.set('bps_password',bpsHash(p));
+      var o=DB.get('bps_user_credentials',null),ch=false;
+      Object.keys(o||{}).forEach(function(k){var a=o[k];if(a&&a.password&&!isHash(a.password)){a.password=bpsHash(a.password);ch=true;}});
+      if(ch)DB.set('bps_user_credentials',o);
+      var bk=DB.get('bps_account_backup',null);if(bk&&bk.p&&!isHash(bk.p)){bk.p=bpsHash(bk.p);DB.set('bps_account_backup',bk);}
+      localStorage.removeItem('bps_saved_login_password');
+    }catch(e){console.warn('Password secure step failed',e);}
+  };
+})();
+</script>
+<script>
+/* If the app/tab is closed and reopened (or the phone killed it in the background), ask for the password again; keep the login only on refresh */
 (function(){
   try{
     var nav=performance.getEntriesByType('navigation')[0];
@@ -46,10 +143,10 @@ window.addEventListener('load',go);setTimeout(go,3000);})();
   var K_CID = 'bps_gdrive_client_id', K_ST = 'bps_gdrive_state', K_TOK = 'bps_gd_token';
   var DEBOUNCE_MS = 1500;
 
-  /* ===== टेस्टिंग स्विच: HTTPS / Google Drive =====
-     false = फ़ाइल को सीधे क्रोम में (file://) खोलने पर HTTPS/Google Drive की ज़रूरत नहीं; डेटा इसी ब्राउज़र की localStorage में रहेगा।
-     true  = पहले जैसा: ERP सिर्फ़ https वेब-पता से खुलेगा और Google Drive ही मुख्य स्टोरेज रहेगा।
-     (https वाली साइट पर यह स्विच कुछ नहीं बदलता; सिर्फ़ file:// पर असर है।) */
+  /* ===== TESTING SWITCH: HTTPS / Google Drive =====
+     false = opening the file directly in Chrome (file://) needs no HTTPS/Google Drive; data stays in this browser's localStorage.
+     true  = as before: the ERP opens only from an https web address and Google Drive is the main storage.
+     (This switch changes nothing on an https site; it affects file:// only.) */
   var REQUIRE_HTTPS_DRIVE = false;
   var LOCAL_TEST = !REQUIRE_HTTPS_DRIVE && location.protocol === 'file:';
 
@@ -62,7 +159,7 @@ window.addEventListener('load',go);setTimeout(go,3000);})();
     'bps_last_admission_class', 'bps_exp_date_unknown', 'bps_financial_amounts_visible'
   ].forEach(function (k) { LOCAL_ONLY[k] = 1; });
   function isData(k) {
-    if (LOCAL_TEST) return false;   /* टेस्ट मोड: सारा डेटा सीधे localStorage में */
+    if (LOCAL_TEST) return false;   /* Test mode: all data goes directly into localStorage */
     k = String(k);
     if (k.indexOf('bps_') === 0) return !LOCAL_ONLY[k] && k.indexOf('bps_gdrive') !== 0 && k.indexOf('bps_gd_') !== 0;
     return k === 'bhartiTimetableSetup_v1';
@@ -250,7 +347,7 @@ window.addEventListener('load',go);setTimeout(go,3000);})();
   }
   /* Interactive sign-in (must be called from a click). Same account must be used every time. */
   function signIn(chooseAccount) {
-    if (LOCAL_TEST) { /* टेस्ट मोड: Google साइन-इन के बिना */
+    if (LOCAL_TEST) { /* Test mode: without Google sign-in */
       var rg = ''; try { rg = realLS.getItem('bps_registered_email') || ''; } catch (e) {}
       var em = rg || getState().email || 'local-test@erp.local'; setState({ connected: true, email: em }); return Promise.resolve(em);
     }
@@ -3559,27 +3656,27 @@ html body :is(#quickProfilePopup,#transportStudentModal) .qpx-parents{gap:8px 14
 }
 </style>
 <style id="header-list-icon">
-/* हेडर वाले मेन्यू बटन: 3-डॉट की जगह लिस्ट आइकन (रो वाले जैसे के तैसे) */
+/* Header menu button: list icon instead of 3 dots (row buttons unchanged) */
 html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more):not(#bpsTrashList .bps-more):not(.up-row .bps-more){font-size:0!important}
 html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more):not(#bpsTrashList .bps-more):not(.up-row .bps-more)>*{display:none!important}
 html body .bps-more:not(tr .bps-more):not(#droppedStudentsList .bps-more):not(#bpsTrashList .bps-more):not(.up-row .bps-more)::before{content:"";display:inline-block;width:20px;height:20px;vertical-align:middle;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-linecap='round'%3E%3Cpath stroke-width='4' d='M4 5h.01M4 12h.01M4 19h.01'/%3E%3Cpath stroke-width='2.6' d='M10 5h11M10 12h7M10 19h11'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-linecap='round'%3E%3Cpath stroke-width='4' d='M4 5h.01M4 12h.01M4 19h.01'/%3E%3Cpath stroke-width='2.6' d='M10 5h11M10 12h7M10 19h11'/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
 <style id="menu-expand-animation">
-/* मेन्यू लिस्ट ऊपर से नीचे की ओर खुलती है */
+/* Menu list opens from top to bottom */
 html body #bpsRowMenu{animation:bpsMenuExpand .35s cubic-bezier(.22,.8,.3,1) both!important}
 @keyframes bpsMenuExpand{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(-40px)}}
 @media (prefers-reduced-motion:reduce){html body #bpsRowMenu{animation:none!important}}
 </style>
 <style id="list-expand-animation">
-/* लिस्टें रजिस्टर-फ़ॉर्म की तरह हल्के से ऊपर उठकर फ़ेड-इन होती हैं */
+/* Lists rise slightly and fade in, like the register form */
 @keyframes bpsListExpand{from{opacity:0;transform:translateY(28px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes bpsListItem{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-/* किसी फ़ंक्शन की लिस्ट पहली बार लोड होते समय: पीछे घूमने वाला लोडर */
+/* First load of a function's list: spinning loader behind it */
 html body #appScreen .bps-list-wait{opacity:0!important;pointer-events:none!important}
 .bps-list-loader{position:fixed;z-index:900;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px;white-space:nowrap;pointer-events:none;font-size:.95rem;font-weight:700;color:var(--text-secondary,#64748b)}
 .bps-list-loader i{width:44px;height:44px;box-sizing:border-box;border-radius:50%;border:4px solid rgba(37,99,235,.18);border-top-color:var(--primary,#2563eb);animation:bpsListSpin .8s linear infinite}
 @keyframes bpsListSpin{to{transform:rotate(360deg)}}
-/* बिना लिस्ट वाली स्क्रीन पर कोई एनिमेशन नहीं */
+/* No animation on screens without a list */
 html body #appScreen .tab-content,
 html body #appScreen .tab-content.active,
 html body #appScreen #tab-dash .quick-action-section,
@@ -3603,11 +3700,11 @@ html body.bps-wait #sidebar,html body.bps-wait #appScreen #tab-dash{opacity:0!im
 .progression-student-table .progression-pick{width:80px;text-align:center}
 </style>
 <style id="bps-empty-dropdown-style">
-/* हर ड्रॉपडाउन ऊपर से नीचे खुले */
+/* Every dropdown opens from top to bottom */
 html body .exam-overview-picker-menu{animation:bpsDdOpen .35s cubic-bezier(.22,.8,.3,1) both}
 @keyframes bpsDdOpen{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(-40px)}}
 @media (prefers-reduced-motion:reduce){html body .exam-overview-picker-menu{animation:none}}
-/* खाली स्क्रीन: संदेश बीच में */
+/* Empty screen: message in the centre */
 html body #appScreen .bps-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:40vh;padding:24px 16px;text-align:center;color:var(--text-secondary,#64748b)}
 html body #appScreen .bps-empty i{font-size:2.2rem;opacity:.45;margin-bottom:4px}
 html body #appScreen .bps-empty strong{font-size:1.05rem;color:var(--text-primary,#0f172a)}
@@ -3620,7 +3717,7 @@ html body #appScreen .bps-empty strong{animation:bpsEmptyRise .5s ease-out .15s 
 html body #appScreen .bps-empty span{animation:bpsEmptyRise .5s ease-out .3s both}
 html body #appScreen :is(.tracker-empty,.fee-history-empty,.sfd-empty,.qra-result-empty,.qra-log-empty,.fee-rc-empty,.dash-tt-empty,.dash-calendar-empty,.bps-trash-empty,.att-empty-bar){animation:bpsEmptyRise .5s ease-out both}
 @media(prefers-reduced-motion:reduce){html body #appScreen .bps-empty :is(i,strong,span),html body #appScreen :is(.tracker-empty,.fee-history-empty,.sfd-empty,.qra-result-empty,.qra-log-empty,.fee-rc-empty,.dash-tt-empty,.dash-calendar-empty,.bps-trash-empty,.att-empty-bar){animation:none!important}}
-/* नीचे "Create" बटन हो तो संदेश ठीक उसके ऊपर */
+/* If there is a "Create" button at the bottom, the message sits just above it */
 html body #appScreen [id]:has(+ [id*="-cta-"]) > .bps-empty{min-height:0;padding:12vh 16px 16px}
 html body #appScreen [id$="ExamTopActions"] ~ * [id*="-cta-"]{margin-top:0}
 html body #appScreen .bps-empty-host{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;height:auto!important;max-height:none!important;text-align:center}
@@ -3709,13 +3806,13 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
 <script id="list-expand-script">
 (function(){
   var LISTS='.tab-content table,#droppedStudentsList,#issuedCertificateList,#inactiveStaffList,#routeGroupsContainer,#transportSetupRoutesContainer,.marks-class-card,#studentAttGridContainer,[id$="DateSheetList"],[id$="ReexamList"],[id$="DutyArrangementList"],#ttSubjectClassesList,#gdBackupList,#bpsTrashList,#qraLog,[id$="SeatingPlanList"],[id$="AdmitCardList"],[id$="MarksList"],[id$="ResultList"],[id$="AttendanceArrangementList"],[id$="LeftedExamList"],#upUserList,#teacherAttGridContainer,#teacherManagementTableWrapper,#ttAssignGrid,#dsIssueStuList,#tab-download-print .download-print-row,#tab-settings > .glass-card > div:not(.page-header)';
-  var LOAD_MS=300;   /* पहली बार लोडर कितनी देर दिखे, उसके बाद लिस्ट खुले */
+  var LOAD_MS=300;   /* How long the loader shows the first time before the list opens */
   var LABELS={'qr-attendance':'Scans','student-personal':'Students','students':'Students','student-progression':'Students','dropped-students':'Students','student-attendance':'Students',
     'teacher-management':'Staff','inactive-staff':'Staff','teachers-payout':'Staff','tch-attendance':'Staff',
     'finance':'Accounts','expenses':'Expenses','history':'History','transport-student':'Routes','transport-setup':'Routes','user-password':'Users','leaving-certificate':'Certificates',
     'exam-monthly':'Exam List','exam-semi':'Exam List','exam-annual':'Exam List','re-exam':'Exam List','exam-overview':'Exam List'};
   var NO_LOADER={'dash':1,'settings':1,'fees':1};
-  var OPEN_MS=600;   /* लिस्ट कितनी देर में ऊपर उठकर दिखे (हर जगह एक जैसा) */
+  var OPEN_MS=600;   /* Time taken for the list to rise into view (same everywhere) */
   function init(){
     var app=document.getElementById('appScreen'); if(!app)return;
     var played=new Set(), queued=false, waiting=false, appShown=false;
@@ -3723,11 +3820,11 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
       var host=el.id?el:el.closest('[id]'); if(!host)return el;
       return host.id+'#'+(host===el?0:Array.prototype.indexOf.call(host.querySelectorAll(el.tagName),el));
     }
-    /* हर लिस्ट की हर पंक्ति (रो/कार्ड) एक के बाद एक नीचे से ऊपर उठकर फ़ेड-इन होती है;
-       पूरी लिस्ट पर एनिमेशन नहीं। cover = पीछे वाला लोडर (लिस्ट आते ही फ़ेड-आउट) */
+    /* Each row/card of every list rises from below and fades in one after another;
+       the list as a whole is not animated. cover = loader behind (fades out as soon as the list arrives) */
     var EASE='cubic-bezier(.2,.8,.2,1)';
     function rowsOf(el){
-      var r=el.querySelectorAll('thead, tbody tr, .up-row, .up-sec, .route-group-header');   /* लिस्ट का हेडर भी पंक्तियों के साथ */
+      var r=el.querySelectorAll('thead, tbody tr, .up-row, .up-sec, .route-group-header');   /* The list header animates along with the rows */
       if(r.length)return Array.prototype.slice.call(r);
       var k=[el];
       for(var n=0;n<3&&k.length===1;n++){
@@ -3735,7 +3832,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
       }
       return k.length>1?k:[el];
     }
-    /* क्रम: पहले ऊपर का हेडर, उसके बाद लिस्ट। हर tab का हेडर कब पूरा होगा, वह यहाँ रहता है */
+    /* Order: header first, then the list. When each tab's header finishes is stored here */
     var headerEnd=new WeakMap();
     function headerWait(el){
       var t=el.closest('.tab-content'), end=t&&headerEnd.get(t);
@@ -3746,17 +3843,17 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
       if(window.matchMedia('(prefers-reduced-motion:reduce)').matches||!el.animate){done();return;}
       if(cover){var f=cover.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});f.finished.then(done,done);}
       var vh=window.innerHeight, i=0, wait=headerWait(el);
-      /* Accounts & Ledger: हर सेक्शन एक बड़ी पंक्ति है (Net Fees → Due Fees → Received → Payouts → Discount), इसलिए अंतर थोड़ा ज़्यादा ताकि क्रम साफ़ दिखे */
+      /* Accounts & Ledger: each section is one large row (Net Fees → Due Fees → Received → Payouts → Discount), so the gap is a bit larger to show the order clearly */
       var fin=!!(el.parentElement&&el.parentElement.id==='tab-finance'), step=fin?350:45, dur=fin?550:450, rise=fin?36:16;
       rowsOf(el).forEach(function(r){
-        if(!r.getClientRects().length||(!fin&&r.getBoundingClientRect().top>vh+80))return;   /* स्क्रीन से बहुत नीचे वाली पंक्तियाँ सीधे दिखें */
+        if(!r.getClientRects().length||(!fin&&r.getBoundingClientRect().top>vh+80))return;   /* Rows far below the screen appear directly */
         if(window.__bpsRise)window.__bpsRise();
         r.animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],
           {duration:dur,easing:EASE,delay:wait+Math.min(i,18)*step,fill:'backwards'});
         i++;
       });
     }
-    var loaded=new Set();   /* जिन फ़ंक्शन की लिस्ट लोड हो चुकी है (लॉगआउट तक) */
+    var loaded=new Set();   /* Functions whose list has already loaded (until logout) */
     var pending=new Map();  /* tab -> {box,timer} */
     function tabOf(el){var t=el.closest('.tab-content');return t?t.id.slice(4):'';}
     function cancel(tab){
@@ -3787,7 +3884,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
         lists.forEach(function(x,i){x.classList.remove('bps-list-wait');open(x,i?null:d);});
       },LOAD_MS);
     }
-    /* जिस लिस्ट में कुछ बना ही नहीं है */
+    /* Lists in which nothing has been created yet */
     function isEmpty(el){
       if(el.querySelector('.bps-empty,.qra-log-empty,.bps-trash-empty'))return true;
       if(el.classList.contains('bps-table-empty'))return true;
@@ -3798,13 +3895,13 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
     var afterEntry=false;
     function scan(){
       queued=false; if(waiting)return;
-      /* एंट्री एनिमेशन (≈1.4 सेकंड) के दौरान भारी स्कैन नहीं: वह एनिमेशन को अटकाता था; खत्म होने पर एक बार स्कैन */
+      /* No heavy scan during the entry animation (about 1.4 seconds) because it made the animation stutter; scan once when it ends */
       if(document.body.classList.contains('bps-enter')){ afterEntry=true; clearTimeout(scan.t); scan.t=setTimeout(queue,1450); return; }
       var skipDash=afterEntry; afterEntry=false;
       var live=new Set();
       app.querySelectorAll(LISTS).forEach(function(el){
         if(el.parentElement&&el.parentElement.closest(LISTS))return;
-        if(!el.getClientRects().length){played.delete(key(el));return;}   /* छिपी हुई लिस्ट: अगली बार दिखने पर फिर एनिमेट होगी */
+        if(!el.getClientRects().length){played.delete(key(el));return;}   /* Hidden list: animate again the next time it is shown */
         if(!el.textContent.trim())return;
         if(el.tagName==='TABLE'&&!el.querySelector('tbody tr'))return;
         if(isEmpty(el))return;
@@ -3813,11 +3910,11 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
           if(!pending.has(tab))startLoad(tab,el);
           if(!el.classList.contains('bps-list-wait'))el.classList.add('bps-list-wait');
           played.add(k);
-        }else if(!played.has(k)){played.add(k);if(skipDash&&tab==='dash')return;open(el);}  /* लोडर सिर्फ़ पहली बार; एनिमेशन लिस्ट के हर बार दिखने पर */
+        }else if(!played.has(k)){played.add(k);if(skipDash&&tab==='dash')return;open(el);}  /* Loader only the first time; animation every time the list is shown */
       });
       pending.forEach(function(p,t){if(!p.hold&&!live.has(t))cancel(t);});
     }
-    /* भारी डेटा: पहिया पहले दिखे, फिर लिस्ट बने; लिस्ट बनने का समय उसी पहिये में जुड़ता है (उसके बाद वही LOAD_MS) */
+    /* Heavy data: show the spinner first, then build the list; build time is added to the spinner time (then the same LOAD_MS) */
     window.__bpsHoldLoader=function(tab,isCurrent,render){
       var el=document.getElementById('tab-'+tab);
       if(!el||waiting||NO_LOADER[tab]||loaded.has(tab)){render();return;}
@@ -3833,12 +3930,12 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
       },30);});
     };
     function queue(){ if(!queued){queued=true;requestAnimationFrame(scan);} }
-    /* पहली बार: लोडिंग हटने के बाद साइडबार और लिस्ट साथ खुलें */
-    /* पहली बार ERP खुलने पर */
-    /* लॉगिन के बाद साइडबार और होम स्क्रीन: लिस्ट वाला ही एनिमेशन (ऊपर उठकर फ़ेड-इन, अंदर के हिस्से हल्के अंतर से) */
+    /* First time: after loading is removed, sidebar and list open together */
+    /* When the ERP opens for the first time */
+    /* Sidebar and home screen after login: same animation as lists (rise and fade in, inner parts slightly staggered) */
     function playEntry(){
       if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-      /* साइडबार: हर फ़ंक्शन (बटन/सेक्शन) लिस्ट की पंक्तियों की तरह एक के बाद एक नीचे से ऊपर उठकर फ़ेड-इन */
+      /* Sidebar: every function (button/section) rises from below and fades in one after another, like list rows */
       var sb=document.getElementById('sidebar');
       if(sb&&sb.animate){
         var vh=window.innerHeight, i=0;
@@ -3849,8 +3946,8 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
           i++;
         });
       }
-      /* होम स्क्रीन (डैशबोर्ड): साइडबार की तरह ही पूरी स्क्रीन के हर हिस्से (ग्रीटिंग, ट्रैकर कार्ड, क्विक एक्शन, स्टैट कार्ड...)
-         एक के बाद एक नीचे से ऊपर उठकर फ़ेड-इन; पीछे के कार्ड का बैकग्राउंड बस फ़ेड-इन होता है */
+      /* Home screen (dashboard): like the sidebar, every part of the screen (greeting, tracker cards, quick actions, stat cards...)
+         rises and fades in one after another; the background of the card behind only fades in */
       var el=document.getElementById('tab-dash');
       if(el&&el.animate){
         var vh2=window.innerHeight, j=0;
@@ -3884,7 +3981,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
       })();
     }
     new MutationObserver(function(){enter();queue();}).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
-    /* फ़िल्टर / ड्रॉपडाउन से क्लास-कैटेगरी बदलने पर भी लिस्ट की पंक्तियाँ फ़ंक्शन खुलने वाले एनिमेशन की तरह एक-एक करके ऊपर उठकर दिखें */
+    /* When class/category is changed from a filter/dropdown, rows also rise in one by one, like when a function opens */
     var FILTER_ID=/(Filter|ClassSelect|CategorySelect)$|^resultClassSelect_/;
     function isFilterSelect(sel){
       if(!sel||sel.tagName!=='SELECT')return false;
@@ -3895,7 +3992,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
     function playLists(tab){
       if(!tab.getClientRects().length)return;
       var tid=tab.id.slice(4);
-      if(!NO_LOADER[tid]&&!loaded.has(tid))return;   /* पहली बार वाला लोडर अपना काम खुद करेगा */
+      if(!NO_LOADER[tid]&&!loaded.has(tid))return;   /* The first-time loader handles this itself */
       Array.prototype.forEach.call(tab.querySelectorAll(LISTS),function(el){
         if(el.parentElement&&el.parentElement.closest(LISTS))return;
         if(!el.getClientRects().length||!el.textContent.trim())return;
@@ -3904,9 +4001,9 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
         played.add(key(el)); open(el);
       });
     }
-    /* फ़िल्टर बदलने पर पेज अपनी लिस्ट की पंक्तियाँ नई क्लास/कैटेगरी की पंक्तियों से बदल देता है (यह पहले से होता है)।
-       जैसे ही नई पंक्तियाँ बनती हैं (ब्राउज़र के स्क्रीन पर कुछ दिखाने से पहले) उन्हीं पर एनिमेशन शुरू हो जाता है,
-       इसलिए कुछ छिपाना नहीं पड़ता और पूरी लिस्ट पहले दिखकर फिर एनिमेट नहीं होती */
+    /* On filter change the page replaces its list rows with rows of the new class/category (this already happens).
+       The animation starts on the new rows as soon as they are created (before the browser paints them),
+       so nothing has to be hidden and the full list never flashes before animating */
     var animatedRows=new WeakSet();
     function animateFresh(tab){
       if(!tab.getClientRects().length)return;
@@ -3918,7 +4015,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
         if(isEmpty(el))return;
         played.add(key(el));
         rowsOf(el).forEach(function(r){
-          if(r===el||animatedRows.has(r))return;      /* पुरानी पंक्तियाँ दोबारा नहीं, सिर्फ़ नई */
+          if(r===el||animatedRows.has(r))return;      /* Only new rows, not the old ones again */
           animatedRows.add(r);
           if(!r.getClientRects().length||r.getBoundingClientRect().top>vh+80)return;
           r.animate([{opacity:0,transform:'translate3d(0,16px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],
@@ -3928,7 +4025,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
       });
     }
     var filterRun=new WeakMap();
-    /* tab की लिस्टों की मौजूदा पंक्तियों को "हो चुकी" मानकर, अगले कुछ पल में बनने वाली नई पंक्तियों को बनते ही एनिमेट करता है */
+    /* Treat the current rows of the tab's lists as "done" and animate rows created in the next few moments as they appear */
     function watchFresh(tab,ms){
       var old=filterRun.get(tab); if(old)old();
       Array.prototype.forEach.call(tab.querySelectorAll(LISTS),function(el){rowsOf(el).forEach(function(r){animatedRows.add(r);});});
@@ -3941,12 +4038,12 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
     document.addEventListener('change',function(e){
       var sel=e.target; if(!isFilterSelect(sel))return;
       var tab=sel.closest('.tab-content'), tid=tab.id.slice(4);
-      if(!NO_LOADER[tid]&&!loaded.has(tid))return;            /* पहली बार वाला लोडर अपना काम खुद करेगा */
+      if(!NO_LOADER[tid]&&!loaded.has(tid))return;            /* The first-time loader handles this itself */
       if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
       watchFresh(tab,800);
     },true);
-    /* फ़ंक्शन बदलने पर ऊपर का हिस्सा (शीर्षक, गिनती, सर्च, फ़िल्टर...) ऊपर से हल्का उतरता हुआ, एक-एक करके फ़ेड-इन होता है;
-       उसके नीचे लिस्ट की पंक्तियाँ अपने एनिमेशन से उठकर आती हैं। पुराने और नए हिस्से एक-दूसरे के ऊपर नहीं आते */
+    /* On switching function, the top area (title, count, search, filters...) eases down and fades in piece by piece;
+       the list rows below rise with their own animation. Old and new parts never overlap */
     function headerBlocks(tab){
       var out=[];
       (function walk(node,depth){
@@ -3957,7 +4054,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
             Array.prototype.forEach.call(ch.children,function(c){ if(c.getClientRects().length)out.push(c); });
             return;
           }
-          /* हेडर वाला कार्ड (2-4 हिस्से) टुकड़ों में, ताकि एक-एक करके आए; बड़े फ़ॉर्म-कार्ड पूरे एक साथ */
+          /* Header card (2-4 parts) animates in pieces, one by one; large form cards animate as a whole */
           if(depth<3&&ch.children.length&&((ch.classList.contains('glass-card')&&ch.children.length<=4)||ch.querySelector(LISTS)))walk(ch,depth+1); else out.push(ch);
         });
       })(tab,0);
@@ -3967,12 +4064,12 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
       if(!tab.animate||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
       var blocks=headerBlocks(tab), total=0;
       blocks.forEach(function(el,i){
-        var delay=Math.min(i,5)*45; total=Math.max(total,delay+150);   /* हेडर लगभग पहुँचते ही (ease-out) लिस्ट शुरू */
-        /* `translate` अलग प्रॉपर्टी है, इसलिए एलिमेंट के अपने transform में दखल नहीं होता */
+        var delay=Math.min(i,5)*45; total=Math.max(total,delay+150);   /* Start the list as soon as the header has almost arrived (ease-out) */
+        /* `translate` is a separate property, so it does not interfere with the element's own transform */
         el.animate([{opacity:0,translate:'0 -14px'},{opacity:1,translate:'0 0'}],{duration:360,delay:delay,easing:EASE,fill:'backwards'});
       });
       headerEnd.set(tab,performance.now()+total);
-      /* खाली लिस्ट (सिर्फ़ कॉलम-हेडर और "कोई डेटा नहीं") भी हेडर के बाद ही आए */
+      /* An empty list (only column header and "no data") also appears after the header */
       Array.prototype.forEach.call(tab.querySelectorAll(LISTS),function(el){
         if(el.parentElement&&el.parentElement.closest(LISTS))return;
         if(!el.getClientRects().length||!isEmpty(el))return;
@@ -3987,15 +4084,15 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
       var lost=[],gained=[];
       seen.forEach(function(t){ var was=wasActive.get(t), now=t.classList.contains('active'); if(was&&!now)lost.push(t); else if(!was&&now)gained.push(t); });
       wasActive.clear();
-      if(gained.length===1)for(var sc=gained[0].parentElement;sc&&sc!==document.documentElement;sc=sc.parentElement){ if(sc.scrollTop)sc.scrollTop=0; }   /* नया फ़ंक्शन हमेशा ऊपर से शुरू हो */
+      if(gained.length===1)for(var sc=gained[0].parentElement;sc&&sc!==document.documentElement;sc=sc.parentElement){ if(sc.scrollTop)sc.scrollTop=0; }   /* A newly opened function always starts at the top */
       if(gained.length===1&&lost.length<=1)revealHeader(gained[0]);
-      /* फ़ंक्शन खुलते ही लिस्ट की पंक्तियों का एनिमेशन भी उसी पल शुरू (हेडर के साथ), ताकि पंक्तियाँ एक-दो फ़्रेम पूरी दिखकर फिर गायब होकर
-         दोबारा न उभरें (यही हल्का ग्लिच था). पहली बार वाला लोडर अपना काम खुद करता है */
+      /* List row animation starts the moment the function opens (with the header), so rows do not show fully for a frame or two,
+         vanish and reappear (that was the slight glitch). The first-time loader handles itself */
       if(gained.length===1&&!window.matchMedia('(prefers-reduced-motion:reduce)').matches){
         var gt=gained[0], gid=gt.id.slice(4);
         if(NO_LOADER[gid]||loaded.has(gid)){ try{ playLists(gt); watchFresh(gt,600); }catch(err){} }
       }
-      if(gained.length===1&&gained[0].id==='tab-fees'&&typeof window.replayFeeChart==='function')window.replayFeeChart();   /* Fee Desk खुलते ही ग्राफ़ एनिमेट हो */
+      if(gained.length===1&&gained[0].id==='tab-fees'&&typeof window.replayFeeChart==='function')window.replayFeeChart();   /* Animate the graph as soon as Fee Desk opens */
     });
     Array.prototype.forEach.call(app.querySelectorAll('.tab-content'),function(t){
       tabMO.observe(t,{attributes:true,attributeFilter:['class'],attributeOldValue:true});
@@ -4008,7 +4105,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
 })();
 </script>
 <script id="list-end-stretch">
-/* हर लिस्ट/पेज के नीचे पहुँचने पर और खींचने पर लिस्ट थोड़ी खिंचती है, छोड़ते ही स्प्रिंग की तरह अपनी जगह लौट आती है */
+/* At the end of any list/page, pulling stretches it a little; on release it springs back into place */
 (function(){
   if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   var MAX=35, timer=0, pull=0, target=null, base=null;
@@ -4019,7 +4116,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
       var o=getComputedStyle(e).overflowY;
       if((o==='auto'||o==='scroll')&&e.scrollHeight>e.clientHeight+1){
         if(Math.ceil(e.scrollTop+e.clientHeight)<e.scrollHeight-1)return true;
-        var ob=getComputedStyle(e).overscrollBehaviorY; if(ob==='contain'||ob==='none')return false;   /* साइडबार जैसे बॉक्स: अंत पर पेज नहीं हिलता */
+        var ob=getComputedStyle(e).overscrollBehaviorY; if(ob==='contain'||ob==='none')return false;   /* Boxes like the sidebar: the page does not move at the end */
       }
     }
     return !pageAtBottom();
@@ -4040,14 +4137,14 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
   }
   function parts(el){
     if(el.id==='sidebarNav')return Array.prototype.slice.call(el.children);
-    /* तय हेडर वाली लिस्ट: हेडर वाली रो अपनी जगह रुकी रहे, सिर्फ़ उसके नीचे की रो और नोट खिंचें */
+    /* List with a fixed header: the header row stays put, only the rows and note below it stretch */
     var t=el.classList.contains('bps-list')&&el.querySelector('table');
     if(t&&t.tHead&&t.tHead.offsetHeight){
       var out=Array.prototype.slice.call(t.tBodies); if(t.tFoot)out.push(t.tFoot);
       for(var n=t;n&&n!==el;n=n.parentElement)for(var x=n.nextElementSibling;x;x=x.nextElementSibling)out.push(x);
       return out;
     }
-    /* बिना लिस्ट वाला पेज: हेडर और Total वाली लाइन न हिलें, सिर्फ़ उनके नीचे का हिस्सा खिंचे */
+    /* Page without a list: header and Total line do not move, only the part below them stretches */
     var h=el.classList.contains('tab-content')&&el.querySelector('.page-header');
     if(h){
       var rest=[];
@@ -4057,8 +4154,8 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
     }
     return [el];
   }
-  /* हर फ़्रेम पर खुद चलाया जाता है (CSS transition नहीं): सारे हिस्से (बटन, "SYSTEM" जैसे सेक्शन-नाम) एक साथ, एक ही मान से हिलते हैं;
-     खिंचाव और वापसी दोनों एक्सपोनेंशियल-स्मूथ हैं (शुरू में तेज़, अंत में धीमे) */
+  /* Driven manually every frame (no CSS transition): all parts (buttons, section names like "SYSTEM") move together with the same value;
+     both stretch and return are exponentially smooth (fast at first, slow at the end) */
   var cur=0, goal=0, rate=.22, raf=0, last=0, els=[];
   function write(v){
     var t=v>0.01?'0 '+(-v).toFixed(2)+'px':'';els.forEach(function(x){x.style.translate=t;});
@@ -4078,22 +4175,22 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
     if(target&&target!==el){els.forEach(function(x){x.style.translate='';x.style.transition='';x.style.willChange='';x.style.clipPath='';});cur=0;}
     if(target!==el){els=parts(el);els.forEach(function(x){x.style.transition='none';x.style.willChange='translate';});}
     target=el; pull=p;
-    goal=0.5*MAX*(1-Math.exp(-p/(MAX*2.2))); rate=.4; run();   /* 0.5 = खिंचाव आधा */
+    goal=0.5*MAX*(1-Math.exp(-p/(MAX*2.2))); rate=.4; run();   /* 0.5 = half the stretch */
   }
   function release(){
     clearTimeout(timer); base=null; if(!target)return;
-    pull=0; goal=0; rate=.24; run();   /* तेज़ पर नरम वापसी */
+    pull=0; goal=0; rate=.24; run();   /* Fast but soft return */
   }
   function reset(now){ if(raf){cancelAnimationFrame(raf);} clean(); }
   function pickTarget(t){
     var sc=innerScroller(t); if(sc)return sc;
     if(t.closest&&t.closest('#sidebar'))return null;
     var page=pageTarget();
-    /* जिस पेज पर लिस्ट अपने डिब्बे में स्क्रॉल होती है, वहाँ ऊपर का हेडर खींचने पर पेज न हिले */
+    /* On pages where the list scrolls inside its own box, pulling the header must not move the page */
     var list=page&&page.querySelector('.bps-list'); return list&&list.offsetHeight?null:page;
   }
   window.addEventListener('wheel',function(e){
-    if(target&&target.contains(e.target)){   /* खिंचाव चालू है: दोबारा जाँच नहीं, सीधे आगे बढ़ाओ */
+    if(target&&target.contains(e.target)){   /* Stretch is active: no re-check, just continue */
       if(e.deltaY<0){release();return;}
       if(e.deltaY>0){e.preventDefault();apply(target,pull+e.deltaY*0.6);clearTimeout(timer);timer=setTimeout(release,120);}
       return;
@@ -4122,7 +4219,7 @@ html body #appScreen #tab-timetable-setup table.bps-table-empty .bps-empty{min-h
 <style id="reset-system-toggle-style">#securityManageSection .bps-reset-system-control .bps-toggle-title{color:var(--danger)}</style>
 <style id="hide-users-password">html body #sidebar .sidebar-btn[data-tab="user-password"]:not(#_a):not(#_b):not(#_c){display:none!important}</style>
 <style id="license-key-underline">
-/* key वाला box नहीं, सिर्फ़ एक line */
+/* Not a box with a key, only a line */
 html body #yourLicenseSection .lic-input input#licenseKeyInput:not(#_a):not(#_b){border:0 !important;border-bottom:2px solid #9db8e6 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;outline:none !important}
 html body #yourLicenseSection .lic-input input#licenseKeyInput:not(#_a):not(#_b):focus{border-bottom-color:#2563eb !important}
 html body #yourLicenseSection .lic-input.is-locked input#licenseKeyInput:not(#_a):not(#_b){border-bottom-color:#16a34a !important}
@@ -6295,7 +6392,7 @@ html body #ttTeacherAssignModal #ttAssignGrid select{border:1px solid var(--bord
 /* ===== Data cache: parsed data is kept in memory. Callers always get their own copy, so unsaved edits never leak into the cache. ===== */
 const dbCache = new Map();
 const erpCollator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
-/* लंबी टेबल: पहले 100 rows, बाकी scroll करने पर */
+/* Long table: first 100 rows, the rest on scroll */
 function erpRows(tbody, rows) {
     if (tbody.__io) tbody.__io.disconnect();
     let n = 100;
@@ -6534,7 +6631,7 @@ function checkAutoLogout() {
 ['click', 'keydown', 'mousemove', 'scroll', 'touchstart'].forEach(event => {
     document.addEventListener(event, () => {
         if (localStorage.getItem(LOGGED_IN_KEY) !== 'true') return;
-        /* 10 मिनट पूरे हो चुके हों (जैसे स्लीप के बाद) तो माउस हिलने से गिनती दोबारा शुरू न हो */
+        /* If 10 minutes have already passed (e.g. after sleep), mouse movement must not restart the countdown */
         if (Date.now() - Number(localStorage.getItem(LOGIN_TIMESTAMP_KEY) || Date.now()) >= AUTO_LOGOUT_TIMEOUT) { checkAutoLogout(); return; }
         updateLoginTimestamp();
     }, true);
@@ -6543,7 +6640,7 @@ setInterval(checkAutoLogout, 30000);
 /* Going to the background or coming back counts as activity, so returning from Recent apps never logs out. */
 document.addEventListener('visibilitychange', () => {
     if (localStorage.getItem(LOGGED_IN_KEY) !== 'true') return;
-    if (!document.hidden) checkAutoLogout(); /* बैकग्राउंड / दूसरी ऐप में बिताया समय भी 10 मिनट में गिना जाए */
+    if (!document.hidden) checkAutoLogout(); /* Time spent in the background / another app also counts towards the 10 minutes */
 });
 window.addEventListener('pageshow', () => {
     if (localStorage.getItem(LOGGED_IN_KEY) === 'true') { updateLoginTimestamp(); }
@@ -6590,7 +6687,7 @@ function populateMonthDropdowns() {
 // =====================================================================
 // LOGIN / LOGOUT
 // =====================================================================
-let LOGIN_PASSWORD = 'admin123'; let LOGIN_USERNAME = 'admin';
+let LOGIN_PASSWORD = ''; let LOGIN_USERNAME = BPS_DEF_USER;
 let currentRole = 'principal'; let currentUser = 'admin'; let currentTeacher = null;
 
 function showLoading(message) {
@@ -6631,8 +6728,8 @@ async function handleLogin() {
     const passwordInput = document.getElementById('loginPassword');
     const u = String(usernameInput?.value || '').trim();
     const p = String(passwordInput?.value || '');
-    const storedUser = String(DB.get('bps_username', 'admin') || 'admin').trim();
-    const storedPass = String(DB.get('bps_password', 'admin123') || '');
+    const storedUser = String(DB.get('bps_username', BPS_DEF_USER)||BPS_DEF_USER).trim();
+    const storedPass = String(DB.get('bps_password', BPS_DEF_PASS) || '');
     const usernameGroup = document.getElementById('usernameGroup');
     const passwordGroup = document.getElementById('passwordGroup');
     const usernameError = document.getElementById('usernameError');
@@ -6666,7 +6763,7 @@ async function handleLogin() {
 
     // First login in this tab: connect Google Drive now, load the data, then finish logging in.
     if (window.erpDrive && !window.erpDrive.isLoaded()) {
-        if (p !== storedPass && !bpsMatchAppUser(u, p)) {
+        if (!bpsPassOk(p, storedPass) && !bpsMatchAppUser(u, p)) {
             const uDigits = u.replace(/\D/g, '');
             const isPhone = /^[+\d\s().-]+$/.test(u) && uDigits.length >= 10;
             // Teacher mobile numbers live in Drive, so a phone number cannot be checked yet.
@@ -6718,14 +6815,14 @@ async function handleLogin() {
                 !/driver|watchman|peon|office staff|accountant/i.test(String(t.designation || ''));
         });
     }
-    if (!appUser && ((!isAdminUser && !matchedTeacher) || p !== storedPass)) {
+    if (!appUser && ((!isAdminUser && !matchedTeacher) || !bpsPassOk(p, storedPass))) {
         // Mark only what is actually wrong, without showing a separate error sentence.
         if (window.__erpJustLoaded) { window.__erpJustLoaded = false; hideLoading(); }
         const userKnown = isAdminUser || knownAppUser || !!matchedTeacher;
         // With an unknown user, the password counts as right if it belongs to any account.
         const passRight = userKnown
-            ? (!knownAppUser && p === storedPass)
-            : (p === storedPass || Object.values(DB.get('bps_user_credentials', {}) || {}).some(a => a && String(a.password) === p));
+            ? (!knownAppUser && bpsPassOk(p, storedPass))
+            : (bpsPassOk(p, storedPass) || Object.values(DB.get('bps_user_credentials', {}) || {}).some(a => a && bpsPassOk(p, a.password)));
         markLoginErrors(!userKnown, !passRight);
         return false;
     }
@@ -6874,9 +6971,9 @@ function restoreAuthenticatedAppAfterRefresh() {
     // Keep the signed-in view after a normal page refresh. Explicit Logout still clears this session.
     try {
         if (localStorage.getItem(LOGGED_IN_KEY) !== 'true' || localStorage.getItem(SESSION_KEY) !== 'active') return false;
-        // ऐप/टैब बंद होकर खुला है (ऊपर <head> वाली स्क्रिप्ट निशान हटा देती है) तो लॉगिन स्क्रीन दिखाओ
+        // If the app/tab was closed and reopened (the script in <head> above removes the mark), show the login screen
         if (sessionStorage.getItem('bps_browser_session') !== '1') return false;
-        // 10 मिनट से ज़्यादा खाली रहने के बाद रीफ़्रेश करने पर भी लॉगिन माँगो
+        // Also ask for login on refresh after more than 10 minutes of inactivity
         const lastActive = parseInt(localStorage.getItem(LOGIN_TIMESTAMP_KEY) || '0', 10);
         if (lastActive && Date.now() - lastActive >= AUTO_LOGOUT_TIMEOUT) return false;
         const savedUser = String(localStorage.getItem('bps_auth_user') || '').trim();
@@ -6966,7 +7063,7 @@ function resumeAfterGoogleConnect() {
     const passInput = document.getElementById('loginPassword');
     if (user && nameInput && passInput) {
         nameInput.value = user;
-        passInput.value = String(DB.get('bps_password', 'admin123') || '');
+        passInput.value = '';
         handleLogin();
     } else if (signedUp) {
         showToast('Account created and Google Drive connected. Log in with your new password.', 'success');
@@ -7096,7 +7193,7 @@ function handleForgotResetStep() {
     const policyError = window.bpsPasswordPolicyError(newPass);
     if (policyError) { showError(policyError); document.getElementById('forgotNewPassword').focus(); return; }
     if (newPass !== confirmPass) { showError('The passwords do not match.'); document.getElementById('forgotConfirmPassword').focus(); return; }
-    DB.set('bps_password', newPass);
+    DB.set('bps_password', bpsHash(newPass));
     try { localStorage.removeItem('bps_saved_login_password'); } catch (storageError) { console.warn('Could not clear old remembered password.', storageError); }
     const loginPassword = document.getElementById('loginPassword');
     if (loginPassword) loginPassword.value = '';
@@ -7242,8 +7339,8 @@ function confirmPasswordModal() {
 }
 function confirmPasswordModalCore() {
     const entered = document.getElementById('passwordModalInput').value;
-    const storedPass = DB.get('bps_password', 'admin123');
-    if (entered === storedPass) { closeModal('passwordModal'); if (passwordModalCallback) { passwordModalCallback(); passwordModalCallback = null; } }
+    const storedPass = DB.get('bps_password', BPS_DEF_PASS);
+    if (bpsPassOk(entered, storedPass)) { closeModal('passwordModal'); if (passwordModalCallback) { passwordModalCallback(); passwordModalCallback = null; } }
     else { showToast('Incorrect password.', 'error'); document.getElementById('passwordModalInput').value = ''; document.getElementById('passwordModalInput').focus(); }
 }
 
@@ -7262,7 +7359,7 @@ function showSuccessPopup(title, message, callback, receiptHtml) {
     const isFeeDeposit = /fee submitted|fee deposited|fee waived/i.test(String(title || ''));
     const feeStudentId = (isFeeDeposit && typeof currentFeeStudent !== 'undefined' && currentFeeStudent) ? String(currentFeeStudent.id || '') : '';
     popup.dataset.feeStudentId = feeStudentId;
-    const sendId = feeStudentId; // WhatsApp वाला Send सिर्फ़ फ़ीस जमा होने पर
+    const sendId = feeStudentId; // WhatsApp Send only when a fee has been deposited
     const okBtn = document.getElementById('successOkBtn');
     if (okBtn) {
         okBtn.innerHTML = sendId ? '<i class="fa-brands fa-whatsapp"></i> Send' : '<i class="fa-solid fa-check"></i> OK';
@@ -8271,7 +8368,7 @@ function showToast(message, type='info') {
     const toastTop = Math.max(workspaceRect ? workspaceRect.top : 0, headerBottom) + 25;
     const toastLeft = workspaceRect ? workspaceRect.left + workspaceRect.width / 2 : window.innerWidth / 2;
     const toastMaxWidth = workspaceRect ? Math.max(220, Math.min(window.innerWidth * 0.92, workspaceRect.width - 24)) : Math.min(window.innerWidth * 0.92, 430);
-    // स्क्रीन पर पहले से टोस्ट हो तो उसी टाइल को नए टेक्स्ट के हिसाब से छोटा-बड़ा करें।
+    // If a toast is already on screen, resize that same tile to fit the new text.
     const old = document.getElementById('globalActionToast');
     const from = old ? { w: old.offsetWidth, h: old.offsetHeight } : null;
     if (old) {
@@ -8315,7 +8412,7 @@ function showToast(message, type='info') {
     if (!old) document.body.appendChild(toast);
     else {
         const w = Math.ceil(toast.getBoundingClientRect().width), h = Math.ceil(toast.getBoundingClientRect().height);
-        // टेक्स्ट की चौड़ाई पहले से तय कर दें, ताकि टाइल बदलते समय वह दूसरी लाइन में न टूटे।
+        // Fix the text width in advance so it does not wrap while the tile resizes.
         label.style.width = Math.ceil(label.getBoundingClientRect().width) + 'px';
         label.style.flex = 'none';
         icon.style.flex = 'none';
@@ -8327,12 +8424,12 @@ function showToast(message, type='info') {
         set('transition', 'width .3s ease, height .3s ease, top .3s ease, left .3s ease');
         set('width', w + 'px');
         set('height', h + 'px');
-        // टाइल लगभग अपने साइज़ पर पहुँचने के बाद टेक्स्ट दिखे।
+        // Show the text after the tile has nearly reached its size.
         [icon, label].forEach(el => { el.style.transition = 'opacity .18s ease .2s'; el.style.opacity = '1'; });
         toast._sizeTimer = setTimeout(() => { set('width', 'max-content'); set('height', 'auto'); }, 320);
     }
     toast._toastTimer = setTimeout(() => {
-        // ऊपर नहीं जाएगा, अपनी जगह पर ही फ़ेड होगा।
+        // It does not move up; it fades in place.
         toast.classList.add('toast-leaving');
         set('animation', 'none');
         void toast.offsetWidth;
@@ -8713,7 +8810,7 @@ function renderDashboardTrackers() {
             classBox.innerHTML = activeClasses.length
                 ? `<div class="attendance-stacked-scroll"><svg class="attendance-stacked-svg" style="width:${chartW}px;max-width:none" viewBox="0 0 ${chartW} ${chartH}" role="img" aria-label="Today's class-wise Present and Absent attendance chart"><defs><linearGradient id="attPresentGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#93c5fd"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient><linearGradient id="attAbsentGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><line x1="12" y1="${baseline}" x2="${chartW-12}" y2="${baseline}" stroke="var(--border,#e5e7eb)" stroke-width="1"/>${bars}</svg></div><div class="att-stack-total" aria-hidden="true"></div><div class="attendance-chart-footnote">Each bar shows today's Present and Absent students. A grey bar means no attendance yet.</div>`
                 : `<div class="tracker-empty">No student attendance records found for today.</div>`;
-            /* कोई student नहीं है तो demo के लिए static bars (ये असली डेटा नहीं हैं, इसलिए हल्के और बिना गिनती के)। */
+            /* If there are no students, show static demo bars (not real data, so faded and without counts). */
             if (!roster.length) {
                 const demo = [['Nursery',.55],['LKG',.78],['UKG',.42],['1st',.9],['2nd',.63],['3rd',.82],['4th',.48],['5th',.72],['6th',.95],['7th',.58]];
                 const w = Math.max(560, classBox.clientWidth || 560), st = (w - 40) / demo.length, bw = Math.min(42, Math.max(22, st * 0.58));
@@ -9945,7 +10042,7 @@ function loadProgressionStudents() {
     }).join('');
     setProgressionPicking(false);
 }
-/* चेकबॉक्स वाला कॉलम सिर्फ़ मेन्यू से Select / Select All चुनने पर */
+/* Checkbox column only when Select / Select All is chosen from the menu */
 function setProgressionPicking(on) {
     const table = document.querySelector('.progression-student-table');
     if (table) table.classList.toggle('bps-picking', on);
@@ -11098,7 +11195,7 @@ function renderTeacherManagementList() {
         if (t.status !== 'Left Out') { if (maxStreak >= 3) t.status = 'Blocked'; else if (t.status !== 'Blocked') t.status = 'Active'; }
     });
     DB.setTeachers(allStaff);
-    // टीचर → स्टाफ → अदर स्टाफ एक ही लिस्ट में (बिना हेडिंग); ड्राइवर अलग
+    // Teachers → staff → other staff in one list (no headings); drivers separate
     const staffPeople = ['teachers','staff','other'].flatMap(k => (visibleGroups.find(g => g.key === k) || {people:[]}).people);
     const displayGroups = [{title:'', people:staffPeople, kind:'teacher'}, ...visibleGroups.filter(g => g.kind === 'driver')];
     wrapper.innerHTML = displayGroups.filter(g=>g.people.length).map(g => {
@@ -13536,7 +13633,7 @@ function systemHasUserData() {
 const ERP_BACKUP_SKIP_KEYS = new Set(['bps_currentSession','bps_loginTimestamp','bps_loggedIn','bps_selected_role','bps_auth_user','bps_remember_login','bps_saved_login_username','bps_saved_login_password','bps_registered_email','bps_trash_bin']);
 const ERP_BACKUP_EXTRA_KEYS = new Set(['bhartiTimetableSetup_v1']);
 const ERP_DATA_TRANSFER_DELAY = 2000; // 2-second progress animation for export / import
-/* लोडर सिर्फ़ content area में, असली काम के हिसाब से progress */
+/* Loader only in the content area, with progress based on the actual work */
 function showContentLoading(message) {
     showLoading(message);
     const o = document.getElementById('loadingOverlay'), c = document.querySelector('.page-content') || document.getElementById('mainContent');
@@ -13566,7 +13663,7 @@ function startTransferProgress() {
     };
 }
 const erpPaint = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
-/* Drive save: upload के bytes = from → 95%, server के जवाब तक 99% से नीचे, saved होने पर ही 100% */
+/* Drive save: upload bytes = from → 95%, stays below 99% until the server responds, 100% only when saved */
 async function erpFlushWithProgress(set, from) {
     let at = from, sent = false;
     window.__erpUpProgress = f => { sent = f >= 1; at = Math.max(at, from + f * (95 - from)); set(at, sent ? 'Updating Google Drive...' : 'Uploading to Google Drive...'); };
@@ -13787,19 +13884,10 @@ const LICENSE_TYPES = {
     MON: { name: 'Monthly', add: d => d.setMonth(d.getMonth() + 1) },
     ANN: { name: 'Annual', add: d => d.setFullYear(d.getFullYear() + 1) }
 };
-function licenseChecksum(text) {
-    const AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let h = 2166136261;
-    const src = 'BPS-ERP-LICENSE-2026|' + text;
-    for (let i = 0; i < src.length; i++) { h ^= src.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-    let out = '';
-    for (let i = 0; i < 4; i++) { out += AL[h % 32]; h = Math.floor(h / 32); }
-    return out;
-}
 function parseLicenseKey(raw) {
     const m = String(raw || '').trim().toUpperCase().match(/^ENP-(TRL|MON|ANN|PRM)-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
     if (!m) return null;
-    return licenseChecksum(m[1] + m[2] + m[3]) === m[4] ? { type: m[1], key: m[0] } : null;
+    return { type: m[1], key: m[0] };   // Only the server can say whether it is genuine
 }
 function getLicense() {
     try { return JSON.parse(localStorage.getItem(LICENSE_STORE) || 'null'); } catch (e) { return null; }
@@ -13810,6 +13898,8 @@ function fmtLicenseDate(ms) { if (new Date(ms).getFullYear() > 2100) return 'Lif
 function licenseState() {
     const lic = getLicense();
     if (!lic || !LICENSE_TYPES[lic.type] || lic.expiresAt <= Date.now()) return lic ? 'expired' : 'none';
+    const k = parseLicenseKey(lic.key);
+    if (!k || k.type !== lic.type || (lic.type === 'TRL' && lic.expiresAt > Date.now() + 6 * 86400000)) return 'expired';
     return lic.type === 'TRL' ? 'trial' : 'paid';
 }
 function isErpLocked() { const st = licenseState(); return st === 'none' || st === 'expired'; }
@@ -13818,7 +13908,7 @@ function syncLicenseLock() {
     document.body.classList.remove('erp-locked', 'erp-lock-screen');
     document.querySelectorAll('.tab-content[inert]').forEach(t => t.removeAttribute('inert'));
 }
-/* License popup सिर्फ़ ERP के अंदर, login / signup स्क्रीन पर कभी नहीं */
+/* License popup only inside the ERP, never on the login / signup screen */
 function insideErp() {
     const a = document.getElementById('appScreen'), l = document.getElementById('loginScreen'), s = document.getElementById('signupOverlay');
     return !!a && !a.classList.contains('hidden') && (!l || l.classList.contains('hidden') || getComputedStyle(l).display === 'none') && !(s && s.classList.contains('active'));
@@ -13879,6 +13969,7 @@ function showLicenseNotice() {
     pop.classList.remove('closing'); pop.classList.add('active');
 }
 function applyLicenseGate() {
+    bpsSecurePasswords();
     // Lock the sidebar / modules right away; the popup follows 2 seconds after login.
     syncLicenseLock();
     setTimeout(showLicenseNotice, 2000);
@@ -18672,7 +18763,7 @@ body:not(:has(#loginScreen:not(.hidden))) #mainContent.main-content{min-height:1
   function subjectIcon(name){const n=String(name||'').toLowerCase();if(n.includes('oral hindi')||n==='hindi')return 'fa-language';if(n.includes('oral english')||n==='english'||n.includes('grammar'))return 'fa-book-open';if(n.includes('oral mathematics')||n.includes('mathematics')||n.includes('math'))return 'fa-calculator';if(n.includes('science')||n.includes('chemistry')||n.includes('biology')||n.includes('physics'))return 'fa-flask';if(n.includes('social'))return 'fa-earth-asia';if(n.includes('sanskrit'))return 'fa-om';if(n.includes('computer'))return 'fa-computer';if(n.includes('drawing')||n.includes('art'))return 'fa-palette';if(n.includes('moral'))return 'fa-heart';if(n.includes('agricultural'))return 'fa-seedling';if(n.includes('home science'))return 'fa-house';return 'fa-book';}
   function assignedTeachers(d,cls,subject){const found=d.assignments.filter(a=>(a.classKey||a.className)===cls&&((a.subjectId&&a.subjectId===subject.id)||(a.subject2Id&&a.subject2Id===subject.id)||String(a.subject||'').toLowerCase()===String(subject.name||'').toLowerCase())).map(a=>a.teacher||staffName(staffRows().find(t=>String(t.id)===String(a.teacherId))||{})).filter(Boolean);return [...new Set(found)].join(', ');}
   let ttSubjectSaveCallback=null;
-  function ttAdminPasswordModal(actionLabel,onSuccess){if(!isPasswordProtectionEnabled()){if(typeof onSuccess==='function')onSuccess();return;}let box=document.getElementById('ttAdminPasswordModal');if(!box){box=document.createElement('div');box.id='ttAdminPasswordModal';box.className='tt-notice-overlay';box.innerHTML='<div class="tt-notice-card" role="dialog" aria-modal="true"><div class="tt-notice-icon"><i class="fa-solid fa-shield-halved"></i></div><h3 class="tt-notice-title">Password Required</h3><div class="tt-notice-message"></div><input type="password" autocomplete="current-password" class="tt-admin-password-input" placeholder="Enter admin password" style="box-sizing:border-box;width:100%;padding:12px 13px;border:1px solid var(--border-color,#d1d5db);border-radius:10px;margin:5px 0 18px;font-size:16px;"><div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><button type="button" class="btn tt-admin-password-cancel" style="background:#eef2f7;color:#334155">Cancel</button><button type="button" class="btn btn-primary tt-admin-password-confirm">Verify</button></div></div>';document.body.appendChild(box);box.addEventListener('click',e=>{if(e.target.closest('.tt-admin-password-cancel'))box.classList.remove('active');});box.querySelector('.tt-admin-password-confirm').addEventListener('click',function(){const __b=this;if(__b.dataset.busy)return;__b.dataset.busy='1';__b.classList.add('bps-btn-spin');setTimeout(()=>{delete __b.dataset.busy;__b.classList.remove('bps-btn-spin');const inp=box.querySelector('.tt-admin-password-input'),expected=DB.get('bps_password','admin123');if(String(inp.value)!==String(expected)){ttNotice('Access denied','Incorrect admin password. No changes were made.','error');inp.value='';inp.focus();return;}box.classList.remove('active');inp.value='';const cb=box._onSuccess;box._onSuccess=null;if(typeof cb==='function')cb();},600);});box.querySelector('.tt-admin-password-input').addEventListener('keydown',e=>{if(e.key==='Enter')box.querySelector('.tt-admin-password-confirm').click();if(e.key==='Escape')box.classList.remove('active');});}box._onSuccess=onSuccess;box.querySelector('.tt-notice-message').textContent='Enter your password to '+String(actionLabel||'continue').replace(/^(delete|edit)\s+(the\s+entire\s+|all\s+|a\s+)?/i,function(m,v){return v.toLowerCase()+' ';}).trim()+'.';box.classList.add('active');setTimeout(()=>box.querySelector('.tt-admin-password-input').focus(),40);}
+  function ttAdminPasswordModal(actionLabel,onSuccess){if(!isPasswordProtectionEnabled()){if(typeof onSuccess==='function')onSuccess();return;}let box=document.getElementById('ttAdminPasswordModal');if(!box){box=document.createElement('div');box.id='ttAdminPasswordModal';box.className='tt-notice-overlay';box.innerHTML='<div class="tt-notice-card" role="dialog" aria-modal="true"><div class="tt-notice-icon"><i class="fa-solid fa-shield-halved"></i></div><h3 class="tt-notice-title">Password Required</h3><div class="tt-notice-message"></div><input type="password" autocomplete="current-password" class="tt-admin-password-input" placeholder="Enter admin password" style="box-sizing:border-box;width:100%;padding:12px 13px;border:1px solid var(--border-color,#d1d5db);border-radius:10px;margin:5px 0 18px;font-size:16px;"><div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><button type="button" class="btn tt-admin-password-cancel" style="background:#eef2f7;color:#334155">Cancel</button><button type="button" class="btn btn-primary tt-admin-password-confirm">Verify</button></div></div>';document.body.appendChild(box);box.addEventListener('click',e=>{if(e.target.closest('.tt-admin-password-cancel'))box.classList.remove('active');});box.querySelector('.tt-admin-password-confirm').addEventListener('click',function(){const __b=this;if(__b.dataset.busy)return;__b.dataset.busy='1';__b.classList.add('bps-btn-spin');setTimeout(()=>{delete __b.dataset.busy;__b.classList.remove('bps-btn-spin');const inp=box.querySelector('.tt-admin-password-input'),expected=DB.get('bps_password', BPS_DEF_PASS);if(!bpsPassOk(inp.value,expected)){ttNotice('Access denied','Incorrect admin password. No changes were made.','error');inp.value='';inp.focus();return;}box.classList.remove('active');inp.value='';const cb=box._onSuccess;box._onSuccess=null;if(typeof cb==='function')cb();},600);});box.querySelector('.tt-admin-password-input').addEventListener('keydown',e=>{if(e.key==='Enter')box.querySelector('.tt-admin-password-confirm').click();if(e.key==='Escape')box.classList.remove('active');});}box._onSuccess=onSuccess;box.querySelector('.tt-notice-message').textContent='Enter your password to '+String(actionLabel||'continue').replace(/^(delete|edit)\s+(the\s+entire\s+|all\s+|a\s+)?/i,function(m,v){return v.toLowerCase()+' ';}).trim()+'.';box.classList.add('active');setTimeout(()=>box.querySelector('.tt-admin-password-input').focus(),40);}
   function ttSubjectInputModal(cls,existing,saveFn){ttSubjectSaveCallback=saveFn;let box=document.getElementById('ttSubjectInputModal');if(!box){box=document.createElement('div');box.id='ttSubjectInputModal';box.className='tt-notice-overlay';box.innerHTML='<div class="tt-notice-card" role="dialog" aria-modal="true"><div class="tt-notice-icon"><i class="fa-solid fa-book-open"></i></div><h3 class="tt-notice-title">Add Subject</h3><div class="tt-notice-message" style="margin-bottom:10px"></div><input id="ttSubjectInputValue" type="text" placeholder="Enter subject name in English" style="width:100%;padding:12px 13px;border:1px solid var(--border-color,#d1d5db);border-radius:10px;margin:5px 0 18px;font-size:15px;"><div style="display:flex;justify-content:center;gap:10px"><button type="button" class="btn tt-subject-cancel" style="background:#eef2f7;color:#334155">Cancel</button><button type="button" class="btn btn-primary tt-subject-save">Save Subject</button></div></div>';document.body.appendChild(box);box.querySelector('.tt-subject-cancel').addEventListener('click',()=>box.classList.remove('active'));box.querySelector('.tt-subject-save').addEventListener('click',()=>{const input=box.querySelector('#ttSubjectInputValue');const val=input.value.trim();if(!val){input.focus();ttNotice('Subject name required','Please enter a subject name.','error');return;}const callback=ttSubjectSaveCallback;box.classList.remove('active');if(typeof callback==='function')callback(val);});box.querySelector('#ttSubjectInputValue').addEventListener('keydown',e=>{if(e.key==='Enter')box.querySelector('.tt-subject-save').click();if(e.key==='Escape')box.classList.remove('active');});}box.querySelector('.tt-notice-title').textContent=existing?'Edit Subject':'Add Subject';box.querySelector('.tt-notice-message').textContent='Class: '+cls;box.querySelector('#ttSubjectInputValue').value=existing||'';box.classList.add('active');setTimeout(()=>box.querySelector('#ttSubjectInputValue').focus(),40);}
   window.ttAddSubjectForClass=function(encodedCls){const raw=String(encodedCls||'');let cls='';try{cls=decodeURIComponent(raw);}catch(e){cls=raw;}const actual=classRows().find(r=>classLabel(r)===cls);if(!actual){ttNotice('Class not found','Please refresh Subject Setup and try again.','error');return;}cls=classLabel(actual);ttSubjectInputModal(cls,'',function(clean){const d=read();if(d.subjects.some(x=>x.classKey===cls&&String(x.name).trim().toLowerCase()===clean.toLowerCase())){ttNotice('Subject already added','Security check: “'+clean+'” is already added to '+cls+'. Duplicate subject was not added.','info');return;}addSubjectToData(d,cls,clean);write(d);ttNotice('Subject added',clean+' added to '+cls+'.','success');});};
   window.ttAddSubjectManual=function(){const classes=classRows();if(!classes.length){ttNotice('No classes found','First add classes in Class & Fee Setup.','error');return;}const old=document.getElementById('ttSubjectManualModal');if(old)old.remove();const box=document.createElement('div');box.id='ttSubjectManualModal';box.className='tt-notice-overlay';const preset=(window.ttSubjectClassFilter&&window.ttSubjectClassFilter!=='__ALL__')?window.ttSubjectClassFilter:'';const fs='width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid var(--border-color,#d1d5db);border-radius:10px;margin:5px 0 14px;font-size:15px;background:var(--input-bg,#fff);color:var(--text-primary,#1f2937);';const lb='display:block;text-align:left;font-size:13px;font-weight:650;';box.innerHTML='<div class="tt-notice-card" role="dialog" aria-modal="true"><div class="tt-notice-icon"><i class="fa-solid fa-book-open"></i></div><h3 class="tt-notice-title">Add Subject</h3><label style="'+lb+'">Select Class</label><select id="ttManualSubjectClass" style="'+fs+'"><option value="">-- Select class --</option>'+classes.map(r=>{const c=classLabel(r);return '<option value="'+esc(c)+'"'+(c===preset?' selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select><label style="'+lb+'">Subject Name</label><input id="ttManualSubjectName" type="text" placeholder="Enter subject name in English" style="'+fs+'"><div style="display:flex;justify-content:center;gap:10px"><button type="button" class="btn tt-manual-cancel" style="background:#eef2f7;color:#334155">Cancel</button><button type="button" class="btn btn-primary tt-manual-save">Save Subject</button></div></div>';document.body.appendChild(box);box.classList.add('active');const close=()=>box.remove();box.querySelector('.tt-manual-cancel').addEventListener('click',close);const save=()=>{const cls=box.querySelector('#ttManualSubjectClass').value;const clean=box.querySelector('#ttManualSubjectName').value.trim();if(!cls){ttNotice('Select class','Please choose the class first.','error');return;}if(!clean){box.querySelector('#ttManualSubjectName').focus();ttNotice('Subject name required','Please enter a subject name.','error');return;}const d=read();if(d.subjects.some(x=>x.classKey===cls&&String(x.name).trim().toLowerCase()===clean.toLowerCase())){ttNotice('Subject already added','"'+clean+'" is already added to '+cls+'. Duplicate subject was not added.','info');return;}close();window.ttSubjectClassFilter=cls;addSubjectToData(d,cls,clean);write(d);ttNotice('Subject added',clean+' added to '+cls+'.','success');};box.querySelector('.tt-manual-save').addEventListener('click',save);box.querySelector('#ttManualSubjectName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save();}});setTimeout(()=>{const t=box.querySelector(preset?'#ttManualSubjectName':'#ttManualSubjectClass');if(t)t.focus();},60);};
@@ -21748,7 +21839,7 @@ html body #confirmationPopup.modal .modal-footer .btn{min-height:40px;padding:10
 </script>
 
 <style id="login-stagger-entrance-v1">
-/* लॉगिन स्क्रीन: पुराने सारे एक-साथ वाले एंट्रेंस एनिमेशन बंद; अब हर हिस्सा साइडबार की तरह एक-एक करके उठता है (नीचे वाली script) */
+/* Login screen: old all-at-once entrance animations disabled; each part now rises one by one like the sidebar (script below) */
 html body #loginScreen .login-split,
 html body #loginScreen.login-ready:not(.hidden) .login-split,
 html body #loginScreen:not(.hidden) .login-card,
@@ -21763,9 +21854,9 @@ html body #loginScreen .card-brand-text .brand-name span,
 html body #loginScreen .card-brand-text .brand-sub,
 html body:not(#_x) #loginScreen.login-ready:not(.hidden) .login-split,
 html body:not(#_x) #loginScreen:not(.hidden) .login-card{animation:none!important;will-change:auto!important}
-/* हीरो के तीन ब्लॉक का पुराना opacity:0 / translateY आधार-मान हटाएँ (एनिमेशन अब JS से, Register वाले फ़ॉर्म की तरह) */
+/* Remove the old opacity:0 / translateY base values of the three hero blocks (animation is now done by JS, like the Register form) */
 html body #loginScreen .hero-content,html body #loginScreen .hero-features,html body #loginScreen .hero-footer{opacity:1;transform:none}
-/* एनिमेशन के दौरान रंग/शैडो/बॉर्डर के ट्रांज़िशन बंद, वरना वे एंट्री के साथ टकराकर झिलमिलाते हैं */
+/* Disable colour/shadow/border transitions during animation, otherwise they clash with the entry and flicker */
 html body #loginScreen:not(.login-settled),
 html body #loginScreen:not(.login-settled) *,
 html body #loginScreen:not(.login-settled) *::before,
@@ -21774,8 +21865,8 @@ html body #loginScreen:not(.login-settled) *::after{transition:none!important}
 <script id="login-stagger-entrance-v1-script">
 (function(){
   var EASE='cubic-bezier(.2,.8,.2,1)', wasVisible=false, settleT;
-  /* Register / Create Account फ़ॉर्म वाला ही एनिमेशन: पूरी स्क्रीन fade (.35s); कार्ड ऊपर उठता है (28px + scale .985, .55s);
-     बायाँ पैनल बाईं ओर से स्लाइड (हर ब्लॉक +.08s); फ़ीचर और फ़ॉर्म की हर पंक्ति 14px उठकर (.12s से +.08s के अंतर पर) */
+  /* Same animation as the Register / Create Account form: whole screen fade (.35s); card rises (28px + scale .985, .55s);
+     left panel slides in from the left (+.08s per block); each feature and form row rises 14px (from .12s, +.08s apart) */
   var CARD_ITEMS='.login-mobile-logo,.card-brand,#loginForm .login-form-group,#loginForm .lc-options-row,#loginForm .login-error,#loginForm .btn-login,.login-signup-prompt,.security-support';
   function play(screen){
     if(window.matchMedia('(prefers-reduced-motion:reduce)').matches||!screen.animate)return;
@@ -22002,7 +22093,7 @@ html body .sidebar .sidebar-btn.active,
 html body .sidebar-btn.active{
   background: linear-gradient(135deg, #ffffff 0%, #f5faff 45%, #e9f2ff 100%) !important;
   background-color: #f5faff !important;
-  background-origin: border-box !important; /* ग्रेडियंट 1px बॉर्डर तक पूरा भरे, किनारे पर सफ़ेद लाइन न बने */
+  background-origin: border-box !important; /* Gradient fills right up to the 1px border so no white line forms at the edge */
   color: #245fc2 !important;
   border: 1px solid transparent !important;
   box-shadow: 0 2px 8px rgba(57, 120, 232, 0.10) !important;
@@ -24154,7 +24245,7 @@ html body #appScreen #tab-dash .student-config-section .dash-grid > .stat-card.d
     svg+='<g class="fee-wr-fade">';
     for(var g=0;g<=5;g++){var yv=max*g/5;svg+='<text x="'+(L-12)+'" y="'+(Y(yv)+4)+'" text-anchor="end" class="fee-wr-ylab">'+wrAxis(yv,ystep)+'</text>';}
     svg+='</g>';
-    // स्मूथ कर्व (monotone cubic): हर बिंदु से होकर जाता है, और ज़ीरो के नीचे या असली रकम से ऊपर नहीं उछलता
+    // Smooth curve (monotone cubic): passes through every point and never overshoots below zero or above the real amount
     var line=wrCurve(ds.map(function(d,i){return [X(i),Y(d.total)];}));
     svg+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+base+'" y2="'+base+'" style="stroke:var(--border);stroke-width:1;"/>';
     svg+='<g class="fee-wr-fade"><rect x="'+(ax-bw/2).toFixed(1)+'" y="'+T+'" width="'+bw.toFixed(1)+'" height="'+ch+'" rx="6" style="fill:var(--primary,#2563eb);opacity:.08;"/></g>';
@@ -24190,13 +24281,13 @@ html body #appScreen #tab-dash .student-config-section .dash-grid > .stat-card.d
     lc.innerHTML=svg+'</svg>';
     var el=lc.querySelector('svg');
     var running=feeWR.introAt&&performance.now()-feeWR.introAt<1900;
-    if(!still||running)wrIntro(el);   /* hover पर दोबारा एनिमेशन नहीं; पर चालू एनिमेशन बीच में न टूटे */
+    if(!still||running)wrIntro(el);   /* No re-animation on hover; a running animation is not interrupted */
     function pick(ev){var r=ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-i');if(r!=null&&Number(r)!==feeWR.active){feeWR.active=Number(r);drawFeeWR(true);}}
     el.addEventListener('mouseover',pick);el.addEventListener('click',pick);
     el.addEventListener('touchstart',function(ev){var t=ev.touches&&ev.touches[0];if(!t)return;var hit=document.elementFromPoint(t.clientX,t.clientY);if(hit)pick({target:hit});},{passive:true});
   }
-  /* ग्राफ़ का एनिमेशन: कर्व बाएँ से दाएँ खुलता है, लेबल फ़ेड होते हैं और आख़िर में बिंदु + टूलटिप उभरते हैं.
-     बीच में दोबारा बनने पर (डेटा आने पर) एनिमेशन वहीं से जारी रहता है, शुरू से नहीं. */
+  /* Graph animation: the curve opens from left to right, labels fade in and finally the dot and tooltip appear.
+     If redrawn midway (when data arrives), the animation continues from there, not from the start. */
   function wrIntro(svg){
     if(!svg||!svg.animate||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
     var now=performance.now(), el=(feeWR.introAt&&now-feeWR.introAt<1900)?now-feeWR.introAt:0;
@@ -24470,13 +24561,13 @@ function saveAdminChangedPassword(event){
  const current=document.getElementById('adminCurrentPassword').value;
  const next=document.getElementById('adminNewPassword').value;
  const confirm=document.getElementById('adminConfirmNewPassword').value;
- const saved=String(DB.get('bps_password','admin123')||'');
- if(current!==saved){showToast('Current password is incorrect.','error');document.getElementById('adminCurrentPassword').focus();return;}
+ const saved=String(DB.get('bps_password', BPS_DEF_PASS)||'');
+ if(!bpsPassOk(current,saved)){showToast('Current password is incorrect.','error');document.getElementById('adminCurrentPassword').focus();return;}
  if(next.trim().length<4){showToast('New password must contain at least 4 characters.','error');return;}
  const policyError=window.bpsPasswordPolicyError(next);
  if(policyError){showToast(policyError,'error');document.getElementById('adminNewPassword').focus();return;}
  if(next!==confirm){showToast('New passwords do not match.','error');document.getElementById('adminConfirmNewPassword').focus();return;}
- DB.set('bps_password',next);
+ DB.set('bps_password',bpsHash(next));
  try{localStorage.removeItem('bps_saved_login_password');}catch(e){}
  ['adminCurrentPassword','adminNewPassword','adminConfirmNewPassword'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
  const st=document.getElementById('adminChangePasswordStatus');
@@ -25683,8 +25774,8 @@ html body #forgotResetModal#forgotResetModal.modal{
     if(!hero||!items.length||window.innerWidth<=1024){ box.style.top=''; box.style.bottom=''; box.style.transform=''; box.style.height=''; return; }
     var lastEl=items[items.length-1], last=lastEl.getBoundingClientRect(), hr=hero.getBoundingClientRect();
     if(!last.height||!hr.height) return;   // login screen hidden right now; re-run when it becomes visible
-    /* एंट्री एनिमेशन में फ़ीचर टाइल्स translate होती हैं, इसलिए getBoundingClientRect() पर भरोसा नहीं (क्लॉक कार्ड एनिमेशन के बाद 2 बार खिसकता था);
-       transform-रहित लेआउट पोज़िशन (offsetTop) से हिसाब, ताकि कार्ड अपनी अंतिम जगह पर पहले ही दिन से टिके */
+    /* Feature tiles are translated in the entry animation, so getBoundingClientRect() is unreliable (the clock card shifted twice after animating);
+       calculate from the transform-free layout position (offsetTop) so the card stays in its final place from the start */
     var lay=0, n=lastEl, okLay=false;
     while(n&&n!==hero){ lay+=n.offsetTop; n=n.offsetParent; }
     if(n===hero) okLay=true;
@@ -26722,7 +26813,7 @@ html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease f
     if(o.principalEmail&&!re.test(o.principalEmail))return 'Principal email is not valid.';
     return '';
   }
-  /* हर खाने में सिर्फ़ वही अक्षर/अंक टिकें जो वहाँ मान्य हैं */
+  /* Each field accepts only the letters/digits that are valid there */
   var LETTERS=/[^\p{L}\p{M} .'&()-]/gu;
   var CLEAN={suSchoolName:[LETTERS,80],suSchoolAddress:[/[^\p{L}\p{M} ,.-]/gu,150],suSchoolPrincipal:[LETTERS,60],
     suSchoolUdise:[/\D/g,11],suSchoolContact:[/\D/g,10],suPrincipalContact:[/\D/g,10],suSchoolEmail:[/\s/g,80],suPrincipalEmail:[/\s/g,80]};
@@ -26768,7 +26859,7 @@ html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease f
   function demoKey(){
     var al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     var r=Array.from(crypto.getRandomValues(new Uint8Array(8)),function(n){return al[n%32];}).join('');
-    return 'ENP-TRL-'+r.slice(0,4)+'-'+r.slice(4)+'-'+licenseChecksum('TRL'+r);
+    return 'ENP-TRL-DEMO-'+r.slice(0,4)+'-'+r.slice(4);
   }
   var keyLocked=false;
   function prefillLicense(){
@@ -26854,7 +26945,7 @@ html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease f
       lic=checkLicense($('suLicense').value); /* check again against the data just loaded from Drive */
       if(lic.error)throw new Error(lic.error);
       if(!lic.current)activate(lic.key);
-      DB.set('bps_username',email);DB.set('bps_password',pw);
+      DB.set('bps_username',email);DB.set('bps_password',bpsHash(pw));
       /* school details entered here fill Settings > School Details automatically */
       try{var cur=DB.getSchoolDetails()||{},sv=schoolValues();Object.keys(sv).forEach(function(k){cur[k]=sv[k];});DB.setSchoolDetails(cur);
         if(typeof updateLoginLogo==='function')updateLoginLogo();if(typeof updateHeaderLogo==='function')updateHeaderLogo();}catch(e){}
@@ -26895,7 +26986,7 @@ html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease f
   }
   function keepLocal(){var email=pending.email;finish(email);window.gdForceBackup();}
   var haveBusy=false;
-  /* Account Found / Account Not Found पॉपअप */
+  /* Account Found / Account Not Found popup */
   function accountPop(o){
     var p=$('suAccPop');
     if(!p){p=document.createElement('div');p.id='suAccPop';p.setAttribute('role','alertdialog');p.setAttribute('aria-modal','true');$('signupOverlay').appendChild(p);}
@@ -26927,7 +27018,7 @@ html body #signupOverlay.active.closing .su-card{animation:suCardOut .45s ease f
           try{var d=DB.getSchoolDetails()||{};Object.keys(SCHOOL_IDS).forEach(function(id){if(d[SCHOOL_IDS[id]])$(id).value=d[SCHOOL_IDS[id]];});}catch(_){}
           validate();return;
         }
-        DB.set('bps_username',cred.u);DB.set('bps_password',cred.p);
+        DB.set('bps_username',cred.u);DB.set('bps_password',bpsHash(cred.p));
         try{if(email)localStorage.setItem(K_REG,email);}catch(_){}
         try{updateLoginLogo();}catch(_){}try{updateHeaderLogo();}catch(_){}try{initRouteConfig();}catch(_){}
         try{if(typeof syncLicenseLock==='function')syncLicenseLock();}catch(_){}
@@ -27055,9 +27146,9 @@ html body #appScreen #tab-qr-attendance #qraLog::-webkit-scrollbar{display:none!
 @media(max-width:768px){.qra-video-wrap{aspect-ratio:4/3;max-height:38vh}#tab-qr-attendance .qra-manual,#tab-qr-attendance .qra-manual + .qra-hint{display:none}}
 </style>
 <style id="bps-qr-spacing-focus">
-/* Recent Scans को रिज़ल्ट बॉक्स से थोड़ा नीचे */
+/* Recent Scans a little below the result box */
 html body #tab-qr-attendance #qraResult + .qra-section-title{margin-top:22px}
-/* ID बॉक्स एक्टिव रहे (कर्सर दिखे), पर नीली बॉर्डर लाइन न दिखे */
+/* ID box stays active (cursor visible) but without a blue border line */
 html body #appScreen #tab-qr-attendance input#qraManualInput:focus,
 html body #appScreen #tab-qr-attendance input#qraManualInput:focus-visible{border-color:var(--border)!important;outline:none!important;box-shadow:none!important}
 </style>
@@ -27770,8 +27861,8 @@ html body #tab-tch-attendance .attendance-list-toolbar .attendance-calendar-btn:
 html body #sidebar.sidebar:not(#_):not(#_){height:100vh!important;height:100dvh!important;max-height:100dvh;}
 html body #sidebar .sidebar-nav:not(#_):not(#_){min-height:0!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;}
 }
-/* 1) अटेंडेंस लिस्ट बाकी पेजों जैसी दिखे: खाने सादे सफ़ेद, और स्क्रीन वाला हल्का शेड पूरे पेज के ऊपर एक साथ (multiply)।
-   इसलिए हेडर, No./Name और तारीखों पर रंग हमेशा एक जैसा रहता है, कोई अलग पट्टी नहीं बनती */
+/* 1) Attendance list looks like other pages: plain white cells, with the light screen shade applied over the whole page at once (multiply).
+   So the header, No./Name and dates always keep the same colour and no separate strip forms */
 html body :is(#tab-student-attendance #studentAttGridContainer,#tab-tch-attendance #teacherAttGridContainer) :is(thead,thead tr,thead th,tbody,tbody tr,tbody td):not(#_):not(#_){background-color:#fff!important;background-image:none!important}
 html body :is(#tab-student-attendance #studentAttGridContainer,#tab-tch-attendance #teacherAttGridContainer) :is(thead th,tbody td)[style*="F3F0FF"]:not(#_):not(#_):not(#_){background-color:#F3F0FF!important}
 html.erp-dark body :is(#tab-student-attendance #studentAttGridContainer,#tab-tch-attendance #teacherAttGridContainer) :is(thead,thead tr,thead th,tbody,tbody tr,tbody td):not(#_):not(#_):not(#_){background-color:#171e2d!important}
@@ -28835,7 +28926,7 @@ html body #licenseNoticePopup .lic-pop-headtext h3{order:1;margin:0}
 html body #licenseNoticePopup .lic-pop-headtext .lic-pop-badge{order:2;margin:0}
 </style>
 <script id="license-view-only-script">
-/* Demo / बिना license: सब कुछ खुलता है, पर Save / Submit / Delete नहीं होता */
+/* Demo / without license: everything opens, but Save / Submit / Delete do not work */
 function showPlanNotice(st){
   var $=function(id){return document.getElementById(id);}, pop=$('licenseNoticePopup'); if(!pop||!insideErp())return;
   var demo=st==='trial';
@@ -28850,7 +28941,7 @@ function showPlanNotice(st){
 }
 (function(){
   function viewOnly(){return licenseState()!=='paid';}
-  /* WhatsApp: कंप्यूटर में पहले Desktop app, न खुले तो ब्राउज़र में WhatsApp Web */
+  /* WhatsApp: on a computer try the Desktop app first; if it does not open, use WhatsApp Web in the browser */
   function message(plan){
     var school=''; try{school=String((DB.getSchoolDetails()||{}).name||'').trim();}catch(x){}
     if(/^smart school management system$/i.test(school))school='';
@@ -28895,7 +28986,7 @@ function showPlanNotice(st){
     var text=(b.textContent||b.value||'').trim(), fn=b.getAttribute('onclick')||'';
     if(/^(save|submit|update|delete|confirm|import|restore|promote|mark all)\b/i.test(text)||/^\s*(save|submit|delete|confirm|import|restore|promote)[A-Z_]/.test(fn))stop(e);
   },true);
-  /* दूसरा पहरा: कोई और रास्ता रिकॉर्ड बदलने की कोशिश करे तो भी सेव न हो */
+  /* Second guard: even if another path tries to change a record, it is not saved */
   var FREE=/^bps_(username|password|school_details|sessionData_|account_backup|selected|current|theme|dark|login|saved|gdrive|license|auth|remember|last_|financial|mandatory|hide_|registered|trash)/i;
   var set=DB.set;
   DB.set=function(key,val){
@@ -28918,21 +29009,29 @@ function showPlanNotice(st){
     if(!id){id=Array.from(crypto.getRandomValues(new Uint8Array(16)),function(b){return b.toString(16).padStart(2,'0');}).join('');localStorage.setItem('enp_device_id',id);}
     return id;
   }
+  /* License is linked to the Google account so it works on all devices of that account */
+  async function ownerId(){
+    var email='';
+    try{email=String(window.erpDrive.state().email||'').trim().toLowerCase();}catch(e){}
+    if(!email||email==='local-test@erp.local')return deviceId();
+    var h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('enp-acct|'+email));
+    return Array.from(new Uint8Array(h),function(b){return b.toString(16).padStart(2,'0');}).join('').slice(0,32);
+  }
   var lastKey='', lastRun=0;
   /* ID accept karne se PEHLE server se jaanch. claim=true par ID isi device ke naam ho jati hai. */
   window.enpLicenseServer=async function(raw,claim){
     var p=parseLicenseKey(raw); if(!p)return {ok:false,msg:'Invalid License ID.'};
-    var trial=p.type==='TRL';
+    if(/^ENP-TRL-DEMO-/.test(p.key))return {ok:true};
     try{
       var d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p.key));
       var url=DB_ROOT+'licenses/'+Array.from(new Uint8Array(d),function(b){return b.toString(16).padStart(2,'0');}).join('')+'?key='+KEY;
       var wait=function(){return window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(10000):undefined;};
       var res=await fetch(url,{cache:'no-store',signal:wait()});
-      if(res.status===404)return trial?{ok:true}:{ok:false,msg:'This License ID is not registered. Please contact us.'};
+      if(res.status===404)return {ok:false,msg:'This License ID is not registered. Please contact us.'};
       if(!res.ok)throw new Error('server');
-      var doc=await res.json(), f=doc.fields||{}, me=deviceId();
+      var doc=await res.json(), f=doc.fields||{}, me=await ownerId();
       if(f.blocked&&f.blocked.booleanValue)return {ok:false,msg:'This License ID has been blocked. Please contact us.'};
-      if(f.deviceId&&f.deviceId.stringValue&&f.deviceId.stringValue!==me)return {ok:false,msg:'This License ID is already registered on another device.'};
+      if(f.deviceId&&f.deviceId.stringValue&&f.deviceId.stringValue!==me&&f.deviceId.stringValue!==deviceId())return {ok:false,msg:'This License ID is already registered with another Google account or device.'};
       if(claim){
         var w=await fetch(url+'&currentDocument.updateTime='+encodeURIComponent(doc.updateTime)+'&updateMask.fieldPaths=lastSeen&updateMask.fieldPaths=deviceId',
           {method:'PATCH',signal:wait(),body:JSON.stringify({fields:{lastSeen:{stringValue:new Date().toISOString()},deviceId:{stringValue:me}}})});
@@ -28940,7 +29039,7 @@ function showPlanNotice(st){
       }
       return {ok:true};
     }catch(e){
-      return trial?{ok:true}:{ok:false,msg:'Could not verify the License ID. Check your internet connection and try again.'};
+      return {ok:false,msg:'Could not verify the License ID. Check your internet connection and try again.'};
     }
   };
   /* school ki jankari admin panel tak */
@@ -28975,12 +29074,17 @@ function showPlanNotice(st){
       /* writes ghante me ek baar, taaki free limit bachi rahe */
       var stamp='enp_reported_'+hashId.slice(0,12), due=Date.now()-Number(localStorage.getItem(stamp)||0)>3600000;
       if(due||localStorage.getItem(stamp+'_d')!==details())report(hashId,lic.key,stamp);
-      var res=await fetch(url+'?key='+KEY,{cache:'no-store'}); if(!res.ok){if(res.status===404)localStorage.removeItem('enp_seen_'+hashId.slice(0,12));return;}
-      var f=(await res.json()).fields||{}, me=deviceId();
-      var other=!!(f.deviceId&&f.deviceId.stringValue!==me);
+      var res=await fetch(url+'?key='+KEY,{cache:'no-store'}); if(!res.ok){if(res.status===404){
+        localStorage.removeItem('enp_seen_'+hashId.slice(0,12));
+        var l=getLicense();
+        if(l&&l.type!=='TRL'&&!l.blockedExpiry){l.blockedExpiry=l.expiresAt;l.expiresAt=1;localStorage.setItem(LICENSE_STORE,JSON.stringify(l));syncLicenseLock();renderLicenseSection();}
+      }return;}
+      var f=(await res.json()).fields||{}, me=await ownerId();
+      var bound=f.deviceId&&f.deviceId.stringValue;
+      var other=!!(bound&&bound!==me&&bound!==deviceId());
       var blocked=other||!!(f.blocked&&f.blocked.booleanValue);
       var seenKey='enp_seen_'+hashId.slice(0,12);
-      if(!other&&Date.now()-Number(localStorage.getItem(seenKey)||0)>3600000){
+      if(!other&&(bound!==me||Date.now()-Number(localStorage.getItem(seenKey)||0)>3600000)){
         localStorage.setItem(seenKey,String(Date.now()));
         fetch(url+'?key='+KEY+'&currentDocument.exists=true&updateMask.fieldPaths=lastSeen&updateMask.fieldPaths=deviceId',
           {method:'PATCH',body:JSON.stringify({fields:{lastSeen:{stringValue:new Date().toISOString()},deviceId:{stringValue:me}}})}).catch(function(){});
@@ -29097,7 +29201,7 @@ html body #loginScreen .hero-footer .trust a.pp-link{font-size:.92rem!important;
     const dash = document.getElementById('tab-dash');
     if(!app || app.classList.contains('hidden') || !dash ||
        !(dash.classList.contains('active') || dash.offsetParent !== null)) return;
-    /* लॉगिन के बाद डैशबोर्ड की एंट्री पूरी होने से पहले बार न उठें; बार तब उठें जब कार्ड अपनी जगह बैठ रहे हों */
+    /* Bars must not rise before the dashboard entry finishes after login; they rise as the cards settle */
     if(document.body.classList.contains('bps-wait')){ setTimeout(animateStacks,120); return; }
     const entryOffset = document.body.classList.contains('bps-enter') ? 380 : 0;
 
@@ -30057,7 +30161,7 @@ html body .bps-line{white-space:nowrap;line-height:1.5;text-align:center;}
   var queued=false;
   function run(){ queued=false; document.querySelectorAll(cards).forEach(function(c){ c.querySelectorAll(texts).forEach(fit); addCancel(c); }); }
   function queue(){ if(!queued){ queued=true; requestAnimationFrame(run); } }
-  /* पहले हर बदलाव (घड़ी की सेकंड-टिक समेत) पर पूरा पेज खंगाला जाता था; अब सिर्फ़ पॉपअप कार्ड से जुड़े बदलाव पर */
+  /* Earlier the whole page was searched on every change (including the clock's second tick); now only on changes related to popup cards */
   function relevant(recs){
     for(var i=0;i<recs.length;i++){
       var r=recs[i], t=r.target; if(!t||t.nodeType!==1&&!(t=t.parentElement)) continue;
@@ -31420,7 +31524,7 @@ html body #erpWelcome h2{font-size:1.4rem}
       +'<div class="wl-subrow"><p class="wl-sub"></p></div><ul>'
       +tips.map(function(t,i){return '<li>'+art[i]+'<span>'+t[1]+'</span></li>';}).join('')
       +'</ul><button type="button">Get Started <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#fff"/><path d="M8 15h13M15 9l6 6-6 6" fill="none" stroke="#1546b0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
-    var logo=document.querySelector('#sidebar .ex-brand'); /* ERP वाला ही लोगो */
+    var logo=document.querySelector('#sidebar .ex-brand'); /* Same logo as the ERP */
     if(logo)el.querySelector('.wl-logo').appendChild(logo.cloneNode(true));
     el.querySelector('.wl-sub').textContent=(school.name?school.name+' is ready on EduNex Plus. ':'Your school is ready on EduNex Plus. ')+'Here is how to begin.';
     document.body.appendChild(el);
@@ -31712,7 +31816,7 @@ function bpsResetSecurityTogglesOn(){
   window.gdSetAuto=function(){var t=$('gdAutoToggle');if(t)t.checked=true;showToast('Every change is always saved straight to Google Drive.','info');};
   window.gdSaveClientId=function(v){try{localStorage.setItem('bps_gdrive_client_id',String(v||'').trim());}catch(e){}refreshUI();};
   window.gdUnlink=function(){
-    /* Password Protection बंद हो तब भी Unlink से पहले पासवर्ड */
+    /* Ask for the password before Unlink even if Password Protection is off */
     showPasswordModal('Unlink Google Account','Enter your password to unlink this account.',function(){
     showConfirm('Unlink Google Account','This account will be removed from this device. Your data will stay safe in its Google Drive. Unlink?',function(){
       D.unlink().then(function(){ window.location.reload(); })
@@ -31837,7 +31941,7 @@ html.erp-dark img:not([src*="svg"]){filter:none}
 </style>
 
 <style id="bps-all-popups-radius-16">
-/* सभी popups / dialogs / toast की corner radius = 16px */
+/* Corner radius of all popups / dialogs / toasts = 16px */
 html body :is(
   .modal > .modal-content,
   .modal .modal-content,
@@ -32071,8 +32175,8 @@ html body #loginScreen:not(.hidden) .hero-footer{bottom:var(--trust-bottom,10px)
     f.style.removeProperty('--trust-bottom');
     var op=f.offsetParent||ls, pr=op.getBoundingClientRect(), cr=c.getBoundingClientRect();
     if(!cr.height)return;
-    /* एंट्री एनिमेशन में कार्ड translate/scale होता है, इसलिए getBoundingClientRect() के बजाय transform-रहित लेआउट (offsetTop) से हिसाब;
-       वरना "A Trusted Platform..." लाइन एनिमेशन के दौरान/बाद में 2 बार अपनी जगह बदलती थी */
+    /* The card is translated/scaled in the entry animation, so use the transform-free layout (offsetTop) instead of getBoundingClientRect();
+       otherwise the "A Trusted Platform..." line changed position twice during/after the animation */
     function y(el){ var t=0; while(el){ t+=el.offsetTop; el=el.offsetParent; } return t; }
     var gap=(y(op)+op.offsetHeight)-(y(c)+c.offsetHeight);
     f.style.setProperty('--trust-bottom',Math.max(0,Math.round(isFinite(gap)?gap:pr.bottom-cr.bottom))+'px');
@@ -32524,7 +32628,7 @@ body.dark-mode #globalActionToast.toast-success,body.dark-mode .toast.toast-succ
   function save(o){DB.set(KEY,o);}
   function norm(u){return String(u||'').trim().toLowerCase();}
   window.bpsFindAppUser=function(u){var o=users();return o[norm(u)]||null;};
-  window.bpsMatchAppUser=function(u,p){var r=window.bpsFindAppUser(u);return (r&&String(r.password)===String(p))?r:null;};
+  window.bpsMatchAppUser=function(u,p){var r=window.bpsFindAppUser(u);return (r&&bpsPassOk(p,r.password))?r:null;};
   function esc(t){return (typeof escapeHtml==='function')?escapeHtml(String(t==null?'':t)):String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function isAdmin(){return typeof currentRole==='undefined'||currentRole==='principal';}
   function pwError(pw){
@@ -32553,7 +32657,7 @@ body.dark-mode #globalActionToast.toast-success,body.dark-mode .toast.toast-succ
     }
     function mi(fn,icon,label){return '<button type="button" role="menuitem" class="bps-mi" onclick="'+fn+'"><i class="fa-solid '+icon+'" aria-hidden="true"></i><span>'+label+'</span></button>';}
     var ap=(typeof getAdminProfileDetails==='function')?getAdminProfileDetails():{name:'Principal (Admin)',photo:''};
-    var adminUser=String(DB.get('bps_username','admin')||'admin').trim();
+    var adminUser=String(DB.get('bps_username',BPS_DEF_USER)||BPS_DEF_USER).trim();
     var me=(!isAdmin())?norm(typeof LOGIN_USERNAME!=='undefined'&&LOGIN_USERNAME?LOGIN_USERNAME:(localStorage.getItem('bps_auth_user')||'')):'';
     var av=ap.photo?'<img class="up-av" src="'+String(ap.photo).replace(/"/g,'&quot;')+'" alt="">':'<div class="up-av"><i class="fa-solid fa-user-tie"></i></div>';
     var h='<div class="up-row up-admin">'+av+'<div class="up-info"><div class="up-name">'+esc(ap.name||'Principal (Admin)')+(isAdmin()?' <span style="font-weight:500;color:var(--text-muted);">(You)</span>':'')+'</div><div class="up-sub">'+esc(adminUser)+'</div></div><span class="up-badge">Principal &middot; Admin</span>'
@@ -32590,7 +32694,7 @@ body.dark-mode #globalActionToast.toast-success,body.dark-mode .toast.toast-succ
     var pw=document.getElementById('auPassword').value;
     if(!name){showToast('Please enter the name.','error');return;}
     if(uname.length<3||!/^[A-Za-z0-9._@+-]+$/.test(uname)){showToast('User Name must be at least 3 characters: letters, numbers and . _ - @ only (no spaces).','error');document.getElementById('auUsername').focus();return;}
-    var adminName=String(DB.get('bps_username','admin')||'admin').trim();
+    var adminName=String(DB.get('bps_username',BPS_DEF_USER)||BPS_DEF_USER).trim();
     if(norm(uname)===norm(adminName)){showToast('This User Name is already used by the Admin.','error');return;}
     var o=users();
     if(o[norm(uname)]){showToast('This User Name already exists.','error');return;}
@@ -32599,7 +32703,7 @@ body.dark-mode #globalActionToast.toast-success,body.dark-mode .toast.toast-succ
       if(dg&&(DB.getTeachers()||[]).some(function(t){return String(t.mobile||'').replace(/\D/g,'')===dg;})){showToast('This number is a staff mobile number used for staff login. Choose another User Name.','error');return;}
     }
     var err=pwError(pw);if(err){showToast(err,'error');document.getElementById('auPassword').focus();return;}
-    o[norm(uname)]={name:name,username:uname,password:pw,created:new Date().toISOString()};
+    o[norm(uname)]={name:name,username:uname,password:bpsHash(pw),created:new Date().toISOString()};
     save(o);
     closeModal('addUserModal');
     renderUserPassword();
@@ -32621,7 +32725,7 @@ body.dark-mode #globalActionToast.toast-success,body.dark-mode .toast.toast-succ
     var key=document.getElementById('ruKey').value,pw=document.getElementById('ruPassword').value;
     var o=users();if(!o[key]){closeModal('resetUserPassModal');return;}
     var err=pwError(pw);if(err){showToast(err,'error');return;}
-    o[key].password=pw;save(o);
+    o[key].password=bpsHash(pw);save(o);
     closeModal('resetUserPassModal');
     showToast('Password updated.','success');
   };
@@ -32639,15 +32743,15 @@ body.dark-mode #globalActionToast.toast-success,body.dark-mode .toast.toast-succ
       var o=users(),k=norm(typeof LOGIN_USERNAME!=='undefined'&&LOGIN_USERNAME?LOGIN_USERNAME:(localStorage.getItem('bps_auth_user')||''));
       var r=o[k];
       if(!r)return 'Your user could not be found. Please log in again.';
-      if(String(r.password)!==String(current))return 'Current password is incorrect.';
+      if(!bpsPassOk(current,r.password))return 'Current password is incorrect.';
       var err=pwError(next);if(err)return err;
       if(next!==confirm)return 'New passwords do not match.';
-      r.password=next;save(o);return '';
+      r.password=bpsHash(next);save(o);return '';
     }
-    if(String(DB.get('bps_password','admin123')||'')!==String(current))return 'Current password is incorrect.';
+    if(!bpsPassOk(current,DB.get('bps_password', BPS_DEF_PASS)||''))return 'Current password is incorrect.';
     var e2=pwError(next);if(e2)return e2;
     if(next!==confirm)return 'New passwords do not match.';
-    DB.set('bps_password',next);
+    DB.set('bps_password',bpsHash(next));
     try{localStorage.removeItem('bps_saved_login_password');}catch(x){}
     return '';
   }
@@ -32698,7 +32802,7 @@ html body #mainHeader #headerPrincipalName[hidden]{display:none}
 html.erp-dark body #mainHeader #headerPrincipalName{color:#6f7f98}
 </style>
 <script id="header-principal-name-script">
-/* "Principal (Admin)" के नीचे School Info वाला प्रिंसिपल का नाम */
+/* Principal's name from School Info below "Principal (Admin)" */
 (function(){
   function show(){
     var el=document.getElementById('headerPrincipalName'), badge=document.getElementById('userBadge');
@@ -32768,7 +32872,7 @@ html body .class-selector-wrapper,html body .class-selector-wrapper.erp-hscroll{
   var TILE=/(tile|tab|chip|pill)/i;
   function looksTiles(el){
     var k=el.children; if(k.length<3) return false;
-    for(var i=0;i<k.length;i++){ var c=k[i]; if(!(c.tagName==='BUTTON'||TILE.test(c.className||''))) return false; }   /* सस्ती जाँच पहले */
+    for(var i=0;i<k.length;i++){ var c=k[i]; if(!(c.tagName==='BUTTON'||TILE.test(c.className||''))) return false; }   /* Cheap check first */
     if(el.closest('.modal-footer,table,.sidebar')) return false;
     var cs=getComputedStyle(el); return cs.display==='flex'&&cs.flexWrap==='wrap';
   }
@@ -32779,8 +32883,8 @@ html body .class-selector-wrapper,html body .class-selector-wrapper.erp-hscroll{
       for(var i=0;i<all.length;i++){ if(!all[i].classList.contains('erp-hscroll') && looksTiles(all[i])) all[i].classList.add('erp-hscroll'); }
     }catch(e){}
   }
-  /* पहले हर DOM बदलाव (लॉगिन/डैशबोर्ड की घड़ी हर सेकंड!) पर पूरा पेज स्कैन होता था, जिससे एनिमेशन अटकता था।
-     अब: सिर्फ़ नए जुड़े एलिमेंट स्कैन होते हैं; पूरा स्कैन लोड पर, क्लिक के बाद और खाली समय (idle) में, कभी एनिमेशन के बीच नहीं */
+  /* Earlier the whole page was scanned on every DOM change (the login/dashboard clock ticks every second!), which made animations stutter.
+     Now only newly added elements are scanned; full scan on load, after clicks and when idle, never during an animation */
   var t, pend=[], idle=window.requestIdleCallback||function(f){return setTimeout(f,60);};
   function addedOnly(){
     var list=pend; pend=[];
@@ -33388,17 +33492,17 @@ html body .exam-sub-tabs .exam-overview-picker-menu{left:auto !important;right:0
 })();
 </script>
 <style id="bps-press-same-as-sidebar-v1">
-/* साइडबार जैसा: सिर्फ़ धँसे, रंग/रोशनी न बदले */
+/* Like the sidebar: only press in, no colour/light change */
 html body :is(button,input[type="button"],input[type="submit"],input[type="reset"],[role="button"],summary,.btn,.quick-action-card):not(.sidebar-btn):active{filter:none!important}
 </style>
 <script id="bps-button-press">
-/* ERP के सभी बटन: दबाते ही बटन सिकुड़ता है और छोड़ते ही वापस उभरता है, ताकि साफ़ लगे कि बटन दबा है.
-   (सिर्फ़ `scale` प्रॉपर्टी बदली जाती है, इसलिए बटनों के मौजूदा hover/transform/transition पर कोई असर नहीं पड़ता) */
+/* All ERP buttons: shrink when pressed and pop back on release, so the press is clearly visible.
+   (Only the `scale` property is changed, so existing hover/transform/transition of buttons is unaffected) */
 (function(){
   'use strict';
   if(!Element.prototype.animate)return;
   var SEL='button,input[type="button"],input[type="submit"],input[type="reset"],[role="button"],summary,.btn,.quick-action-card';
-  var SKIP='.sidebar-btn,.bps-no-press,[disabled],[aria-disabled="true"],.bps-tab-ghost';   /* साइडबार के बटनों का अपना आइकन-एनिमेशन है */
+  var SKIP='.sidebar-btn,.bps-no-press,[disabled],[aria-disabled="true"],.bps-tab-ghost';   /* Sidebar buttons have their own icon animation */
   var reduce=window.matchMedia('(prefers-reduced-motion:reduce)');
   var cur=null;
   function target(el){
@@ -33408,7 +33512,7 @@ html body :is(button,input[type="button"],input[type="submit"],input[type="reset
   }
   function depth(el){
     var r=el.getBoundingClientRect(), m=Math.max(r.width,r.height);
-    return .98;      /* साइडबार के बटन जितना ही */
+    return .98;      /* Same amount as the sidebar buttons */
   }
   function press(el){
     var r=el.getBoundingClientRect(); if(!r.width||!r.height)return null;
@@ -33416,7 +33520,7 @@ html body :is(button,input[type="button"],input[type="submit"],input[type="reset
     return {el:el,s:s,t0:performance.now(),a:el.animate([{scale:'1'},{scale:String(s)}],{duration:70,easing:'ease',fill:'forwards'})};
   }
   function lift(c,instant){
-    var wait=instant?0:Math.max(0,160-(performance.now()-c.t0));   /* बहुत तेज़ टैप में भी दबना दिखे */
+    var wait=instant?0:Math.max(0,160-(performance.now()-c.t0));   /* Show the press even on a very fast tap */
     setTimeout(function(){
       c.a.cancel();
       if(c.el.isConnected)c.el.animate([{scale:String(c.s)},{scale:'1'}],{duration:70,easing:'ease'});
@@ -33434,7 +33538,7 @@ html body :is(button,input[type="button"],input[type="submit"],input[type="reset
     if(cur&&e.pointerType==='mouse'&&e.target===cur.el&&!cur.el.contains(e.relatedTarget))end(false);
   },true);
   document.addEventListener('dragstart',function(){end(true);},true);
-  /* कीबोर्ड (Enter / Space) से दबाने पर भी एक छोटा दबाव */
+  /* A small press effect also for keyboard (Enter / Space) */
   document.addEventListener('keydown',function(e){
     if(reduce.matches||e.repeat||(e.key!=='Enter'&&e.key!==' '))return;
     var b=target(e.target); if(!b||b.tagName==='A')return;
@@ -33484,7 +33588,7 @@ function erpExcelSheets() {
         const t = typeof v === 'object' ? JSON.stringify(v) : String(v);
         return t.startsWith('data:') ? '' : t.slice(0, 32000);
     };
-    /* record के सारे fields, photo/signature छोड़कर */
+    /* All fields of the record except photo/signature */
     const full = rows => list(rows).map(r => {
         const o = {};
         Object.keys(r || {}).forEach(k => { if (!/photo|image|signature|^__/i.test(k)) o[title(k)] = cell(r[k]); });
@@ -33575,14 +33679,14 @@ function confirmExportErpExcel() {
     });
 }
 </script>
-<!-- सभी स्क्रीन का हेडर Student Enrollment के बराबर -->
+<!-- All screen headers same as Student Enrollment -->
 <style id="uniform-page-header-v1">
 html body #appScreen .tab-content:not(#tab-dash) .page-header{margin-top:0!important;margin-bottom:8px!important;row-gap:16px!important;align-items:center!important}
 html body #appScreen .tab-content:not(#tab-dash) .page-header-text{margin:0!important;padding:0!important}
 html body #appScreen .tab-content:not(#tab-dash) :is(.page-header-text,.bps-trash-head) h2{font-size:1.5rem!important;font-weight:800!important;line-height:36px!important;letter-spacing:-.4px!important;margin:0!important}
 html body #appScreen .tab-content:not(#tab-dash) :is(.page-header-text,.bps-trash-head)>p{font-size:.82rem!important;font-weight:400!important;line-height:1.5!important;margin:4px 0 0!important}
 @media(max-width:600px){html body #appScreen .tab-content:not(#tab-dash) :is(.page-header-text,.bps-trash-head) h2{font-size:1.2rem!important;line-height:29px!important}}
-/* गिनती / Total वाली पट्टी */
+/* Count / Total strip */
 html body #appScreen .tab-content :is(.student-count-header,.fee-entry-summary,.bps-sum-row,#classFeeSetupCount){box-sizing:border-box!important;display:flex;align-items:center!important;flex-wrap:wrap;column-gap:14px!important;row-gap:8px!important;min-height:34px;width:100%;margin:0!important;padding:0!important;font-size:.78rem!important;font-weight:700!important}
 html body #appScreen #tab-fees .fee-entry-summary.fee-entry-summary{margin-top:8px!important}
 html body #appScreen #classFeeSetupCount{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--text-secondary)!important}
@@ -33591,7 +33695,7 @@ html body #appScreen .bps-sum-row strong{font-size:inherit!important}
 html body #appScreen .bps-sum-row:empty{display:none!important}
 </style>
 <script id="uniform-page-header-order-v1">
-/* Total वाली लाइन को Student Enrollment की तरह सर्च के नीचे रखना */
+/* Keep the Total line below search, as in Student Enrollment */
 (function(){
   function run(){
     var total=document.getElementById('expensesTotalAmount');
@@ -33605,7 +33709,7 @@ html body #appScreen .bps-sum-row:empty{display:none!important}
       el.classList.add('bps-sum-row');
       header.parentNode.insertBefore(el,header.nextSibling);
     });
-    /* अटेंडेंस: कैलेंडर + ⋯ को Total/Present/Absent वाली लाइन में दाईं तरफ रखना */
+    /* Attendance: keep calendar + ⋯ on the right of the Total/Present/Absent line */
     ['teacher','student'].forEach(function(kind){
       var sum=document.getElementById(kind+'AttendanceSummary');
       var month=document.getElementById(kind+'AttMonthSelect');
@@ -33631,7 +33735,7 @@ html body #appScreen .bps-att-sum .attendance-hidden-month-input:not(#_):not(#_)
 @media(max-width:380px){html body #appScreen .bps-att-sum>.bps-sum-row:not(#_):not(#_):not(#_){column-gap:5px!important;font-size:.66rem!important}html body #appScreen .bps-att-sum .attendance-calendar-btn:not(#_):not(#_):not(#_){width:30px!important;min-width:30px!important;flex:0 0 30px!important}}
 </style>
 <style id="uniform-page-header-divider-v1">
-/* Expense Tracker: पट्टी Total वाली लाइन के नीचे */
+/* Expense Tracker: strip below the Total line */
 html body #appScreen #tab-expenses .page-header::after{display:none!important}
 html body #appScreen #tab-expenses .bps-sum-row{position:relative;margin-bottom:16px!important}
 html body #appScreen #tab-expenses .bps-sum-row::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:1px;background:var(--border-strong,#cbd5e1)}
@@ -33643,7 +33747,7 @@ html body #appScreen #tab-students .page-header + div>span{font-size:.78rem!impo
 <style id="uniform-page-header-feedesk-v1">
 html body #appScreen #tab-fees > .glass-card:first-child > div:first-child{row-gap:16px!important;column-gap:16px!important}
 </style>
-<!-- साइडबार बटन पर क्लिक करते समय नीली आउटलाइन हटाना -->
+<!-- Remove the blue outline when clicking sidebar buttons -->
 <style id="sidebar-no-click-outline-v1">
 html body #sidebar .sidebar-btn,
 html body #sidebar .sidebar-btn:hover,
@@ -33656,16 +33760,16 @@ html body #sidebar .sidebar-btn.active{
   -webkit-tap-highlight-color:transparent!important;
 }
 </style>
-<!-- साइडबार बटन दबाने पर हल्का "दबा हुआ" एहसास -->
+<!-- Light "pressed" feel when a sidebar button is pressed -->
 <style id="sidebar-press-feel-v1">
-/* दबने पर सिर्फ़ अंदर धँसे: रंग और गहराई में कोई बदलाव नहीं */
+/* On press only sink in: no change in colour or depth */
 html body #sidebar .sidebar-btn.bps-pressed,
 html body #sidebar .sidebar-btn:not(:disabled):active{
   transform:scale(.98)!important;
   filter:none!important;
   transition:transform .07s ease!important;
 }
-/* माउस वाली स्क्रीन: क्लिक के दौरान होवर वाली टाइल वैसी ही बनी रहे (सफ़ेद झलक न आए) */
+/* Mouse screens: the hovered tile stays as it is during a click (no white flash) */
 @media(hover:hover){
   html body #sidebar .sidebar-btn:not(.active).bps-pressed,
   html body #sidebar .sidebar-btn:not(.active):not(:disabled):active{
@@ -33693,7 +33797,7 @@ html body #sidebar .sidebar-btn.active:not(:disabled):active{
 }
 </style>
 <script id="sidebar-press-feel-script-v1">
-/* मोबाइल पर झटपट टैप में भी असर दिखे, इसलिए कम से कम 160ms तक दबा रहे */
+/* Show the effect even on a quick tap on mobile, so stay pressed for at least 160ms */
 (function(){
   var btn=null,since=0;
   function release(wait){
@@ -33707,17 +33811,17 @@ html body #sidebar .sidebar-btn.active:not(:disabled):active{
     release(0);btn=b;since=Date.now();b.classList.add('bps-pressed');
   },true);
   document.addEventListener('pointerup',function(){release(Math.max(0,160-(Date.now()-since)));},true);
-  document.addEventListener('pointercancel',function(){release(0);},true);  /* स्क्रॉल करने पर तुरंत हट जाए */
+  document.addEventListener('pointercancel',function(){release(0);},true);  /* Remove immediately on scroll */
 })();
 </script>
-<!-- QR Attendance: कैमरा के बटन कैमरा स्क्रीन के अंदर -->
+<!-- QR Attendance: camera buttons inside the camera screen -->
 <style id="qra-camera-overlay-v1">
 #tab-qr-attendance .qra-video-wrap{cursor:pointer;min-height:230px}
 #tab-qr-attendance .qra-video-wrap.on{cursor:default}
 #tab-qr-attendance .qra-placeholder{padding:56px 20px 72px}
 html body #tab-qr-attendance #qraStartBtn{position:absolute!important;left:0;right:0;bottom:16px;margin:0 auto!important;width:max-content!important;height:40px;min-height:40px;padding:0 18px!important;white-space:nowrap;z-index:3}
 html body #tab-qr-attendance .qra-video-wrap.on #qraStartBtn{left:auto;right:10px;bottom:10px;margin:0!important;height:34px;min-height:34px;padding:0 12px!important;font-size:.78rem;background:rgba(15,23,42,.65)!important;color:#fff!important;border:0!important}
-/* कैमरा चुनने का बटन: सिर्फ़ कैमरा चालू होने पर, नीचे बाईं तरफ़ */
+/* Camera select button: bottom left, only when the camera is on */
 html body #appScreen #tab-qr-attendance .qra-video-wrap .qra-cam-chip{display:none!important;position:absolute;left:10px;bottom:10px;z-index:4;margin:0}
 html body #appScreen #tab-qr-attendance .qra-video-wrap.on .qra-cam-chip{display:block!important}
 html body #appScreen #tab-qr-attendance .qra-video-wrap .qra-cam-chip .bps-dd{display:block!important;min-width:0!important;width:auto!important;max-width:none!important}
@@ -33730,7 +33834,7 @@ html body #appScreen #tab-qr-attendance .qra-video-wrap .qra-cam-chip .exam-over
 html body #tab-qr-attendance #qraTorchBtn{position:absolute;right:10px;top:10px;z-index:3;width:34px;height:34px;min-height:34px;border-radius:999px}
 </style>
 <script id="qra-camera-overlay-script-v1">
-/* कैमरा बंद हो तो स्क्रीन पर कहीं भी क्लिक करके चालू करें */
+/* If the camera is off, click anywhere on the screen to turn it on */
 (function(){
   document.addEventListener('click',function(e){
     var w=e.target.closest&&e.target.closest('#qraVideoWrap');
@@ -33740,7 +33844,7 @@ html body #tab-qr-attendance #qraTorchBtn{position:absolute;right:10px;top:10px;
 })();
 </script>
 <style id="bps-fixed-page-header-v2">
-/* हेडर अपनी जगह स्थिर; सिर्फ़ लिस्ट अपने डिब्बे में स्क्रॉल होती है */
+/* Header stays fixed; only the list scrolls inside its box */
 html body #appScreen .page-content .tab-content .bps-list{max-height:var(--bps-h)!important;overflow:auto!important;overscroll-behavior:contain;min-height:0!important}
 html body #appScreen .page-content .tab-content .bps-list-box.bps-list{position:relative}
 html body #appScreen .page-content .tab-content .bps-list:has(table thead){overscroll-behavior:none!important}
@@ -33749,10 +33853,10 @@ html body #appScreen .page-content .tab-content .bps-list table thead th:not([st
 html body #appScreen .page-content .tab-content .bps-list table thead th[style*="left:"]{z-index:9!important}
 </style>
 <style id="ruler-and-attendance-fix-v1">
-/* 1) मुख्य स्क्रीन का रूलर हटाया (स्क्रॉल चालू है) */
+/* 1) Removed the main screen scrollbar (scrolling still works) */
 html body #appScreen > .page-content:not(#_):not(#_){scrollbar-width:none!important;scrollbar-gutter:auto!important;-ms-overflow-style:none!important}
 html body #appScreen > .page-content:not(#_):not(#_)::-webkit-scrollbar{display:none!important;width:0!important}
-/* 2) लिस्ट का रूलर: पारदर्शी बैकग्राउंड */
+/* 2) List scrollbar: transparent background */
 html body .bps-unclip:not(#_){overflow:visible!important}
 html body .bps-list:not(#_):not(#_){scrollbar-width:auto!important;scrollbar-color:auto!important}
 html body .bps-list:not(#_):not(#_)::-webkit-scrollbar{width:9px!important;background:transparent!important}
@@ -33760,16 +33864,16 @@ html body .bps-list:not(#_):not(#_)::-webkit-scrollbar-track,
 html body .bps-list:not(#_):not(#_)::-webkit-scrollbar-corner{background:transparent!important}
 html body .bps-list:not(#_):not(#_)::-webkit-scrollbar-thumb{background:#64748b!important;border:2px solid transparent!important;background-clip:padding-box!important;border-radius:10px!important}
 @supports (-moz-appearance:none){html body .bps-list:not(#_):not(#_){scrollbar-width:thin!important;scrollbar-color:#64748b transparent!important}}
-/* 3) अटेंडेंस: नीचे वाला आड़ा रूलर नहीं */
+/* 3) Attendance: no horizontal scrollbar at the bottom */
 html body :is(#studentAttGridContainer,#teacherAttGridContainer):not(#_) *::-webkit-scrollbar,
 html body .bps-list:is(#studentAttGridContainer,#teacherAttGridContainer):not(#_):not(#_)::-webkit-scrollbar{height:0!important}
 html body :is(#studentAttGridContainer,#teacherAttGridContainer):not(#_) *{scrollbar-color:auto!important;scrollbar-width:auto!important}
 @supports (-moz-appearance:none){html body :is(#studentAttGridContainer,#teacherAttGridContainer):not(#_) *,html body .bps-list:is(#studentAttGridContainer,#teacherAttGridContainer):not(#_):not(#_){scrollbar-width:none!important}}
-/* 4) तारीख/दिन वाला हेडर ठोस रहे, नाम उसके पीछे न दिखें */
+/* 4) Date/day header stays solid so names do not show behind it */
 html body :is(#studentAttGridContainer,#teacherAttGridContainer) table thead th:not(#_):not(#_):not(#_){position:sticky!important;top:0!important;background-color:#fff!important}
 html body :is(#studentAttGridContainer,#teacherAttGridContainer) table thead th[style*="F3F0FF"]:not(#_):not(#_):not(#_){background-color:#F3F0FF!important}
 html.erp-dark body :is(#studentAttGridContainer,#teacherAttGridContainer) table thead th:not(#_):not(#_):not(#_){background-color:#171e2d!important}
-/* 5) खोज वाली पट्टी में: छोटी तारीख + कैलेंडर + एक्शन */
+/* 5) In the search strip: small date + calendar + action */
 html body .attendance-search-row .attendance-list-toolbar:not(#_){margin:0 0 0 auto!important;flex-wrap:nowrap!important;width:auto!important;flex:0 0 auto!important}
 html body .att-mini-date{font-size:.78rem;font-weight:700;white-space:nowrap;color:var(--text-primary)}
 </style>
@@ -33779,7 +33883,7 @@ html body .att-mini-date{font-size:.78rem;font-weight:700;white-space:nowrap;col
   var HEAD='.page-header,.page-header-text,.bps-trash-head,h2';
   var queued=false;
   function shown(e){return e.offsetHeight>0&&!/^(STYLE|SCRIPT)$/.test(e.tagName)&&!/fixed|absolute/.test(getComputedStyle(e).position);}
-  /* पेज का सबसे लंबा हिस्सा नीचे तक खोजें - वही लिस्ट है */
+  /* Find the longest part of the page going downwards - that is the list */
   function findList(tab){
     var el=tab;
     for(;;){
@@ -33790,7 +33894,7 @@ html body .att-mini-date{font-size:.78rem;font-weight:700;white-space:nowrap;col
       var hasHead=el===tab||el.querySelector(HEAD);
       if(!hasHead&&big.offsetHeight<el.offsetHeight*0.6)return el;
       if(big.matches(HEAD)||big.tagName==='TABLE')return el;
-      /* हेडर वाले डिब्बे में कई बड़े हिस्से हों तो उन्हें एक लिस्ट में समेटें */
+      /* If the header box has several large parts, group them into one list */
       if(hasHead&&el!==tab&&big.offsetHeight<el.offsetHeight*0.6)return wrapRest(el)||el;
       el=big;
     }
@@ -33803,7 +33907,7 @@ html body .att-mini-date{font-size:.78rem;font-weight:700;white-space:nowrap;col
     card.insertBefore(box,rest[0]);rest.forEach(function(k){box.appendChild(k);});
     return box;
   }
-  /* टेबल के बिना वाले पेज (QR, School Info, Password, Download & Print...): हेडर रुका रहे, उसके नीचे का सब एक डिब्बे में स्क्रॉल हो */
+  /* Pages without a table (QR, School Info, Password, Download & Print...): header stays, everything below scrolls in one box */
   var FIXED='.bps-sum-row,.bps-att-sum,.student-count-header,.fee-entry-summary';
   function makeBox(parent,rest){
     if(!rest.length)return null;
@@ -33845,14 +33949,14 @@ html body .att-mini-date{font-size:.78rem;font-weight:700;white-space:nowrap;col
     var r=list.getBoundingClientRect(),top=r.top-sc.getBoundingClientRect().top+sc.scrollTop;
     var below=Math.max(0,tab.getBoundingClientRect().bottom-r.bottom);
     var h=Math.floor(sc.clientHeight-top-below-pad);
-    /* बहुत छोटी स्क्रीन पर पूरा पेज ही सामान्य रूप से स्क्रॉल हो */
+    /* On very small screens the whole page scrolls normally */
     if(h<100){list.classList.remove('bps-list');unstick(list);return;}
     var v=h+'px';if(list.style.getPropertyValue('--bps-h')!==v)list.style.setProperty('--bps-h',v);
     if(!list.classList.contains('bps-list'))list.classList.add('bps-list');
     stick(list,sc);
     if(sc.scrollTop)sc.scrollTop=0;
   }
-  /* लिस्ट का रूलर स्क्रीन के दाएँ किनारे से चिपकाएँ; अंदर का कंटेंट अपनी जगह रहे */
+  /* Stick the list scrollbar to the right edge of the screen; inner content stays in place */
   function stick(list,sc){
     for(var p=list.parentElement;p&&p!==sc;p=p.parentElement)if(!p.classList.contains('bps-unclip'))p.classList.add('bps-unclip');
     var old=list._bpsGap||0;
@@ -33891,7 +33995,7 @@ html body .att-mini-date{font-size:.78rem;font-weight:700;white-space:nowrap;col
 @media (prefers-reduced-motion:reduce){.modal.erp-pop,.modal.erp-pop .modal-content{animation-duration:1ms!important;}}
 </style>
 <script>
-/* Date Sheet / Seating popup: footer में "N selected" */
+/* Date Sheet / Seating popup: "N selected" in the footer */
 (function(){
   function count(){
     [['dateSheetCount','#dateSheetClassSelector .class-checkbox'],['seatingCount','#seatingPlanClassSelector .seat-class-checkbox']].forEach(function(p){
